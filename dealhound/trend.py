@@ -37,11 +37,12 @@ SEARCHED = "finished IS NOT NULL AND coalesce(scope, '') NOT LIKE '%\"details\"%
 
 
 def born(ad):
-    """When it was published, or when we first saw it if the site gave no usable date."""
+    """When it was published, or when we first saw it: some sites give the last edit, others no usable date."""
     try:  # Kleinanzeigen writes 06.12.2026
-        return dt.datetime.fromisoformat(re.sub(r"^(\d\d)\.(\d\d)\.(\d{4})$", r"\3-\2-\1", ad["published"])).astimezone().isoformat()
+        at = dt.datetime.fromisoformat(re.sub(r"^(\d\d)\.(\d\d)\.(\d{4})$", r"\3-\2-\1", ad["published"])).astimezone().isoformat()
     except (TypeError, ValueError):
         return ad["first_seen"]
+    return at if days(at, ad["first_seen"]) > 0 else ad["first_seen"]
 
 
 def span(d):

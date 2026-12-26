@@ -246,3 +246,19 @@ def test_a_trial_is_no_day_of_watching(watched, call):  # noqa: F811
     c.commit()
     out = call("trend", "h")
     assert "20 days" in out and "21 runs" in out
+
+
+def test_an_edited_ad_is_no_new_ad():
+    """DBA gives the last edit and Bazos the promotion; an ad cannot be younger than our first sight of it."""
+    assert trend.born({"published": day(19), "first_seen": day(0)}) == day(0)
+    assert trend.born({"published": day(-3), "first_seen": day(0)}).startswith("2026-10-29")
+
+
+def test_after_a_trial_alone_trend_asks_for_a_search(watched, call):  # noqa: F811
+    _, con, _ = watched
+    c = con()
+    c.execute("DELETE FROM runs")
+    c.execute("INSERT INTO runs(started,finished,status,changes,scope) VALUES(?,?,'{}','{}','{\"trial\": true}')", (day(0), day(0)))
+    c.commit()
+    with pytest.raises(ValueError, match="deals run h"):
+        call("trend", "h")

@@ -40,7 +40,7 @@ The check marks nothing as seen. `deals news my-hunt` shows the items, with link
 
 ## 3. Buy now or wait?
 
-`deals trend <hunt>` counts what the runs remembered and asks no site. It gives no advice. Your agent weighs the numbers together with what you need.
+`deals trend <hunt>` counts what the runs remembered and asks no site. An ad that was edited or promoted before the first run can look newer than it is. It gives no advice. Your agent weighs the numbers together with what you need.
 
 | It says | From |
 |---|---|

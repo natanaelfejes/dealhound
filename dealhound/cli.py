@@ -662,7 +662,7 @@ def cmd_run(args, providers=None, rates=None):
 def cmd_trend(args):
     """How the market moved while we watched. No request."""
     hunt, (_, con) = load(args.slug), opened(args.slug)
-    if not con.execute("SELECT 1 FROM runs WHERE finished IS NOT NULL").fetchone():
+    if not con.execute(f"SELECT 1 FROM runs WHERE {trend.SEARCHED}").fetchone():
         raise ValueError(f"nothing was searched yet: deals run {args.slug}")
     print(*trend.lines(con, hunt), sep="\n")
     con.close()
