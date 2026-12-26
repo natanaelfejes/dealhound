@@ -370,6 +370,11 @@ def close_by(con, hunt):
 KINDS = {"new": "new", "drop": "cheaper", "rise": "dearer", "state": "reserved or free again", "gone": "gone", "missed": "came and went"}
 
 
+def looked_before(con):
+    """Did the user look already? Perhaps there was nothing to see. (Older versions remembered only the ads.)"""
+    return con.execute("SELECT 1 FROM looks UNION SELECT 1 FROM listings WHERE told_at IS NOT NULL").fetchone()
+
+
 def news(con, scope, near=()):
     """({kind: [ids]} inside the scope, how many wait outside it), all since the user was last told."""
     out, outside = {k: [] for k in KINDS}, 0
@@ -377,8 +382,7 @@ def news(con, scope, near=()):
     offers = [r for r in con.execute("SELECT * FROM listings WHERE channel='shop' AND state!='gone' AND price_eur IS NOT NULL ORDER BY price_eur")
               if r["verdict"] in ALIVE and r["market"] in scope["markets"] and r["condition"] in scope["conditions"]
               and (report.lead(r, scope) if r["platform"] in LEADS else report.fresh(r)) and "rejected word in the title" not in r["flags"]]
-    looked_at = con.execute("SELECT 1 FROM listings WHERE told_at IS NOT NULL").fetchone()
-    if looked_at and offers and not offers[0]["told_at"] and all(r["price_eur"] > offers[0]["price_eur"] for r in offers[1:] if r["told_at"]):
+    if looked_before(con) and offers and not offers[0]["told_at"] and all(r["price_eur"] > offers[0]["price_eur"] for r in offers[1:] if r["told_at"]):
         out["new"].append(offers[0]["id"])
     for r in con.execute("SELECT * FROM listings WHERE channel='shop' OR detail_at IS NOT NULL ORDER BY first_seen DESC, rowid"):
         alive, kind = r["verdict"] in ALIVE or r["id"] in near, None
@@ -412,6 +416,8 @@ def booked(r):
 
 def looked(con, changes, back, scope):
     """The user has seen these; a shop's first price is remembered with them, so that a later cut shows."""
+    con.execute("DELETE FROM looks")
+    con.execute("INSERT INTO looks VALUES(?)", (db.now(),))
     inside = [r for r in con.execute("SELECT * FROM listings").fetchall() if r["market"] in scope["markets"] and r["condition"] in scope["conditions"]]
     db.tell(con, *(i for ids in changes.values() for i in ids), *(r["id"] for r in inside if r["channel"] == "shop" and not r["told_at"]), *back)
     # until it is judged a copy stays returned, but it is news only once
@@ -644,7 +650,7 @@ def cmd_run(args, providers=None, rates=None):
         print_run(con, hunt, status, changes, outside, near, report.returned(con, scope), skipped.values())
     if unread and scope["max_details"] != 0:
         print(f"\n! {unread} texts are still unread, so good ads may be missing. {'. '.join(advice)}.")
-    if missing := unreadable(con):
+    if missing := unreadable(con, scope):
         print(f"! {missing}. The next run tries again.")
     if not silent:
         looked(con, changes, report.returned(con, scope), scope)
@@ -662,23 +668,35 @@ def cmd_trend(args):
     con.close()
 
 
-def unreadable(con):
-    """New ads the last search still found but whose text would not load, as a sentence or None."""
-    n = con.execute("SELECT COUNT(*) FROM listings WHERE detail_at IS NULL AND fails>0 AND state!='gone' AND channel!='shop' AND verdict='new' AND last_seen>="
-                    "(SELECT MAX(started) FROM runs WHERE finished IS NOT NULL AND scope NOT LIKE '%\"details\"%')").fetchone()[0]
+SEARCHED = "finished IS NOT NULL AND scope NOT LIKE '%\"details\"%'"  # reading more texts is no search
+
+
+def unreadable(con, hunt):
+    """New ads a site's last search still found but whose text would not load, as a sentence or None."""
+    sites = sites_of(hunt, hunt["markets"])
+    n = con.execute("SELECT COUNT(*) FROM listings l WHERE detail_at IS NULL AND fails>0 AND state!='gone' AND channel!='shop' AND verdict='new' "
+                    f"AND platform IN ({','.join('?' * len(sites))}) AND last_seen>="
+                    f"(SELECT MAX(started) FROM runs, json_each(runs.status) s WHERE {SEARCHED} AND s.key=l.platform)", sites).fetchone()[0]
     return f"{n} new ad{'s' * (n > 1)} could not be read, so nobody knows yet whether {'they fit' if n > 1 else 'it fits'}" if n else None
 
 
-def doubts(con, done):
-    """Why finding nothing would prove nothing."""
-    runs = [(json.loads(r["status"]), r["finished"], '"details"' in (r["scope"] or "")) for r in
-            con.execute("SELECT status, finished, scope FROM runs WHERE finished IS NOT NULL ORDER BY id DESC")]
-    search = next((r for r in runs if not r[2]), runs[0])  # reading more texts does not repair a search a site refused
-    if not done and dt.datetime.now().astimezone() - dt.datetime.fromisoformat(search[1]) > dt.timedelta(hours=STALE):
-        yield f"the last search ended {search[1][:16]}, is the timer still on?"
-    yield from dict.fromkeys(f"{n}: {s}" for status, bad in ((search[0], trend.SILENT), (runs[0][0], (*trend.SILENT, report.UNREAD)))
-                             for n, s in status.items() if any(b in s for b in bad))
-    if missing := unreadable(con):
+def doubts(con, hunt, done):
+    """Why finding nothing would prove nothing. Each site is judged by its own last search: a later one may have asked only one country."""
+    asked = {n for n in sites_of(hunt, hunt["markets"]) if n not in LEADS or set(REGISTRY[n](cap=1).conditions) & set(hunt["conditions"])}
+    search, last = {}, {}
+    for table, which in ((search, SEARCHED), (last, "finished IS NOT NULL")):
+        for r in con.execute(f"SELECT status, finished FROM runs WHERE {which} ORDER BY id DESC"):
+            for n, s in json.loads(r["status"]).items():
+                if n in asked:
+                    table.setdefault(n, (s, r["finished"]))
+    if not search:
+        yield "no site of this hunt was searched yet"
+    old = {n: at for n, (_, at) in search.items() if dt.datetime.now().astimezone() - dt.datetime.fromisoformat(at) > dt.timedelta(hours=STALE)}
+    if old and not done:
+        yield f"the last search{f' of {', '.join(old)}' if len(old) < len(search) else ''} ended {min(old.values())[:16]}, is the timer still on?"
+    yield from dict.fromkeys(f"{n}: {s}" for table, bad in ((search, trend.SILENT), (last, (*trend.SILENT, report.UNREAD)))
+                             for n, (s, _) in table.items() if any(b in s for b in bad))
+    if missing := unreadable(con, hunt):
         yield missing
 
 
@@ -700,14 +718,16 @@ def cmd_news(args):
         if args.below is not None:
             changes = {k: [i for i in changes[k] if (db.get(con, i)["price_eur"] or math.inf) <= args.below] if k in ("new", "drop") else [] for k in KINDS}
         back = [r for r in map(lambda i: db.get(con, i), back) if r["told_state"] != "returned" and (args.below is None or (r["price_eur"] or math.inf) <= args.below)]
-        unsure = list(doubts(con, (d / DONE).exists()))
+        unsure = list(doubts(con, hunt, (d / DONE).exists()))
         con.close()
         print(", ".join(f"{len(changes[k])} {word}" for k, word in KINDS.items()) + (f", {len(back)} copies returned" if back else ""))
         for x in unsure:
             print("!", x)
         raise SystemExit(0 if back or any(v for k, v in changes.items() if k != "rise") else 3 if unsure else 1)
-    before = con.execute("SELECT 1 FROM listings WHERE told_at IS NOT NULL").fetchone()  # the first look is a list to work through, later ones are news
+    before = looked_before(con)  # the first look is a list to work through, later ones are news
     print_run(con, hunt, json.loads(last[0]), changes, outside, near, back, most=None if before else 40)
+    if missing := unreadable(con, hunt):
+        print(f"\n! {missing}. The next run tries again.")
     looked(con, changes, back, hunt)
     con.commit()
     con.close()

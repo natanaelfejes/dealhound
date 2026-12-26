@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS images(
 CREATE TABLE IF NOT EXISTS coverage(run INTEGER, platform TEXT, query TEXT, control INTEGER, seen INTEGER, total INTEGER,
   complete INTEGER, bands TEXT, fit INTEGER, missed INTEGER);
 CREATE TABLE IF NOT EXISTS shop_checks(shop TEXT PRIMARY KEY, at TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS looks(at TEXT);
 CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY, started TEXT, finished TEXT, scope TEXT, status TEXT, changes TEXT);
 """
 BASIC = ("url", "title", "market", "channel", "price", "currency", "state", "location", "lat", "lon")

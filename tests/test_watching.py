@@ -363,6 +363,63 @@ def test_a_new_ad_that_could_not_be_read_is_no_quiet_market(world, call, capsys,
     assert "could not be read" not in capsys.readouterr().out
 
 
+def test_the_first_offer_ever_is_news_after_looks_that_found_nothing(world, call):  # noqa: F811
+    p, run, con, _ = world
+    ads, p.ads = p.ads, {}
+    run()
+    assert check(call, "--check") == 1
+    p.ads = ads
+    run(unattended=True)
+    c = con()
+    shop(c, 450)
+    c.execute("DELETE FROM listings WHERE channel!='shop'")
+    c.commit()
+    assert check(call, "--check") == 0 and check(call, "--below", "460") == 0
+    assert "NEW (1)" in call("news", "h") and check(call, "--check") == 1
+
+
+def test_news_name_a_new_ad_that_could_not_be_read(world, call, monkeypatch):  # noqa: F811
+    p, run, _, _ = world
+    run()
+    p.ads["7"] = ("iPhone 16 Pro 256GB", 500, "EUR")
+    monkeypatch.setattr(p, "detail", Down())
+    run(unattended=True)
+    assert "1 new ad could not be read" in call("news", "h")
+
+
+def searched(c, site, market, status="3 results, ok", hours=0):
+    """A later search of one country only."""
+    at = (dt.datetime.now().astimezone() + dt.timedelta(minutes=1) - dt.timedelta(hours=hours)).isoformat(timespec="seconds")
+    c.execute("INSERT INTO runs(started,finished,scope,status,changes) VALUES(?,?,?,?,'{}')",
+              (at, at, json.dumps({"markets": [market], "conditions": ["used"]}), json.dumps({site: status})))
+    c.commit()
+
+
+@pytest.mark.parametrize("trouble", ["refused", "unread", "old"])
+def test_a_search_of_one_country_does_not_hide_trouble_in_another(world, call, capsys, monkeypatch, trouble):  # noqa: F811
+    p, run, con, d = world
+    say(d, markets=["sk", "cz"])
+    run()
+    c = con()
+    if trouble == "old":
+        long_ago = (dt.datetime.now().astimezone() - dt.timedelta(hours=cli.STALE + 1)).isoformat(timespec="seconds")
+        c.execute("UPDATE runs SET started=?, finished=?", (long_ago, long_ago))
+    elif trouble == "refused":
+        p.block = True
+        run()
+    else:
+        p.ads["7"] = ("iPhone 16 Pro 256GB", 500, "EUR")
+        monkeypatch.setattr(p, "detail", Down())
+        run()
+    c.commit()
+    searched(c, "bazos_cz", "cz")
+    capsys.readouterr()
+    assert check(call, "--check") == 3
+    assert {"refused": "bazos_sk: ", "unread": "could not be read", "old": "the last search of bazos_sk ended"}[trouble] in capsys.readouterr().out
+    say(d, markets=["sk", "cz"], skip=["bazos_sk"])  # a site the user gave up is no doubt any more
+    assert check(call, "--check") == 1
+
+
 def test_news_after_weeks_leave_nothing_out(world, call):  # noqa: F811
     p, run, _, _ = world
     run()
