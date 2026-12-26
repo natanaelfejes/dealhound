@@ -48,3 +48,15 @@ Tokens count the whole run, sub-agents included. Where a product does not show t
 
 ## When we may say "better"
 Only per question and only against B: A has to win in all three requests, comparing the medians of three runs. Anything else is published as "no clear difference" or as a loss. Nine runs per side on three kinds of goods do not prove a general rule, and "100 %" is never claimed.
+
+## Rehearsal, 26 December 2026 (digital piano, not counted)
+| | Minutes | Cost at list price | Tokens: input / output / cache read / cache write | Offers in the answer |
+|---|---|---|---|---|
+| A, Claude Code with dealhound | 15.5 | 3.11 USD | 84,615 / 31,710 / 3,279,524 / 233,060 | 5, one of them new from a shop |
+| B, Claude Code without it | 3.0 | 1.34 USD | 74,894 / 17,863 / 711,886 / 108,822 | 5, all used |
+| D, claude.ai Research | 4.5 | not shown | not shown | 1, new from a shop |
+| E, claude.ai chat | about 2 | not shown | not shown | 0 |
+| E, Gemini chat | under 1 | not shown | not shown | 1, from a search snippet |
+| C, Gemini Deep Research | – | – | – | two attempts stayed at "Generating research plan" |
+
+Here dealhound was slower and dearer, and its first pick was the same ad as B's. Ten of the 15.5 minutes were the trial run, which asked every shop for every search word. That is fixed (`0967263`), so the counted runs use a newer version than the rehearsal. The links and facts of these answers were not scored.
