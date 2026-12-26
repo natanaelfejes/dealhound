@@ -1,0 +1,10 @@
+split: held_out
+markets: [sk, cz, at, dk]
+sites: [bazos_sk, bazos_cz, sbazar, willhaben, dba]
+window: [100, 330]  # EUR, for the program and for the person alike
+search: 60  # requests per site for the search; the pages per word are the settings' own
+details: 120  # texts read per site
+request: >-
+  I want a Google Pixel 8 phone (the plain one, not the Pro and not the 8a), any storage size and colour, used or new, up to 330 €. Slovakia, Czechia, Austria, Denmark. Where it is does not matter, I will arrange the transport.
+rule: >-
+  A working Google Pixel 8, the base model, any storage size and colour. No Pixel 8 Pro, no Pixel 8a, no other Pixel. No cases, glass, chargers, boxes or spare parts alone. Scratches or a cracked back are fine; a cracked or faulty display, or a phone locked to an account, is not. Place and delivery do not matter.
