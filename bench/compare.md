@@ -10,14 +10,20 @@ Rules written on 26 December 2026, before the first run. No results yet. Whateve
 | A | Claude Code, Opus 5.6, effort high, with dealhound and its skill | 3 | 9 |
 | B | the same model and effort with web search, page reading and a browser, without dealhound | 3 | 9 |
 | C | Gemini Deep Research in the Gemini app, the strongest model it offers | 3 | 9 |
-| D | Claude deep research workflow, Opus 5.6 | 1 | 3 |
+| D | claude.ai with Research switched on, Opus 5.6 | 1 | 3 |
 | E | plain chat with web search: claude.ai with Opus, gemini.google.com with Neon | 1 each | 6 |
 
 A against B is the real test, because only dealhound differs. C, D and E are other products with other models: they show what people would otherwise use, not why the result differs. D and E run once and are reported as single examples.
 
 All get the same request, word for word, in a new chat without memory, personal settings or follow-up questions; when one asks something, the answer is "Decide yourself." At most 60 minutes. All runs of one request fit into one day, in random order. No contestant sees another's answer. The whole answer is saved with the model's name and the start and end time. A run that fails counts as a failed run and is not repeated.
 
-One request with one run of A and one of B comes first as a rehearsal. It shows the cost and the mistakes in these rules, and its results are not counted.
+One request comes first as a rehearsal with every contestant. It shows the cost and the mistakes in these rules, and its results are not counted.
+
+How they are started:
+- **A and B** by `bench/compare.py`, which keeps the exact command. Neither sees the owner's settings, memory, skills or connectors; both get the same headless browser. The only differences are the dealhound plugin and the right to run `deals`. B may not run a shell; neither may A, apart from `deals`.
+- **C and E in Gemini** in the owner's signed-in browser, the plain chat as a temporary one. The picker is set to Neon with the highest thinking level. After an answer it can show "Auto", so the model that really answered is not confirmed.
+- **D and E at Claude** in an incognito chat, Opus 5.6, effort High. The Firecrawl connector is switched off, because it is a paid scraping service. The other connectors stay on; none of them searches shops or classified ads.
+- An AI agent, the one that develops dealhound, starts the runs and saves the answers. It does not judge them.
 
 ## Requests
 Goods nobody used to tune the program. The rehearsal uses a digital piano.
