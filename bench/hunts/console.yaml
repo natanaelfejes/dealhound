@@ -1,0 +1,28 @@
+queries:
+  sk: [switch oled, nintendo oled]
+  cz: [switch oled, nintendo oled]
+  de: [switch oled, nintendo oled]
+  dk: [switch oled, nintendo oled]
+markets: [sk, cz, de, dk]
+conditions: [new, open_box, refurb, used]
+budget_eur:
+  min: 100.0
+  max: 250.0
+zones: []
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 50
+price_split: true
+require:
+- swit?ch|nintendo\W*o\W?led
+reject:
+- ^\W*(tasche|tragetasche|hulle|schutzhulle|case|obal|puzdro|pouzdro|kryt|taske|cover|etui|skin)\b
+- ^\W*(dock\w*|nabijec\w*|nabijack\w*|ladegerat|ladestation|netzteil|ladekabel|oplader|kabel)\b
+- ^\W*(joy\W?cons?|controller|ovladac\w*|schutzfolie|schutzglas|panzerglas|folie|sklo|ochrann\w*)\b
+- ^(?!.*o\W?led).*(\blite\b|swit?ch\W*2\b)
+- ^\W*(prodam\W+|predam\W+)?prislusenstv\w*
+expect:
+- o\W?led
+exclude_groups: [accessories, broken, wanted]
+checklist: generic

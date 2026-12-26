@@ -1,0 +1,27 @@
+queries:
+  cz: [fenix 7, fenix7, fenix 7s, fenix 7x]
+  at: [fenix 7, fenix7, fenix 7s, fenix 7x]
+  de: [fenix 7, fenix7, fenix 7s, fenix 7x]
+  dk: [fenix 7, fenix7, fenix 7s, fenix 7x]
+markets: [cz, at, de, dk]
+conditions: [new, open_box, refurb, used]
+budget_eur:
+  min: 100.0
+  max: 400.0
+zones: []
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 9
+price_split: false
+require:
+- f[eo]nix|garmin\W*7
+- (?<!\d)(?<!\d[.,])7(?!\d)(?![.,]\d)
+reject:
+- ^\W*(ersatz)?(armband|armbander|reminek|reminky|remienok|rem|urrem|pasek|strap|band)\b
+- ^\W*(ladekabel|ladegerat|ladestation|nabijec\w*|oplader|ladekabel|kabel|dock\w*)\b
+- ^\W*(schutzfolie|schutzglas|panzerglas|displayschutz|folie|sklo|ochrann\w*|hulle|schutzhulle|case|cover|pouzdro|obal|beskyttelse\w*)\b
+- \b(quatix|tactix)\b
+- \b[56]x\W+(6x\W+)?7x\b
+exclude_groups: [accessories, broken, wanted]
+checklist: generic
