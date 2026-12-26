@@ -9,7 +9,7 @@
 [![tests](https://github.com/natanaelfejes/dealhound/actions/workflows/tests.yml/badge.svg)](https://github.com/natanaelfejes/dealhound/actions/workflows/tests.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-14684a)](LICENSE)
 
-[Website](https://natanaelfejes.github.io/dealhound/) · [Install](#install) · [Sites](#what-it-reads) · [Benchmark](#does-it-miss-good-ads) · [Add a site](#add-your-own-site)
+[Website](https://dealhound.nfejes.me/) · [Install](#install) · [Sites](#what-it-reads) · [Benchmark](#does-it-miss-good-ads) · [Add a site](#add-your-own-site)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-dark.png">
@@ -22,7 +22,7 @@
 
 Ask your agent for "a used KitchenAid under 400 €, Austria or Czechia". dealhound searches the classifieds and shops there, and the agent reads the ads that fit. You get a short ranking with reasons, links and questions for the sellers. Run it again in three days to see what is new, cheaper or gone.
 
-It is free and runs on your computer. You don't need an account or an API key for it.
+dealhound is free and runs on your computer. You bring the AI agent: Claude Code, Codex, Claude Desktop or another one.
 
 ## Install
 
@@ -32,13 +32,13 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and [git]
 uv tool install git+https://github.com/natanaelfejes/dealhound
 ```
 
-Then add the skill to your agent:
+Then connect your agent:
 
 | Agent | How |
 |---|---|
 | Claude Code | `/plugin install dealhound --marketplace natanaelfejes/dealhound` |
-| Codex | `codex plugin marketplace add natanaelfejes/dealhound`<br>`codex plugin add dealhound@dealhound` |
-| Claude Desktop | open [dealhound.mcpb](https://github.com/natanaelfejes/dealhound/releases/latest/download/dealhound.mcpb) |
+| Codex | `codex plugin marketplace add natanaelfejes/dealhound`<br>`codex plugin add dealhound@dealhound`<br>then [allow network access](docs/install.md) |
+| Claude Desktop | open [dealhound.mcpb](https://github.com/natanaelfejes/dealhound/releases/latest/download/dealhound.mcpb) (needs only uv) |
 | Antigravity and others | see [docs/install.md](docs/install.md) |
 
 Now ask: *"Find me a used washing machine under 300 €, I live in Bratislava."*
@@ -53,27 +53,25 @@ Now ask: *"Find me a used washing machine under 300 €, I live in Bratislava."*
 | Denmark | DBA, Facebook Marketplace | | |
 | Germany | Kleinanzeigen, Facebook Marketplace | Amazon, Amazon Resale | |
 
-Facebook is read only in towns of these five countries, and Amazon only at amazon.de. Run `deals check` to see which sites work from your computer today. [docs/sites.md](docs/sites.md) describes each one.
+Facebook is searched only around larger towns, at most 24 ads per town and search word. Amazon means amazon.de. Run `deals check` to see which sites work from your computer today. [docs/sites.md](docs/sites.md) describes each one.
 
 ### Add your own site
 
-A site is one Python file in `~/.dealhound/sites/`, so you don't have to fork anything. Give your agent the address and say "add this site". It follows [the guide](skills/dealhound/adding-a-site.md) and tests the result.
+A site is one Python file in `~/.dealhound/sites/`, no fork needed. Give your agent the address and say "add this site". It follows [the guide](skills/dealhound/adding-a-site.md) and tests the result.
 
 ## How it works
 
 1. The agent picks the search words for each country, the price range and the pickup area.
 2. The program reads the result lists, drops what doesn't fit, merges reposts and remembers every price. It also says how much it saw, for example "seen 118 of 122".
-3. The agent reads the ads that are left, looks at the photos of the promising ones and checks the best sellers.
+3. The agent reads the ads that are left, looks at the photos of the promising ones and checks the sellers of the best ones.
 
-Offers are ranked by **yearly cost**: the price with delivery, plus expected repairs and the risk of a scam, minus what you can resell it for, divided by the years you will use it. That is how a refurbished machine with a warranty can beat a cheaper used one. Lifetimes, repairs and risks are estimates, and you can change them.
+Offers are ranked by **yearly cost**: the price with delivery, plus expected repairs and the risk of losing your money, minus what you can resell it for, divided by the years you will use it (3 unless you say otherwise). That is how a refurbished machine with a warranty can beat a cheaper used one. Lifetime, repairs, risk and resale price are estimates, and you can change them.
 
-An agent with a browser can do this too, but it has to go through every result page itself and remember what it saw last time. Here a program does that part.
-
-You can also run it by hand: `deals new`, `deals run`, `deals list`, `deals report`. `deals --help` shows the rest.
+Without an agent you read the ads and record the verdicts yourself; `deals --help` lists the commands.
 
 ## Does it miss good ads?
 
-Sometimes. An AI agent searched the same sites in a browser within the same hour and wrote down every ad that fit. Two other models judged the ads without knowing who had found them.
+Sometimes. An AI agent searched the same classifieds in a browser within the same hour, in the same narrow price range, and wrote down every ad that fit. Two other models judged the ads without knowing who had found them.
 
 | | Lens, stroller, tools | Stand mixer |
 |---|---|---|
@@ -83,15 +81,15 @@ Sometimes. An AI agent searched the same sites in a browser within the same hour
 | Price, currency and place copied correctly | 206 of 207 | 348 of 348 |
 | Different items merged by mistake | 0 of 177 judged pairs | not measured |
 
-The first column missed our target of 95 %. Nine of the twelve lost ads were never opened because of a request cap we had set for the test. One had a one-word title, which is fixed since. Two were 660 and 800 km away without delivery. The mixer search hit the same cap: its first reading got 24 of 78, and the second, three hours later, read the rest. No human judged the ads. [Method and limits](bench/README.md)
+The first column missed our target of 95 %. Nine of the twelve lost ads were never opened because of a request cap we had set for the test. One had a one-word title, which is fixed since. Two were 660 and 800 km away without delivery. The mixer search hit the same cap: its first reading got 24 of 78, and the second, three hours later and with a newer version, read the rest. No human judged the ads. [Method and limits](bench/README.md)
 
 ## Before you use it
 
-- **Site terms.** Willhaben, DBA and Kleinanzeigen forbid automated reading, and Bazoš allows its API only with consent. We have not read the terms of all the others. Whether you use a site this way is your decision; `--skip SITE` leaves one out.
+- **Site terms.** Willhaben, DBA and Kleinanzeigen forbid automated reading, and Bazoš allows its API only with consent. We have not read the terms of the others. Whether you use a site this way is your decision; `--skip SITE` leaves one out.
 - **Blocking.** The program pauses between requests and stops when a site refuses, but a site can still block your address. It never logs in or solves captchas. It does identify itself as a common browser.
-- **Other people's data.** Ads contain texts and photos of real people. They stay in `~/.dealhound` until you run `deals forget <hunt> --yes`, but your agent reads them, so they also reach the company that runs its model.
+- **Other people's data.** Each search is saved as a "hunt" in `~/.dealhound`, including sellers' texts and photos, until you run `deals forget <hunt> --yes`. Your agent reads them, so they also reach the company that runs its model.
 
-dealhound can't message sellers or pay. That part is yours.
+dealhound can't message sellers or pay.
 
 ## Contributing
 

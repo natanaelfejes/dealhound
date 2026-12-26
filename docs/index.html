@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>dealhound: your AI agent reads the classifieds for you</title>
 <meta name="description" content="Free command line tool, Agent Skill and MCP server. Your AI agent searches classifieds and shops in five countries and ranks used and new offers by yearly cost.">
-<link rel="canonical" href="https://natanaelfejes.github.io/dealhound/">
+<link rel="canonical" href="https://dealhound.nfejes.me/">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="llms.txt" title="For AI agents">
 <meta property="og:title" content="dealhound">
 <meta property="og:description" content="Your AI agent reads the classifieds and tells you which offer is worth buying.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://natanaelfejes.github.io/dealhound/">
-<meta property="og:image" content="https://natanaelfejes.github.io/dealhound/assets/social.png">
+<meta property="og:url" content="https://dealhound.nfejes.me/">
+<meta property="og:image" content="https://dealhound.nfejes.me/assets/social.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"dealhound","applicationCategory":"ShoppingApplication","operatingSystem":"macOS, Linux, Windows","description":"Command line tool, Agent Skill and MCP server that let an AI agent search classifieds and shops, remember every ad and rank used and new offers by yearly cost.","url":"https://natanaelfejes.github.io/dealhound/","codeRepository":"https://github.com/natanaelfejes/dealhound","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"dealhound","applicationCategory":"ShoppingApplication","operatingSystem":"macOS, Linux, Windows","description":"Command line tool, Agent Skill and MCP server that let an AI agent search classifieds and shops, remember every ad and rank used and new offers by yearly cost.","url":"https://dealhound.nfejes.me/","codeRepository":"https://github.com/natanaelfejes/dealhound","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
 <style>
 @font-face{font-family:Gabarito;src:url(assets/gabarito-latin.woff2) format("woff2");font-weight:400 900;font-display:swap}
@@ -75,12 +75,12 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 <tr data-price="449" data-year="51"><th scope="row">New<small>shop, 24 months of warranty</small></th><td class="price">449 €</td><td class="year">51 €</td></tr>
 </tbody>
 </table>
-<p class="note">Invented offers. Yearly cost is an estimate: price, repairs and the risk of a scam, minus what you can resell it for, divided by the years you use it.</p>
+<p class="note">Invented offers. Yearly cost is an estimate: price, repairs and the risk of losing your money, minus what you can resell it for, divided by the years you use it.</p>
 </div>
 <h2 id="install">Install</h2>
-<p>It is free and runs on your computer. You need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://git-scm.com/downloads">git</a>.</p>
+<p>dealhound is free and runs on your computer. You bring the AI agent. You also need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://git-scm.com/downloads">git</a>.</p>
 <div class="install"><code id="cmd">uv tool install git+https://github.com/natanaelfejes/dealhound</code><button type="button" id="copy">Copy</button></div>
-<p>Then add it to your agent:</p>
+<p>Then connect your agent:</p>
 <table class="agents">
 <tr><th scope="row">Claude Code</th><td><code>/plugin install dealhound --marketplace natanaelfejes/dealhound</code></td></tr>
 <tr><th scope="row">Claude Desktop</th><td>open <a href="https://github.com/natanaelfejes/dealhound/releases/latest/download/dealhound.mcpb">dealhound.mcpb</a></td></tr>
