@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>dealhound: your AI agent reads the classifieds for you</title>
-<meta name="description" content="Free command line tool, Agent Skill and MCP server. Your AI agent searches classifieds and shops in five countries and ranks used and new offers by yearly cost.">
+<title>dealhound: watches classifieds and shops until the right offer turns up</title>
+<meta name="description" content="Free command line tool, Agent Skill and MCP server. It watches classifieds and shops in five countries, remembers every ad and price, and ranks used and new offers by yearly cost.">
 <link rel="canonical" href="https://dealhound.nfejes.me/">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="llms.txt" title="For AI agents">
 <meta property="og:title" content="dealhound">
-<meta property="og:description" content="Your AI agent reads the classifieds and tells you which offer is worth buying.">
+<meta property="og:description" content="Watches classifieds and shops until the right offer turns up.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dealhound.nfejes.me/">
 <meta property="og:image" content="https://dealhound.nfejes.me/assets/social.png">
@@ -59,8 +59,8 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 <div class="wrap">
 <nav><img src="assets/icon.svg" alt=""><span>dealhound</span><a href="https://github.com/natanaelfejes/dealhound">GitHub</a></nav>
 <main>
-<h1>Your AI agent reads the classifieds for you</h1>
-<p class="lead">Tell it what you want to buy. It searches classifieds and shops in five countries, reads the ads that fit, and tells you which offer is worth buying.</p>
+<h1>It watches the classifieds until the right offer turns up</h1>
+<p class="lead">Tell your AI agent what you want to buy. dealhound searches classifieds and shops in five countries, for days if you like, and remembers every ad and price. You hear about what is new, cheaper or gone, and which offer is worth buying.</p>
 <div class="demo" data-by="year">
 <fieldset><legend>Sort by</legend>
 <label><input type="radio" name="by" value="price">price</label>
@@ -88,7 +88,7 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 </table>
 <p>Now ask: “Find me a used washing machine under 300 €, I live in Bratislava.”</p>
 <h2>Watch for a better offer</h2>
-<p>dealhound remembers every ad and price. Put it on a timer, and it tells you what is new, cheaper, reserved or gone, and which bargain is worth a longer drive. <a href="https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md">How to set it up</a></p>
+<p>Put a hunt on a timer. The timed search uses no AI and no tokens; your agent looks only when something changed. It also names a bargain that is worth a longer drive. <a href="https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md">How to set it up</a></p>
 <p>For one quick search you probably don’t need it: in <a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/compare.md">our test</a> Claude Opus found equally good offers without it, and faster.</p>
 <h2>Does it miss good ads?</h2>
 <p>We had an AI agent search the same sites in a browser and write down every ad that fits. On six sites dealhound brought back 1,090 of 1,107. On Kleinanzeigen it failed, with 218 of 419. <a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/README.md">How we measured it, and what went wrong</a></p>

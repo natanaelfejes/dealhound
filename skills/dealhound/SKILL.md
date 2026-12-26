@@ -1,6 +1,6 @@
 ---
 name: dealhound
-description: Use when the user wants to buy a product, find a deal, compare used with new, open-box or refurbished, check a listing or its seller for a scam, add an ad they found themselves, re-check an earlier hunt for new ads and price drops, or connect another site to the search. Covers Slovakia, Czechia, Austria, Denmark and Germany (Bazoš, Sbazar, Willhaben, DBA.dk, Kleinanzeigen, Facebook Marketplace, shops and price comparers); any other site can be added. Also for phrases such as "find me a used", "is it worth it", "is this seller legit", "what is new in my hunt", "nájdi mi", "chcem kúpiť", "oplatí sa", "bazár".
+description: Use when the user wants to buy a product and can wait for a good offer, be told about new or cheaper ads over days or weeks, find a deal, compare used with new, open-box or refurbished, check a listing or its seller for a scam, add an ad they found themselves, re-check an earlier hunt for new ads and price drops, or connect another site to the search. Covers Slovakia, Czechia, Austria, Denmark and Germany (Bazoš, Sbazar, Willhaben, DBA.dk, Kleinanzeigen, Facebook Marketplace, shops and price comparers); any other site can be added. Also for phrases such as "find me a used", "is it worth it", "is this seller legit", "what is new in my hunt", "tell me when one turns up", "nájdi mi", "chcem kúpiť", "oplatí sa", "bazár".
 ---
 
 # Dealhound

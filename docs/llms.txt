@@ -1,8 +1,8 @@
 # dealhound
 
-> A free command line program (`deals`), an Agent Skill and a local MCP server. They let an AI agent search classifieds and shops in Slovakia, Czechia, Austria, Denmark and Germany, remember every ad, and rank used, open-box, refurbished and new offers by yearly cost.
+> A free command line program (`deals`), an Agent Skill and a local MCP server. They watch classifieds and shops in Slovakia, Czechia, Austria, Denmark and Germany for days or weeks, remember every ad and price, report what is new, cheaper or gone, and rank used, open-box, refurbished and new offers by yearly cost.
 
-Use it when somebody wants to buy a product, compare used with new, check an ad or a seller, or see what changed since the last search. It runs on the user's computer from a home connection; most of the sites refuse data centres. It cannot message sellers or pay.
+Use it when somebody wants to buy a product, compare used with new, check an ad or a seller, or be told about new and cheaper offers over time. For one quick search a strong model does as well without it. It runs on the user's computer from a home connection; most of the sites refuse data centres. It cannot message sellers or pay.
 
 Install: `uv tool install git+https://github.com/natanaelfejes/dealhound`. Ask the user first.
 
@@ -18,5 +18,6 @@ Install: `uv tool install git+https://github.com/natanaelfejes/dealhound`. Ask t
 - [README](https://raw.githubusercontent.com/natanaelfejes/dealhound/main/README.md): what it does, benchmark results, what to know before use
 - [Installation](https://raw.githubusercontent.com/natanaelfejes/dealhound/main/docs/install.md): Claude Code, Codex, Antigravity, Claude Desktop and other tools
 - [Sites](https://raw.githubusercontent.com/natanaelfejes/dealhound/main/docs/sites.md): how each supported site behaves
+- [Watching](https://raw.githubusercontent.com/natanaelfejes/dealhound/main/docs/watching.md): searching on a timer, news, trends
 - [Benchmark](https://raw.githubusercontent.com/natanaelfejes/dealhound/main/bench/README.md): method, results and limits
 - [Security](https://raw.githubusercontent.com/natanaelfejes/dealhound/main/SECURITY.md)

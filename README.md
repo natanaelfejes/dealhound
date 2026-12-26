@@ -4,7 +4,7 @@
 
 # dealhound
 
-**Your AI agent reads the classifieds and tells you which offer is worth buying.**
+**Watches classifieds and shops until the right offer turns up.**
 
 [![tests](https://github.com/natanaelfejes/dealhound/actions/workflows/tests.yml/badge.svg)](https://github.com/natanaelfejes/dealhound/actions/workflows/tests.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-14684a)](LICENSE)
@@ -20,7 +20,7 @@
 
 </div>
 
-Ask your agent for "a used KitchenAid under 400 €, Austria or Czechia". dealhound searches the classifieds and shops there, and the agent reads the ads that fit. You get a short ranking with reasons, links and questions for the sellers. It remembers every ad, so for days or weeks afterwards it can tell you what is new, cheaper, reserved or gone.
+Tell your agent what you want: "a used KitchenAid under 400 €, Austria or Czechia, no hurry". dealhound searches the classifieds and shops there, several times a day if you like, and remembers every ad and every price. The agent reads the ads that fit and ranks them with reasons, links and questions for the sellers. After that you hear about what is new, cheaper, reserved or gone.
 
 dealhound is free and runs on your computer. You bring the AI agent: Claude Code, Codex, Claude Desktop or another one.
 
@@ -44,6 +44,30 @@ Then connect your agent:
 
 Now ask: *"Find me a used washing machine under 300 €, I live in Bratislava."*
 
+## Watch for a better offer
+
+Used goods come and go within hours or days, and a price that is fair today may be beaten next week. Put the hunt on a timer:
+
+```
+deals schedule my-hunt       # prints a timer entry for your computer, for you to add
+deals news my-hunt           # new, cheaper, reserved, gone and back since you last looked
+deals news my-hunt --check   # for scripts: exit code 0 news, 1 nothing, 3 not sure
+deals trend my-hunt          # how many ads come and go, and which way prices move
+```
+
+- The timed search uses no AI and no tokens. Your agent looks only when something changed.
+- When a site refuses or your connection is down, it says so and does not report "nothing new".
+- An ad outside your area is named when it is cheaper even after the drive.
+- `trend` counts what your own runs saw. It does not predict prices.
+
+[How to get a daily report](docs/watching.md)
+
+## Do you need it?
+
+**For one quick search, probably not.** We gave Claude Opus 5.6 the same requests with and without dealhound. It found equally good offers without it, faster and cheaper: [five best offers](bench/compare.md), [every ad on four sites](bench/coverage.md).
+
+**For a purchase you can wait for, that is what it is built for.** It keeps every ad, every price and your verdicts between chats. We have not yet measured how much that helps.
+
 ## What it reads
 
 | Country | Second-hand ads | Shops | Price comparison |
@@ -59,23 +83,6 @@ Facebook is searched only around larger towns, at most 24 ads per town and searc
 ### Add your own site
 
 A site is one Python file in `~/.dealhound/sites/`, no fork needed. Give your agent the address and say "add this site". It follows [the guide](skills/dealhound/adding-a-site.md) and tests the result.
-
-## Do you need it?
-
-**For one quick search, probably not.** We gave Claude Opus 5.6 the same requests with and without dealhound. It found equally good offers without it, faster and cheaper: [five best offers](bench/compare.md), [every ad on four sites](bench/coverage.md).
-
-dealhound is for a purchase you can wait for. It keeps what an agent forgets between two chats: every ad, every price and your verdicts. We have not yet measured how much that helps.
-
-## Watch for a better offer
-
-```
-deals schedule my-hunt       # prints a timer entry for your computer, for you to add
-deals news my-hunt --check   # exit code 0: something new, 1: nothing, 3: not sure
-deals news my-hunt           # new, cheaper, reserved, gone, back again
-deals trend my-hunt          # how many ads come and go, and which way prices move
-```
-
-`news` also names an ad outside your area when it is cheaper even after the drive. The search itself uses no AI, so your agent only has to look when something changed. [docs/watching.md](docs/watching.md) shows how to get a daily report.
 
 ## How it works
 

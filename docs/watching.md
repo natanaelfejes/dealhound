@@ -22,7 +22,7 @@ In Claude Code Desktop, open **Code > Scheduled > New task**, choose **Only on t
 
 > Use the dealhound skill. For the hunt my-hunt run `deals news my-hunt --check`. If there is nothing new, say so in one line and stop. Otherwise do the report as in part D of the skill and tell me only what changes my decision.
 
-Press **Run now** once and allow the `deals` commands. Later runs would otherwise wait for your permission. The task runs only while the app is open and the computer is awake; after a missed time it runs once, when the computer wakes. [More in the Claude Code documentation](https://code.claude.com/docs/en/desktop-scheduled-tasks)
+Press **Run now** once and allow the `deals` commands. Later runs would otherwise wait for your permission. The task runs only while the app is open and the computer is awake; after a missed time it runs once, when the computer wakes.
 
 With another agent, ask it in the evening: "What's new in my hunt?"
 
