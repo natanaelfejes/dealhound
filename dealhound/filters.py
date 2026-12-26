@@ -9,6 +9,7 @@ from pathlib import Path
 import regex
 import yaml
 from rapidfuzz import fuzz
+from rapidfuzz.distance import OSA
 
 from .db import quote
 
@@ -17,16 +18,18 @@ TERMS = {k: re.compile(v) for k, v in
          yaml.safe_load((Path(__file__).parent / "rules" / "terms.yaml").read_text(encoding="utf8")).items()}
 
 
+GUESSED = "maybe a misspelled name"
 FROM_TEXT = "text of the ad"  # warranty_source when only the ad claims it
 HARD = ("outside your zones", "place unknown", "shop:", "above the ceiling")  # the user's own limits: they bind agent verdicts too
 CONFIRM = {"place": ("outside your zones", "place unknown"),  # what an agent can settle, and what it clears
-           "variant": ("not stated", "model only in the text", "text contains a rejected word", "rejected word in the title", "mistyped capacity", "other capacity"),
+           "variant": ("not stated", "model only in the text", "text contains a rejected word", "rejected word in the title", "mistyped capacity", "other capacity", GUESSED),
            "ask": ("ask about",), "copy": ("maybe the same ad",)}
 SIZES = [f"{n} gb" for n in (64, 128, 256, 512, 1024, 2048)] + ["1 tb", "2 tb"]
 OPENING = 120  # an ad names what it sells in its first words; later on it names swaps, chips and the seller's next phone
 # Slovak "no" means "but": known by the Slovak word after it, since ads mix languages ("som ny, no SIM tray" is Danish and English)
 BUT = re.compile(r"(,\s*|\w )no (?=\w*[áčďéěíĺľňóôŕřšťúůýž]|(?:na|ma|je|uz|iba|len|bez|treba)\b|praskn|praskl|rozbit|poskod|poskoz|pokaz|puknut|nef|nej|neda|nema|displej|bateri|zadn|predn|skl|kryt|chyb)", re.I)
 NEAR_KM = 30  # how far past a zone an ad is still worth showing
+WORTH = 0.2  # farther only when it saves this part of the usual price with the drive paid
 SLOW = 2  # seconds a pattern may take on one ad
 LIMIT = 8000  # rules read this much of an ad; the agent still sees all of it
 
@@ -69,7 +72,7 @@ def find(term, text):
 
 
 class SlowPattern(ValueError):
-    """The pattern is at fault, not the ad."""
+    """A pattern met a text that keeps it busy for too long."""
 
 
 def scan(pattern, text):
@@ -78,6 +81,26 @@ def scan(pattern, text):
         yield from regex.finditer(norm_pattern(pattern), text, regex.I, timeout=SLOW)
     except TimeoutError:
         raise SlowPattern(f"pattern {pattern!r} takes more than {SLOW} s on one ad; simplify it") from None
+
+
+class Slow(dict):
+    """Lets the odd text of a stranger be too much for a pattern. The third one, or the last of all, refuses the pattern."""
+    def __init__(self, total=3):
+        self.most = min(3, total)
+
+    def guard(self, key, look):
+        """What look() finds, or None when a pattern was too slow; self[key] then says which. The same key is not tried again."""
+        if key in self:
+            return None
+        try:
+            return look()
+        except SlowPattern as e:
+            self[key] = e
+            if len(self) >= self.most:
+                raise
+
+
+UNREAD = {"require": [], "reject": [], "expect": [], "ask": {}}  # without the user's patterns price and place still count
 
 
 def user(pattern, text):
@@ -159,13 +182,39 @@ def trip(row, hunt):
         return zone_distance(row, hunt)[0]
 
 
+def drive(row, hunt):
+    """Euros for the drive there and back from the nearest zone's centre, None when the place is unknown."""
+    if not hunt["zones"] or row["lat"] is None or row["lon"] is None:
+        return None
+    # ponytail: roads taken as 1.3 times the straight line; ask a route planner if that ever misleads
+    return 2 * 1.3 * hunt["value"]["drive_eur_km"] * min(distance_km(row["lat"], row["lon"], z["lat"], z["lon"]) for z in hunt["zones"])
+
+
 def facts(row, hunt):
     text = norm(f"{row['title']}\n{row['description']}")
     out = {}
     for name, pattern in hunt["facts"].items():
-        if m := next(scan(pattern, text), None):
+        try:
+            m = next(scan(pattern, text), None)
+        except SlowPattern:
+            out[name] = "pattern too slow"
+            continue
+        if m:
             out[name] = next((g for g in m.groups() if g), m[0])[:24]  # shown outside the untrusted block
     return out
+
+
+def corrected(title, hunt):
+    """(title, words changed): words one letter away from a search word get its spelling. Numbers and short words mean what they say."""
+    q = hunt["queries"]
+    known = {w for x in (q if isinstance(q, list) else [x for xs in q.values() for x in xs]) for w in re.findall(r"[^\W\d_]{4,}", norm(x))}
+    changed = []
+
+    def fix(m):
+        near = [] if m[0] in known else [w for w in sorted(known) if OSA.distance(m[0], w, score_cutoff=1) == 1]
+        changed.extend(near[:1])
+        return near[0] if near else m[0]
+    return re.sub(r"[^\W\d_]{4,}", fix, title), changed
 
 
 def variant(title, desc, hunt):
@@ -207,6 +256,7 @@ def shop(row, hunt):
 
 
 MUTE = "the title does not say what it is"
+UNCHECKED = "not checked, read it"
 
 
 def check(row, hunt, median=None):
@@ -220,7 +270,10 @@ def check(row, hunt, median=None):
     for p in hunt["require"]:
         if user(p, title):
             continue
-        if names(p, desc):
+        better, words = corrected(title, hunt)
+        if words and user(p, better):
+            flags.append(f"{GUESSED}, check: {', '.join(words)}")
+        elif names(p, desc):
             swap = every(p, desc[:OPENING], TERMS["swap_near"].search)
             flags.append(f"model only in the text{' about a swap, the seller may only be looking for it' if swap else ', check'}: {p}")
         elif not whole and not desc and (sum(bool(re.search(r"\w", w)) for w in title.split()) < 2 or re.search(r"\d", p) and not re.search(r"\d", title)):

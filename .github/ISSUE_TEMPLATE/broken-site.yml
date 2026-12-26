@@ -1,0 +1,19 @@
+name: A site stopped working
+description: dealhound reads nothing, reads it wrong, or the site refuses
+labels: [site]
+body:
+  - type: input
+    id: site
+    attributes: {label: Site, placeholder: willhaben}
+    validations: {required: true}
+  - type: textarea
+    id: check
+    attributes:
+      label: Output of `deals check --site <name>`
+      description: Leave out names, phone numbers and addresses of sellers, and your proxy.
+      render: text
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Output of `deals --version` and your system, placeholder: "0.2.0, Windows 11"}
+    validations: {required: true}

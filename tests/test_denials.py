@@ -124,6 +124,7 @@ def test_unread_near_ads_are_counted_as_unread(portal, capsys):  # noqa: F811
 def test_a_profile_inside_the_zone_goes_before_a_near_ad(portal):  # noqa: F811
     p, run, con, d = portal
     p.ads["2"] = ("iPhone 16 Pro 256GB druhý", 710, "EUR")
+    p.seller = lambda x: {}
     make = p.make
     p.make = lambda i, full=True: dataclasses.replace(make(i, full), **north(95 if i == "2" else 0))
     p.hidden.add("2")

@@ -1,0 +1,30 @@
+queries:
+  sk: [kanken, kånken, fjallraven, fjällräven]
+  cz: [kanken, kånken, fjallraven, fjällräven]
+  at: [kanken, fjallraven]
+  dk: [kanken, kånken, fjallraven]
+markets: [sk, cz, at, dk]
+conditions: [new, open_box, refurb, used]
+budget_eur: {min: 10, max: 60, stretch_pct: 10}
+zones: []
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 11
+price_split: false
+require: []
+reject:
+- \bmini\b
+- \bkids?\b
+- \b7\W?(l|liter|litre|litru)\b
+- kanken\W+big\b
+- totepack|tote\W?bag|\bsling\b|hip\W?(pack|bag)|huft\w*tasche|bauchtasche|baeltetaske|la?e?dvinka|ladvinka
+- ^(?!.*(k\w?nk|rucksa|ruksak|batoh|batuzek|rygsa|backpack)).*(jacke|jakke|jacket|bunda|parka|anorak|hose|trouser|bukser|nohavice|kalhoty|pants|shorts|hemd|shirt|\btee\b|bluse|sweater|sweatshirt|pullover|hoodie|fleece|mikina|kosela|kosile|rolak|tricko|weste|gilet|\bvest[ay]?\b|mutze|kappe|\bcap\b|cepice|ciapka|siltovka|\bhut\b|\bhat\b|jeans|frakke|gurtel|latzhose)
+expect: []
+exclude_groups: [accessories, broken, wanted]
+checklist: generic
+value:
+  horizon_years: 6
+  life_years: {new: 10, used: 7}
+max_details: 8
+max_requests: 100

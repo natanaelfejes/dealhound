@@ -1,0 +1,27 @@
+queries:
+  sk: [v11, v15, dyson v 11, dyson v 15]
+  cz: [v11, v15, dyson v 11, dyson v 15]
+  at: [v11, v15, dyson v 11, dyson v 15]
+markets: [sk, cz, at]
+skip: [facebook_sk, facebook_cz, facebook_at]
+conditions: [new, open_box, refurb, used]
+budget_eur: {min: 80, max: 350, stretch_pct: 10}
+zones: []
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 3
+price_split: false
+require:
+- \bv\W{0,2}1[15](?!\d)
+reject:
+# parts and accessories sold alone
+- ^\W*((original\w*|nov\w*|neu\w*)\W+)?(dyson\W+)?(v\W?1[15]\W+)?(bateri(?!ov)\w*|akumulator(?!ov)\w*|akku(?!\W*\w*sauger)\w*|nabij(?!aci|eci)\w*|ladegerat|ladestation|ladekabel|netzteil|adapter|filt\w+|hubic\w*|kefa|kefy|kartac\w*|hlavic\w*|drziak\w*|drzak\w*|stojan\w*|halter\w*|wandhalter\w*|burste\w*|duse\w*|ersatz\w*|zubehor|nadstav\w*|nastav\w*|prislusenstv\w*|valec\w*|trubic\w*|rohr)\b
+- na (nahradni |nahradne )?(dily|diely)|ersatzteil|bastler
+# other things called V11 or V15
+- lenovo|thinkbook|ideapad|iconia|guzzi
+expect:
+- dyson
+exclude_groups: [accessories, broken, wanted]
+checklist: generic
+value: {horizon_years: 3, life_years: {new: 7, used: 4}}

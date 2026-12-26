@@ -17,13 +17,14 @@ DEFAULTS = {
     "markets": ["sk", "cz", "at"], "skip": [], "conditions": CONDITIONS, "zones": [], "home": "sk",
     "allow_shipping_private": True, "allow_shipping_shop": True,  # private = every seller on a classifieds site
     "require": [], "reject": [], "expect": [], "exclude_groups": GROUPS, "checklist": "generic",
-    "max_pages": 6, "max_details": 60, "max_requests": 150, "price_split": False, "portal_filters": {},
+    "max_pages": 6, "max_details": None, "max_requests": None,  # None = as many as the hourly and daily limits allow
+    "price_split": False, "portal_filters": {},
     "fx": {}, "facts": {}, "ask": {}, "value": {},
 }
-MAX_REQUESTS = 300  # per site and run; no hunt.yaml may ask for more
 VALUE = {
     "horizon_years": 3,
     "shipping_eur": 20,  # stands in for a delivery price nobody stated
+    "drive_eur_km": 0.25,  # what a kilometre by car costs, to tell when a far bargain is worth the trip
     "life_years": {"new": 6, "open_box": 5.5, "refurb": 4.5, "used": 4},
     "repair_pct_year": {"new": 0.02, "open_box": 0.03, "refurb": 0.05, "used": 0.07},
     "resale_pct": {"new": 0.5, "open_box": 0.48, "refurb": 0.42, "used": 0.4},
@@ -158,9 +159,9 @@ def checked(raw):
         raise ValueError("hunt.yaml: budget_eur needs max greater than min")
     h["budget_eur"] = b
     pages(h["max_pages"])
-    if type(h["max_requests"]) is not int or not 1 <= h["max_requests"] <= MAX_REQUESTS:
-        raise ValueError(f"max_requests must be a whole number 1 to {MAX_REQUESTS}")
-    if type(h["max_details"]) is not int or h["max_details"] < 0:
+    if h["max_requests"] is not None and (type(h["max_requests"]) is not int or h["max_requests"] < 1):
+        raise ValueError("max_requests must be a whole number from 1")
+    if h["max_details"] is not None and (type(h["max_details"]) is not int or h["max_details"] < 0):
         raise ValueError("max_details must be a whole number from 0")
     each = h["queries"] if isinstance(h["queries"], dict) else {"sk": h["queries"]}
     if not set(each) <= set(MARKETS) or not all(isinstance(ws, list) and ws and all(isinstance(q, (str, int, float)) and not isinstance(q, bool) and str(q).strip() for q in ws) for ws in each.values()):
@@ -201,7 +202,9 @@ def load(slug):
     if not f.exists():
         mine = sorted(p.parent.name for p in home().glob("*/hunt.yaml"))
         raise ValueError(f"hunt {slug} does not exist; start it with `deals new`" + (f"; your hunts: {', '.join(mine)}" if mine else ""))
+    if f.is_dir():  # Windows calls reading it a missing permission
+        raise ValueError("hunt.yaml: is a folder, not a file")
     try:
         return validate(parse(f.read_text(encoding="utf8")))
-    except ValueError as e:
+    except (ValueError, OSError) as e:
         raise ValueError(str(e) if str(e).startswith("hunt.yaml") else f"hunt.yaml: {e}")

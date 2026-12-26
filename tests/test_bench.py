@@ -232,6 +232,15 @@ def test_an_ad_whose_text_was_not_read_is_not_counted_as_found(bench):
     assert r["reached_the_user"] == 1 and r["lost"]["unread"] == ["fake:2"] and r["right_among_kept"] == [1, 1]
 
 
+def test_an_unread_ad_needs_a_label_only_when_somebody_found_it_by_hand(bench):
+    collected(bench, (1, 100, "Bratislava"))
+    change(bench, "UPDATE listings SET detail_at=NULL WHERE id IN ('fake:1', 'fake:2')")
+    assert "fake:1" in bench.needed("lamp") and "fake:2" not in bench.needed("lamp")
+    judged(bench, {1: "yes", 3: "no", 4: "no"})
+    r = bench.score("lamp")
+    assert r["lost"]["unread"] == ["fake:1"] and r["unread"] == 2
+
+
 def test_a_copy_of_an_ad_the_user_sees_is_not_lost(bench):
     collected(bench, (1, 100, "Bratislava"), (2, 100, "Bratislava"))
     change(bench, """UPDATE listings SET verdict='duplicate', reasons='["same offer as fake:1"]' WHERE id='fake:2'""")

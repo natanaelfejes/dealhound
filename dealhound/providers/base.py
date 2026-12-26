@@ -91,7 +91,7 @@ class BaseProvider:
     @cached_property
     def http(self):
         """Made at the first request. DEALS_PROXY_<SITE> beats DEALS_PROXY; an empty value means none."""
-        return Http(self.hosts, self.delay, self.cap, chrome=self.chrome, fresh=self.fresh, proxy=os.environ.get(f"DEALS_PROXY_{self.name.upper()}"))
+        return Http(self.hosts, self.delay, self.cap, chrome=self.chrome, fresh=self.fresh, proxy=os.environ.get(f"DEALS_PROXY_{self.name.upper()}"), name=self.name)
 
     def accepts(self, f):
         """Are these filters from hunt.yaml safe to put in the address?"""

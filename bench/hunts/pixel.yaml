@@ -1,0 +1,28 @@
+queries:
+  sk: [pixel 8, pixel8]
+  cz: [pixel 8, pixel8]
+  at: [pixel 8, pixel8]
+  dk: [pixel 8, pixel8]
+markets: [sk, cz, at, dk]
+conditions: [new, open_box, refurb, used]
+budget_eur: {min: 100, max: 330, stretch_pct: 0}
+zones: []
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 5
+price_split: false
+require:
+- google\W*pixel|pixel\W*8
+reject:
+- pixel\W*([2-79]|10)(?!\d)
+- pixel\W*8a\b
+- pixel\W*8\W*pro(xl)?\b
+- ^\W*(obal\w*|puzdro|pouzdro|kryt\w*|sklo|ochrann\w*|tvrzen\w*|hulle|handyhulle|schutz\w*|panzerglas|case|cover|etui|nabijacka|nabijecka|ladegerat|ladekabel|oplader|display|displej)\b
+- ^\W*(google\W*)?pixel\W*(watch|buds|tablet)
+expect:
+- pixel\W*8(?![\da])
+exclude_groups: [accessories, broken, wanted]
+checklist: generic
+max_details: 8
+max_requests: 60

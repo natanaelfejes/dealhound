@@ -1,0 +1,10 @@
+split: held_out
+markets: [sk, cz, de, dk]
+sites: [bazos_sk, bazos_cz, sbazar, kleinanzeigen, dba]
+window: [140, 210]  # EUR, for the program and for the person alike
+search: 60  # requests per site for the search; the pages per word are the settings' own
+details: 120  # texts read per site
+request: >-
+  I want a Nintendo Switch OLED console, used or new, up to 250 €. Slovakia, Czechia, Germany, Denmark. Where it is does not matter, I will arrange the transport.
+rule: >-
+  A working Nintendo Switch OLED console with its Joy-Con controllers, alone or in a bundle with games or accessories. No standard Switch, no Switch Lite, no Switch 2. No games, docks, controllers, cases or boxes alone. None described as faulty. Place and delivery do not matter. A Switch without a stated version is "unclear".

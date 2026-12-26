@@ -25,5 +25,7 @@ def no_pause_left_over(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def own_folder(monkeypatch, tmp_path_factory):
-    """No test may read or write the user's own hunts."""
+    """No test may read or write the user's own hunts, or see limits set by the user or by the test before it."""
+    for k in [k for k in os.environ if k.startswith(("DEALS_PER_", "DEALS_PAUSE", "DEALS_REST"))]:
+        monkeypatch.delenv(k)
     monkeypatch.setenv("DEALS_HOME", str(tmp_path_factory.mktemp("home")))

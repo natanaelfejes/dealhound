@@ -12,6 +12,15 @@ uv run deals sites
 
 The tests ask no site; a few talk to a server they start on your own computer. Your hunts are stored in `~/.dealhound`; set `DEALS_HOME` to another folder while you experiment.
 
+## From an idea to a merged change
+
+1. For something small, open a pull request straight away. For a new command, a new dependency or a change of the ranking, open an issue first, so you don't build something we can't take.
+2. Fork the repository, make a branch, and keep one subject per pull request.
+3. The tests run on Linux, macOS and Windows. On your first pull request the maintainer has to start them.
+4. `main` is protected: every change, the maintainer's own included, goes through a pull request with green tests and lands as one commit.
+
+AI-written code is fine. Read it before you send it and be ready to answer questions about it. Be decent to each other: [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Add a site
 
 Follow [adding-a-site.md](skills/dealhound/adding-a-site.md) and get it working as your own file first. To include it for everyone:

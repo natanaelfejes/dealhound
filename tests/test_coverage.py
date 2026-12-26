@@ -44,7 +44,7 @@ def search(site, lo=400, hi=800, **kw):
 # --- request cap and settings ------------------------------------------------
 
 @pytest.mark.parametrize("bad", [
-    {"max_requests": 301}, {"max_requests": 0}, {"max_requests": True}, {"price_split": "yes"},
+    {"max_requests": 0}, {"max_requests": True}, {"price_split": "yes"},
     {"portal_filters": {"bazos_sk": {"x": 1}}}, {"portal_filters": {"willhaben": {"PRICE_TO": 9}}},
     {"portal_filters": {"willhaben": {"keyword": "x"}}}, {"portal_filters": {"willhaben": {"rows": 9}}},
     {"portal_filters": {"dba": {"q": "x"}}}, {"portal_filters": {"dba": {"mobile_model": "7&price_to=1"}}},

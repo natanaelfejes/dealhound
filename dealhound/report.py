@@ -18,6 +18,12 @@ def fresh(row):
     return shops.recent(row["verified_at"])
 
 
+def lead(r, hunt):
+    """A price list's offer still worth showing: seen lately and within the budget."""
+    b = hunt["budget_eur"]
+    return shops.recent(r["last_seen"]) and b["min"] <= r["price_eur"] <= b["max"] * (1 + b["stretch_pct"] / 100)
+
+
 def md_safe(s):
     """Listing text shown as text: no links, images or markup in the Markdown report."""
     s = re.sub(r"([\\`*_{}\[\]()<>#|!~])", r"\\\1", s)
@@ -190,8 +196,33 @@ def returned(con, scope=None):
 
 
 def doubt(r):
-    """What the reader of a list has to know about a copy, or about an ad that may be one."""
-    return "".join(f", {f}" for f in json.loads(r["flags"]) if f.startswith(("copy returned", "maybe the same")))
+    """What the reader of a list has to know about a copy, an ad that may be one, or an ad the program could not check."""
+    return "".join(f", {f}" for f in json.loads(r["flags"]) if f.startswith(("copy returned", "maybe the same", filters.UNCHECKED)))
+
+
+def usual_price(rows):
+    """The median of comparable used ads, None when there are too few."""
+    # what an agent turned down was still for sale at that price; otherwise judging the ads would move the market
+    # an unread "Kočík" may be anything, so its price says nothing about ours
+    return value.median([r for r in rows if r["state"] != "gone" and r["channel"] != "shop" and not any(
+        x in r["flags"] for x in (filters.MUTE, filters.UNCHECKED, filters.GUESSED)) and (
+        r["verdict"] in ("new", "candidate", "top") or (r["verdict"], r["verdict_by"]) == ("rejected", "agent"))])
+
+
+def reachable(con, hunt, gone=False):
+    """([ads past the zone the user should hear about], how many more are too far). An ad far away counts only when
+    it stays well below the usual price with the drive paid; its "drive" then says so."""
+    usual = hunt["value"].get("market_price_eur") or usual_price(con.execute("SELECT * FROM listings").fetchall())
+    out, all_ = [], trips(con, hunt, gone)
+    for km, r in all_:
+        cost, r["drive"] = filters.drive(r, hunt), ""
+        saved = usual - r["price_eur"] - cost if usual and r["price_eur"] and cost is not None else 0
+        if km > filters.NEAR_KM:
+            if not usual or saved < filters.WORTH * usual:
+                continue
+            r["drive"] = f"about {saved:.0f} € below the usual price after about {cost:.0f} € for the drive, make sure it is real before you go"
+        out.append(r)
+    return out, len(all_) - len(out)
 
 
 def trips(con, hunt, gone=False):
@@ -205,10 +236,7 @@ def trips(con, hunt, gone=False):
 def build(con, hunt, scope=None):
     scope = scope or hunt
     rows = [dict(r) for r in con.execute("SELECT * FROM listings WHERE state!='gone'")]
-    # what an agent turned down was still for sale at that price; otherwise judging the ads would move the market
-    # an unread "Kočík" may be anything, so its price says nothing about ours
-    market = value.median([r for r in rows if r["channel"] != "shop" and filters.MUTE not in r["flags"] and (
-        r["verdict"] in ("new", "candidate", "top") or (r["verdict"], r["verdict_by"]) == ("rejected", "agent"))])
+    market = usual_price(rows)
     rows = [r for r in rows if r["market"] in scope["markets"] and r["condition"] in scope["conditions"]]
     sellers = {r["key"]: json.loads(r["data"]) for r in con.execute("SELECT * FROM sellers")}
     back = returned(con, scope)
@@ -219,21 +247,20 @@ def build(con, hunt, scope=None):
     unpriced = [r for r in alive if not r["price_eur"] and r["channel"] != "shop"]
     alive = [r for r in alive if r["price_eur"]]
     # a price list tells neither the warranty nor the delivery: a lead to check, never an offer to rank
-    b = hunt["budget_eur"]
-    leads = [r for r in alive if r["platform"] in LEADS and shops.recent(r["last_seen"])
-             and b["min"] <= r["price_eur"] <= b["max"] * (1 + b["stretch_pct"] / 100)]
+    leads = [r for r in alive if r["platform"] in LEADS and lead(r, hunt)]
     stale = [r for r in alive if r["platform"] in ("shop", "manual") and (not fresh(r) or r["channel"] == "shop" and r["id"] in back)] + together(sorted(leads, key=lambda r: r["price_eur"]))
     judged = [r for r in alive if r["verdict"] in ("candidate", "top") and r["platform"] not in LEADS and r not in stale]
     barred = [r for r in judged + [u for u in unpriced if u["verdict"] != "new"] if not r["seed"] and json.loads(r["reasons"])]
     unpriced = [r for r in unpriced if r not in barred]
     judged = [r for r in judged if r not in barred]
     pending = [r for r in alive if (r["verdict"] == "new" or r["id"] in back) and r["channel"] != "shop"]
-    far = [(km, r) for km, r in trips(con, hunt) if r["market"] in scope["markets"] and r["condition"] in scope["conditions"]]
-    near = [r for km, r in far if km <= filters.NEAR_KM]
+    inside = lambda r: r["market"] in scope["markets"] and r["condition"] in scope["conditions"]
+    near = [r for r in reachable(con, hunt)[0] if inside(r)]
+    farther = sum(inside(r) for _, r in trips(con, hunt)) - len(near)
     ranked, dominated = value.rank(judged, sellers, hunt, market)
     todo = sorted(sum(value.rank(pending, sellers, hunt, market), []), key=lambda i: i["value"]["annual"])  # nobody judged them, so none is out
     return {"ranked": ranked, "dominated": dominated, "pending": todo, "stale": stale, "barred": barred, "unpriced": unpriced, "market": market,
-            "sellers": sellers, "near": near, "farther": len(far) - len(near), "back": back}
+            "sellers": sellers, "near": near, "farther": farther, "back": back}
 
 
 def versus(item, ranked):
@@ -320,12 +347,13 @@ def write(con, hunt, slug, hunt_dir, scope=None):
             + "".join(f"<li>{e(x)}</li>" for x in lines) + "</ul><div class=pics>"
             + "".join(f"<img loading=lazy src=\"../{e(p)}\" alt=\"Photo {k}\">" for k, p in enumerate(pics, 1)) + "</div></article>")
     tail = []
-    for title, items in (("Beaten by another offer in everything", [f"{i['row']['id']} {quoted(i['row']['title'])}, {money(i['row'])}: better is {i['by']}" for i in data["dominated"]]),
-                         ("Breaks hunt.yaml, so left out of the ranking", [f"{r['id']} {quoted(r['title'])}, {money(r)}: {'; '.join(json.loads(r['reasons']))}" for r in data["barred"]]),
+    for title, items in (("Beaten by another offer in everything", [f"{i['row']['id']} {quoted(i['row']['title'])}, {money(i['row'])}: better is {i['by']}{doubt(i['row'])}" for i in data["dominated"]]),
+                         ("Breaks hunt.yaml, so left out of the ranking", [f"{r['id']} {quoted(r['title'])}, {money(r)}: {'; '.join(json.loads(r['reasons']))}{doubt(r)}" for r in data["barred"]]),
                          ("Waiting to be judged", [f"{i['row']['id']} {quoted(i['row']['title'])}, {money(i['row'])}{doubt(i['row'])}" for i in data["pending"][:15]]
                           + ([f"and {len(data['pending']) - 15} more"] if len(data["pending"]) > 15 else [])),
-                         ("Just past a zone, rejected only for the distance", [opens(f"{r['id']} {quoted(r['title'])}, {money(r)}, {r['location'][:40]}: {'; '.join([distance(r), *json.loads(r['flags'])])}", r) for r in data["near"]]
+                         ("Just past a zone, rejected only for the distance", [opens(f"{r['id']} {quoted(r['title'])}, {money(r)}, {r['location'][:40]}: {'; '.join([distance(r), *json.loads(r['flags'])])}", r) for r in data["near"] if not r["drive"]]
                           + ([f"{data['farther']} more are farther than {filters.NEAR_KM} km"] if data["farther"] else [])),
+                         ("Worth the drive", [opens(f"{r['id']} {quoted(r['title'])}, {money(r)}, {r['location'][:40]}: {'; '.join([r['drive'], distance(r), *json.loads(r['flags'])])}", r) for r in data["near"] if r["drive"]]),
                          ("Without a price, ask the seller", [opens(f"{r['id']} {quoted(r['title'])}{doubt(r)}", r) for r in data["unpriced"][:15]]
                           + ([f"and {len(data['unpriced']) - 15} more"] if len(data["unpriced"]) > 15 else [])),
                          ("Shop offers and offers added by hand that need checking", [opens(f"{r['id']} {quoted(r['title'])}, {money(r)}{breaks(r)}{also(r)}{doubt(r)}", r) for r in data["stale"][:15]]

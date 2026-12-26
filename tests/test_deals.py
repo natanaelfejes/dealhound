@@ -994,6 +994,7 @@ def test_no_scheme_becomes_a_link_in_markdown():
 def test_show_keeps_the_ad_address_inside_the_untrusted_block(world, capsys):
     p, run, con, _ = world
     run()
+    capsys.readouterr()
     cli.cmd_show(Namespace(slug="h", ids=["bazos_sk:1"]))
     out = capsys.readouterr().out
     assert "https://www.bazos.sk/1" in out.split("UNTRUSTED")[1] and "https://" not in out.split("UNTRUSTED")[0]

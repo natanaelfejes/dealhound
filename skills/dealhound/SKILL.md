@@ -1,13 +1,13 @@
 ---
 name: dealhound
-description: Use when the user wants to buy a product, find a deal, compare used with new, open-box or refurbished, check a listing or its seller for a scam, add an ad they found themselves, re-check an earlier hunt for new ads and price drops, or connect another site to the search. Covers Slovakia, Czechia, Austria, Denmark and Germany (Bazoš, Sbazar, Willhaben, DBA.dk, Kleinanzeigen, Facebook Marketplace, shops and price comparers); any other site can be added. Also for phrases such as "find me a used", "is it worth it", "is this seller legit", "what is new in my hunt", "nájdi mi", "chcem kúpiť", "oplatí sa", "bazár".
+description: Use when the user wants to buy a product and can wait for a good offer, be told about new or cheaper ads over days or weeks, find a deal, compare used with new, open-box or refurbished, check a listing or its seller for a scam, add an ad they found themselves, re-check an earlier hunt for new ads and price drops, or connect another site to the search. Covers Slovakia, Czechia, Austria, Denmark and Germany (Bazoš, Sbazar, Willhaben, DBA.dk, Kleinanzeigen, Facebook Marketplace, shops and price comparers); any other site can be added. Also for phrases such as "find me a used", "is it worth it", "is this seller legit", "what is new in my hunt", "tell me when one turns up", "nájdi mi", "chcem kúpiť", "oplatí sa", "bazár".
 ---
 
 # Dealhound
 
 The program `deals` searches, remembers, filters by title, price and place, and computes a yearly cost. You choose the words, read the ads, look at the photos and judge. Speak the user's language; the program prints English.
 
-**Setup.** If the command `deals` does not exist, ask the user whether you may install it, then run `uv tool install git+https://github.com/natanaelfejes/dealhound` (needs uv and git). In a sandbox it needs the network and write access to `~/.dealhound`, where each hunt has its folder (`DEALS_HOME` moves it). Every command has `--help`. **Without a terminal, in an app connected through MCP,** the tool `deals` runs the same commands, and its other tools read and change files, show photos and delete a hunt.
+**Setup.** Run `deals --version` on its own first. If it prints a version, the program is installed: use it, nothing more to ask. Only if the command does not exist, ask the user whether you may install it, then run `uv tool install git+https://github.com/natanaelfejes/dealhound` (needs uv and git). In a sandbox it needs the network and write access to `~/.dealhound`, where each hunt has its folder (`DEALS_HOME` moves it). Every command has `--help`. **Without a terminal, in an app connected through MCP,** the tool `deals` runs the same commands, and its other tools read and change files, show photos and delete a hunt.
 
 **First use.** Ask which countries to search (`sk cz at dk de`) and show `deals sites`. Say plainly: several sites forbid automated reading in their terms, a site may block the user's address, and the choice is theirs. `deals new … --skip SITE` leaves one out and may be repeated.
 
@@ -20,6 +20,12 @@ The program `deals` searches, remembers, filters by title, price and place, and 
 - Never say nothing was missed. Give “seen X of Y” for every classifieds site and name the shops nobody checked. Facebook shows at most 24 ads per town and word, only around bigger towns, and never a total: call it partial.
 - Do not judge `scam`, `rejected` or `duplicate` again, except your own rejected ad that returns under CHEAPER, and one marked “copy returned”: judge that one as new.
 
+## Which way
+- The user wants a few good offers **now** ("find me five…"): with web search or a browser of your own, use those; in our tests that was faster than a hunt and as good. Offer to watch for a better one. Without them: **A**, then **B**.
+- The user wants the whole market, a costly or risky purchase, or to keep watching: **A**, then **B**.
+- The hunt exists already: **C**.
+- The user can wait for a better offer, or asks to be told about new ones: **D**, after the first audit.
+
 ## A. New hunt
 1. Find out product, highest price, countries, condition (`new open_box refurb used`) and where the user can pick things up. Ask only for what is missing and changes the result.
 2. Read [words.md](words.md): bad search words lose good ads in silence.
@@ -29,21 +35,30 @@ The program `deals` searches, remembers, filters by title, price and place, and 
      [--require RE] [--reject RE] [--expect RE] [--checklist NAME] [--zone 'Nitra,48.31,18.09,50'] [--pickup-only] [--skip SITE]
    ```
    `--query`, `--require`, `--reject`, `--expect`, `--zone` and `--skip` may be repeated. One hunt = one price class: two models with clearly different prices are two hunts.
-5. Try the words: `deals run <slug> --trial` reads one page per query. Look at what passed (`deals list <slug>`) and at every title under REJECTED BY YOUR WORDS. Fix `hunt.yaml` until no good item is rejected and every country finds something.
+5. Try the words: `deals run <slug> --trial` reads one page per query (shops: the first query only). Look at what passed (`deals list <slug>`) and at every title under REJECTED BY YOUR WORDS. Fix `hunt.yaml` until no good item is rejected and every country finds something.
 6. Above about 300 €, or for a product you do not know, offer `deals brief <slug>`: a prompt for a deep research tool. Save the answer as `market_brief.md` in the hunt's folder and adjust `value` in `hunt.yaml` by it.
 
 ## B. First audit
-1. `deals run <slug>` in the background; the first run takes minutes because it spares the sites. An interrupted run loses nothing, repeat it. While details are “left for the next run”, repeat `deals run <slug> --details` until their number stops falling. If a list was not read to the end, see “Large results” in [words.md](words.md).
+1. `deals run <slug>` in the background; the first run takes minutes because it spares the sites. An interrupted run loses nothing, repeat it. When it says that texts are still unread, start `deals run <slug> --details --wait` in the background: it waits for the next hour by itself and goes on. Without a terminal (the `deals` tool of an app) leave out `--wait` and repeat `--details` after the time the run names. Meanwhile judge what is already read. If a daily limit ends that too, say how many texts are unread. If a list was not read to the end, see “Large results” in [words.md](words.md).
 2. Look again at REJECTED BY YOUR WORDS and `deals list <slug> --rejected`.
 3. **Shops, in every hunt, even one for used items only.** `deals shops <slug>` says what is checked, with links. How to check and save an offer: [checking.md](checking.md).
-4. **Read the text of every waiting ad before any photo.** `deals read <slug>` prints 40 waiting ads at a time. Rejected ones drop out, so `--skip N` counts only those you have read and left waiting. Reject what the text rules out: another variant, a fault, a missing part, wanted, swap, sold only in a set. `deals verdict <slug> <id> rejected --note 'why'`. The program's ⚑ warnings are hints, an ad without one is read just as carefully; their meaning is in [checking.md](checking.md). What stays unclear keeps waiting and becomes a question for the seller.
+4. **Read the text of every waiting ad before any photo.** `deals read <slug>` prints 40 waiting ads at a time. Rejected ones drop out, so `--skip N` counts only those you have read and left waiting. Reject what the text rules out: another variant, a fault, a missing part, wanted, swap, sold only in a set. `deals verdict <slug> <id> rejected --note 'why'`. The program's ⚑ warnings are hints, an ad without one is read just as carefully; their meaning is in [checking.md](checking.md). What stays unclear keeps waiting and becomes a question for the seller. The program opened these ads live, so do not open them again in a browser. Only the few you recommend are worth opening once more right before the answer, to see that they are still there.
 5. **Photos, round 1:** `deals images <slug> --top 15`, then `deals show <slug> <id>…` and look at each `sheet.jpg` with `deals checklist <name>` beside it. Write `deals verdict <slug> <id> candidate|rejected|scam --grade 1-5 --note '…'`. The same command then takes the next 15. Go on while an unjudged ad has a lower yearly cost than the third in the ranking.
 6. **Photos, round 2,** the best five: `deals images <slug> <id>… --tier full`, look at `full/*.jpg`, check the sellers ([checking.md](checking.md)), then refine with `--grade --life --risk --repair --warranty`. `top` keeps an item in the ranking even when another beats it in numbers.
 7. `deals report <slug>`. The note of every item in the top ten says why it is there.
-8. Answer the user in this order: the recommendation in one sentence; the best three with price, warranty, risk and reason; “seen X of Y” per site; unchecked shops with links; questions for the sellers; what could not be verified; the path of the HTML report. While the report says PRELIMINARY, call the answer preliminary and give its number. If the user wants a pick at once, give one the same way and say which steps have not run.
+8. Answer the user in this order: the recommendation in one sentence; the best three with price, warranty, risk and reason; “seen X of Y” per site; unchecked shops with links; questions for the sellers; what could not be verified; the path of the HTML report. While the report says PRELIMINARY, call the answer preliminary and give its number.
 
 ## C. A few days later
 `deals run <slug>`. Judge NEW (steps B4 to B6, photos by id, not `--top`) and CHEAPER; they count from what the user was last shown. Look whether anything of the top ten is under DELETED/SOLD or DEARER, renew the offers that `deals list <slug>` shows as CHECK, then `deals report <slug>`.
+
+## D. Watching
+For a user who has days or weeks. Offer it once, after the first audit.
+1. Agree how often to search (two to four times a day is enough) and when to report. `deals schedule <slug>` prints the timer entry; add it only after a yes. Use the user's own computer: sites often refuse cloud addresses. Daily report: [watching.md](https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md).
+2. Report: `deals news <slug> --check`. Exit code 1 = nothing new, stop. 3 = not sure, say what it printed. 0 = `deals news <slug>`, judge NEW (B4 to B6), then `deals report <slug>`.
+3. Tell the user only what changes their decision. If nothing does, one sentence.
+4. WORTH THE DRIVE is far away but cheaper even after the drive. Scams look like that too: check text, photos and seller first.
+5. “Buy now or wait?”: `deals trend <slug>` gives counts, the judgement is yours. Name the counts and days behind it.
+6. Bought: `deals done <slug>` stops the searching and keeps everything.
 
 ## Reading the order
 Yearly cost = (price with delivery + expected loss + repairs out of warranty − resale) / years. Lifetime, repairs, risk and resale are estimates: when the first two are close, say that another estimate would swap them. A dealer's or a claimed warranty is not proof and hardly moves the order, so read for it and say it. Recommend an item above the budget only when the difference is explained.

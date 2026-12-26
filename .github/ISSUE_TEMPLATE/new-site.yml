@@ -1,0 +1,16 @@
+name: Suggest a site
+description: A marketplace or shop you would like dealhound to read
+labels: [new site]
+body:
+  - type: input
+    id: address
+    attributes: {label: Address of a search on it}
+    validations: {required: true}
+  - type: checkboxes
+    id: facts
+    attributes:
+      label: What you know
+      options:
+        - label: Its ads open without logging in
+        - label: I can try the site file on my connection
+        - label: I would like to write it myself

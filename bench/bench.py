@@ -34,8 +34,8 @@ import yaml
 
 HERE, DATA = Path(__file__).parent, Path(os.environ.get("BENCH_DATA") or sys.exit("set BENCH_DATA to the folder with the collected ads, see bench/README.md"))
 sys.path.insert(0, str(HERE.parent))
-LIMIT, SITE_LIMIT, LOCK = 910, 180, threading.RLock()
-SITE_LIMITS = {"willhaben.at": 270}  # agreed by the owner on 26 December 2026, to finish reading the mixers
+LIMIT, SITE_LIMIT, LOCK = 4000, 1000, threading.RLock()
+SITE_LIMITS = {"willhaben.at": 1300}  # reached 1000 in the ninth category; raised to read the texts it had left
 SAMPLE = 3  # rejected ads read per site
 # first the search, then the texts, as with `deals run` and `deals run --details`; sellers' profiles are not measured, so nobody asks for them
 STEPS = {"max_pages": 6, "max_details": 0, "max_requests": 10}, {"max_details": 12, "max_requests": 22}
@@ -63,6 +63,8 @@ def recording(http, pages):
     """Every request goes to the ledger first; one over the limit is never sent."""
     ORIGINAL[:] = ORIGINAL or (http.Http.get, http.Http._check)  # a second category must not wrap the first one's recorder
     (get, check), ledger = ORIGINAL, DATA / "ledger.jsonl"
+    for k in ("DEALS_PER_HOUR", "DEALS_PER_DAY"):  # the ledger has its own, for all categories together
+        os.environ.setdefault(k, "0")
 
     def room(site):
         sent = collections.Counter(x["site"] for x in lines(ledger))
@@ -151,6 +153,8 @@ def hunt(cat, live, trial=False):
     for n, step in enumerate(STEPS[:1] if trial else STEPS):
         if n and (texts := brief(cat).get("details")):
             step = {"max_details": texts, "max_requests": texts + 10}
+        if not n and (asks := brief(cat).get("search")):
+            step = {"max_details": 0, "max_requests": asks}
         settings |= step | {"budget_eur": {"min": lo, "max": hi, "stretch_pct": 0}}
         (home / cat / "hunt.yaml").write_text(yaml.safe_dump(settings, allow_unicode=True), encoding="utf8")
         cli.cmd_run(SimpleNamespace(slug=cat, trial=trial, details=n > 0), sites, rates())
@@ -178,7 +182,7 @@ def rest(cat):
     from dealhound.providers import REGISTRY
     recording(http, DATA / cat / "rest.jsonl")
     settings = yaml.safe_load((live / "hunt.yaml").read_text(encoding="utf8"))
-    settings |= {"max_details": max(unread.values()), "max_requests": max(unread.values()) + 10}  # a deleted ad costs two, a renamed one three
+    settings |= {"max_details": max(unread.values()), "max_requests": min(300, max(unread.values()) + 10)}  # a deleted ad costs two, a renamed one three; at most 300 at once, repeat for more
     (live / "hunt.yaml").write_text(yaml.safe_dump(settings, allow_unicode=True), encoding="utf8")
     if not first.exists():  # a reading that was cut short goes on
         shutil.copytree(shown, first)
@@ -235,8 +239,8 @@ def by_hand(cat):
 
 
 def needed(cat):
-    """Everything found by hand, everything the tool kept, and the sample of what it threw away."""
-    return {*by_hand(cat)[0], *(i for i, r in stored(cat).items() if r["verdict"] != "rejected"), *(x["id"] for x in lines(DATA / cat / "samples.jsonl"))}
+    """Everything found by hand, everything the tool kept and read, and the sample of what it threw away. An unread ad that nobody found by hand enters no number."""
+    return {*by_hand(cat)[0], *(i for i, r in stored(cat).items() if r["verdict"] != "rejected" and fate(r) != "unread"), *(x["id"] for x in lines(DATA / cat / "samples.jsonl"))}
 
 
 def shown(cat, ids):

@@ -53,6 +53,8 @@ def deals(args: list[str]) -> str:
         raise ValueError("the first item must be the name of a command, e.g. list")
     if args[0] == "forget":
         raise ValueError("deleting has its own tool: delete_hunt")
+    if any(a.startswith("--w") and "--wait".startswith(a) for a in args):  # one command at a time, so nothing else could run for an hour
+        raise ValueError("run it here without --wait, work with what is read, and repeat --details after the time the run names; stop keeps what a long run has saved")
     return start(args)
 
 
@@ -116,14 +118,17 @@ def settings(hunt: str, text: str = "", file: str = "hunt.yaml") -> str:
     path = folder / file
     if len(text) > MOST:
         raise ValueError(f"at most {MOST} characters")
-    if text:
-        if file == "hunt.yaml":
-            validate(parse(text))
-        if path.exists():
-            names = (folder / f"{file}.bak{n}" for n in ("", *range(2, 10_000)))
-            shutil.copyfile(path, next(p for p in names if not p.exists()))
-        path.write_text(text, encoding="utf8")
-    return cut(path.read_text(encoding="utf8")) if path.exists() else f"no {file} yet"
+    if text and file == "hunt.yaml":
+        validate(parse(text))
+    with changing:
+        if folder.is_symlink() or path.is_symlink():
+            raise ValueError(f"{file} is behind a link, edit the file it points to")
+        if text:
+            if path.exists():
+                names = (folder / f"{file}.bak{n}" for n in ("", *range(2, 10_000)))
+                shutil.copyfile(path, next(p for p in names if not p.exists() and not p.is_symlink()))
+            path.write_text(text, encoding="utf8")
+        return cut(path.read_text(encoding="utf8")) if path.exists() else f"no {file} yet"
 
 
 def photos(hunt: str, ad: str, full: bool = False, skip: int = 0) -> list:
@@ -170,6 +175,7 @@ async def delete_hunt(hunt: str, ctx: Context, agreed: bool = False) -> str:
         said = await ctx.elicit(f"Delete the hunt {hunt} for good? {what.split('. Nothing')[0]}", Answer)
         if said.action != "accept" or not said.data.delete:
             return "The user did not agree. Nothing was deleted."
+    previews.pop(hunt, None)
     return await asyncio.to_thread(start, ["forget", hunt, "--yes"])
 
 

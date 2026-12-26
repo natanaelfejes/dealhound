@@ -13,6 +13,8 @@ Close one with `--confirm` once it is settled: `variant`, `place`, `ask`, `copy`
 | `mentions a warranty, check how long` | A claim, not proof. It counts only after you saw the document and wrote `--warranty` and `--warranty-source`. |
 | `maybe the same ad as …` | Compare text, photos, numbers and place. The same item: the dearer one, or the poorer one at the same price, gets `duplicate --of <id that stays>`. Another item: `--confirm copy` on each ad that asks. Undecided: leave the question and tell the user. “(your verdict: scam)” behind an id: if it is that ad in a new coat, give it the same verdict. |
 | `same ad also at: …` | Already joined: whole text, title and price match. If photos show two items, give the user both addresses. |
+| `not checked, read it: …` | The program could not check this ad. Read its text yourself against hunt.yaml. The mark stays, and the price stays out of the market median. |
+| `maybe a misspelled name, check: …` | The title is one letter away from what you look for. The right thing: `--confirm variant`. Something else: `rejected`. |
 | `copy returned: …` | The ad you kept is gone, dearer or no longer fits. Judge this one as new. If it is only cheaper, swap the two: `deals verdict <slug> <dearer> duplicate --of <cheaper>`. |
 
 `JUST PAST THE ZONE` are ads that only the distance speaks against, at most 30 km. Show good ones to the user with the kilometres; after their yes: `candidate --confirm place`. `WITHOUT A PRICE`: prepare a question about the price.
