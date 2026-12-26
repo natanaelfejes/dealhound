@@ -20,6 +20,21 @@ The program `deals` searches, remembers, filters by title, price and place, and 
 - Never say nothing was missed. Give “seen X of Y” for every classifieds site and name the shops nobody checked. Facebook shows at most 24 ads per town and word, only around bigger towns, and never a total: call it partial.
 - Do not judge `scam`, `rejected` or `duplicate` again, except your own rejected ad that returns under CHEAPER, and one marked “copy returned”: judge that one as new.
 
+## Which way
+- The user wants a few good offers **now** ("find me five…", "what can I get for…"): **Quick answer**.
+- The user wants the whole market, a costly or risky purchase, or to keep watching: **A**, then **B**.
+- The hunt exists already: **C**.
+
+## Quick answer
+1. Read “Queries” in [words.md](words.md), then `deals new …` as in A4 with two or three queries per country.
+2. `deals run <slug> --quick`: one page per query and the ten cheapest texts per site. This replaces the trial.
+3. Look at REJECTED BY YOUR WORDS. Only if good items are there, fix the word and repeat step 2 once.
+4. `deals read <slug>` once. Choose the finalists from the texts, one or two more than the user asked for.
+5. `deals images <slug> <id>…` for the finalists only, and look at each `sheet.jpg`. For shop offers, open the product page once.
+6. Answer: the offers with link, price, place, condition and reason; “seen X of Y” per site; and that this was a quick look, `deals run <slug>` reads the rest.
+
+The program opened these ads minutes ago, so a second visit in a browser adds nothing. Verdicts, `deals report` and `deals shops` belong to the first audit.
+
 ## A. New hunt
 1. Find out product, highest price, countries, condition (`new open_box refurb used`) and where the user can pick things up. Ask only for what is missing and changes the result.
 2. Read [words.md](words.md): bad search words lose good ads in silence.
@@ -40,7 +55,7 @@ The program `deals` searches, remembers, filters by title, price and place, and 
 5. **Photos, round 1:** `deals images <slug> --top 15`, then `deals show <slug> <id>…` and look at each `sheet.jpg` with `deals checklist <name>` beside it. Write `deals verdict <slug> <id> candidate|rejected|scam --grade 1-5 --note '…'`. The same command then takes the next 15. Go on while an unjudged ad has a lower yearly cost than the third in the ranking.
 6. **Photos, round 2,** the best five: `deals images <slug> <id>… --tier full`, look at `full/*.jpg`, check the sellers ([checking.md](checking.md)), then refine with `--grade --life --risk --repair --warranty`. `top` keeps an item in the ranking even when another beats it in numbers.
 7. `deals report <slug>`. The note of every item in the top ten says why it is there.
-8. Answer the user in this order: the recommendation in one sentence; the best three with price, warranty, risk and reason; “seen X of Y” per site; unchecked shops with links; questions for the sellers; what could not be verified; the path of the HTML report. While the report says PRELIMINARY, call the answer preliminary and give its number. If the user wants a pick at once, do steps 1, 4 and 5 for the cheapest fifteen, check two or three models in shops, answer the same way and say which steps have not run.
+8. Answer the user in this order: the recommendation in one sentence; the best three with price, warranty, risk and reason; “seen X of Y” per site; unchecked shops with links; questions for the sellers; what could not be verified; the path of the HTML report. While the report says PRELIMINARY, call the answer preliminary and give its number.
 
 ## C. A few days later
 `deals run <slug>`. Judge NEW (steps B4 to B6, photos by id, not `--top`) and CHEAPER; they count from what the user was last shown. Look whether anything of the top ten is under DELETED/SOLD or DEARER, renew the offers that `deals list <slug>` shows as CHECK, then `deals report <slug>`.

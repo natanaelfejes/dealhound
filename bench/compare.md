@@ -58,6 +58,11 @@ No offer was clearly wrong on either side. In the four cases that are missing ab
 
 **Not measured yet:** requests to the sites, and the second run three days later.
 
+## Second round: a quick search
+Planned on 26 December 2026, after the results above and before its first run. The version tagged `quick-freeze` has `deals run --quick` (one page per query, the ten cheapest texts per site) and a short guide for requests like these, so this tests a change made because of the loss above. New goods, never used for tuning: **a used or new projector for films at home, Full HD, up to 250 euros**, and **a car roof box of at least 400 litres, up to 200 euros**. Same request text, model, effort and rules, by the corrected runner. Three runs of A and three of B for each, in the order A B B A A B. Paid by API credit, at most 15 USD a run.
+
+Published: every run with minutes, tokens and list price, medians, and the same blind judging. dealhound counts as better only if it wins the median of both requests in minutes, or of both in list price, without worse offers. Otherwise the result is "no clear difference" or a loss.
+
 **Question.** Does the same AI agent answer a purchase request better, faster or with fewer tokens when it has dealhound?
 
 ## Contestants
