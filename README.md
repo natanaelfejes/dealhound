@@ -39,7 +39,8 @@ Then connect your agent:
 | Claude Code | `/plugin install dealhound --marketplace natanaelfejes/dealhound` |
 | Codex | `codex plugin marketplace add natanaelfejes/dealhound`<br>`codex plugin add dealhound@dealhound`<br>then [allow network access](docs/install.md) |
 | Claude Desktop | open [dealhound.mcpb](https://github.com/natanaelfejes/dealhound/releases/latest/download/dealhound.mcpb) (needs only uv) |
-| Antigravity and others | see [docs/install.md](docs/install.md) |
+| Cursor and other tools with skills | `npx skills add natanaelfejes/dealhound` |
+| Antigravity and the rest | see [docs/install.md](docs/install.md) |
 
 Now ask: *"Find me a used washing machine under 300 €, I live in Bratislava."*
 

@@ -1,7 +1,7 @@
 {
   "name": "dealhound",
   "displayName": "Dealhound",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Your AI agent searches classifieds and shops, remembers every ad, flags suspicious ones and compares used with new by yearly cost.",
   "author": {
     "name": "Natanael Feješ",

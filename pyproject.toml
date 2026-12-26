@@ -1,6 +1,6 @@
 [project]
 name = "dealhound"
-version = "0.1.0"
+version = "0.2.0"
 description = "Lets an AI agent search classifieds and shops, remember every ad and compare used with new by yearly cost"
 readme = "README.md"
 license = "MIT"

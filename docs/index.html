@@ -87,6 +87,8 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 <tr><th scope="row">Codex and others</th><td><a href="https://github.com/natanaelfejes/dealhound#install">commands on GitHub</a></td></tr>
 </table>
 <p>Now ask: “Find me a used washing machine under 300 €, I live in Bratislava.”</p>
+<h2>Does it miss good ads?</h2>
+<p>We had an AI agent search the same sites in a browser and write down every ad that fits. On six sites dealhound brought back 1,090 of 1,107. On Kleinanzeigen it failed, with 122 of 420. <a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/README.md">How we measured it, and what went wrong</a></p>
 <h2>What it reads</h2>
 <table class="sites">
 <tr><th scope="row">Slovakia</th><td>Bazoš, Facebook Marketplace, Alza, Allegro, Heureka</td></tr>
@@ -98,7 +100,7 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 <p>Missing one? Give your agent the address and say “add this site”.</p>
 <p>Some of these sites forbid automated reading in their terms. See <a href="https://github.com/natanaelfejes/dealhound#before-you-use-it">what to know before you use it</a>.</p>
 </main>
-<footer><a href="https://github.com/natanaelfejes/dealhound">Source code</a><a href="https://github.com/natanaelfejes/dealhound#does-it-miss-good-ads">Does it miss good ads?</a><a href="llms.txt">For AI agents</a></footer>
+<footer><a href="https://github.com/natanaelfejes/dealhound">Source code</a><a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/README.md">Benchmark</a><a href="llms.txt">For AI agents</a></footer>
 </div>
 <script>
 const demo=document.querySelector(".demo"),list=demo.querySelector("tbody"),calm=matchMedia("(prefers-reduced-motion: reduce)");

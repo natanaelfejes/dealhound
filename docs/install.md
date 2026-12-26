@@ -32,7 +32,11 @@ agy plugin install ./dealhound
 
 ## Other tools with Agent Skills
 
-Copy the folder [`skills/dealhound`](../skills/dealhound) into the tool's skills folder.
+```
+npx skills add natanaelfejes/dealhound
+```
+
+It needs Node.js and asks which tools to install for: Cursor, Gemini CLI and others. Or copy the folder [`skills/dealhound`](../skills/dealhound) into the tool's skills folder yourself.
 
 ## Claude Desktop and other apps with MCP
 
