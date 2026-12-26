@@ -22,12 +22,12 @@ def test_an_ad_the_rules_choke_on_stops_no_hunt_whatever_is_known_about_it(world
     assert "could not check" in c.execute("SELECT flags FROM listings WHERE id='bazos_sk:1'").fetchone()[0]
 
 
-def test_a_pattern_that_runs_for_hours_is_named(world, monkeypatch):
+def test_a_pattern_that_is_slow_on_every_ad_is_named(world, monkeypatch):
     p, run, con, _ = world
     run()
     monkeypatch.setattr(filters, "SLOW", .05)
     c = con()
-    c.execute("UPDATE listings SET description=? WHERE id='bazos_sk:1'", ("a" * 300 + "b",))
+    c.execute("UPDATE listings SET description=?", ("a" * 300 + "b",))
     c.commit()
     with pytest.raises(ValueError, match="simplify"):
         cli.refilter(c, cli.load("h") | {"ask": {"x": "(a|aa)+$"}})
@@ -152,3 +152,67 @@ def test_no_hunts_yet_is_said_and_listing_writes_nothing(tmp_path, monkeypatch, 
 def test_a_setting_that_would_be_misread_is_refused(bad):
     with pytest.raises(ValueError):
         hunt.validate(BASE | bad)
+
+
+# --- small findings of the last round -----------------------------------------
+
+def test_one_ad_that_makes_a_pattern_slow_does_not_stop_the_hunt(world, monkeypatch):
+    p, run, con, d = world
+    run()
+    c, real = con(), filters.check
+    rows = c.execute("SELECT count(*) FROM listings").fetchone()[0]
+    assert rows > 1
+    first = c.execute("SELECT id FROM listings ORDER BY id").fetchone()[0]
+
+    def check(r, *rest):
+        if r["id"] == first:
+            raise filters.SlowPattern("pattern 'x' takes more than 2 s on one ad; simplify it")
+        return real(r, *rest)
+    monkeypatch.setattr(filters, "check", check)
+    cli.refilter(c, cli.load("h"))
+    assert "takes more than 2 s" in c.execute("SELECT flags FROM listings WHERE id=?", (first,)).fetchone()[0]
+
+    def always(*a):
+        raise filters.SlowPattern("pattern 'x' takes more than 2 s on one ad; simplify it")
+    monkeypatch.setattr(filters, "check", always)
+    with pytest.raises(filters.SlowPattern):
+        cli.refilter(c, cli.load("h"))
+
+
+def test_a_damaged_database_is_one_sentence(world, monkeypatch, capsys):
+    p, run, con, d = world
+    (d / "hunt.sqlite").unlink(missing_ok=True)
+    (d / "hunt.sqlite").write_bytes(b"no database here " * 100)
+    monkeypatch.setattr("sys.argv", ["deals", "list", "h"])
+    with pytest.raises(SystemExit, match="damaged"):
+        cli.command()
+
+
+def test_a_hunt_that_cannot_be_read_does_not_hide_the_others(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("DEALS_HOME", str(tmp_path))
+    (tmp_path / "a" / "hunt.yaml").mkdir(parents=True)
+    (tmp_path / "b").mkdir()
+    (tmp_path / "b" / "hunt.yaml").write_text("queries: [x]\nbudget_eur: {max: 5}\nmarkets: [sk]", encoding="utf8")
+    cli.cmd_hunts(None)
+    out = capsys.readouterr().out
+    assert out.startswith("a: ") and "\nb: up to 5" in out
+
+
+def test_a_new_hunt_of_the_same_name_is_shown_before_it_is_deleted(tmp_path):
+    drop = ("delete_hunt", {"hunt": "bike", "agreed": True})
+    _, (_, _, gone, _, again) = talk(tmp_path, NEW, drop, drop, NEW, drop)
+    assert "Deleted" in gone.content[0].text and "Nothing was deleted" in again.content[0].text and (tmp_path / "bike").exists()
+
+
+@pytest.mark.skipif("sys.platform == 'win32'", reason="links need extra rights there")
+def test_settings_do_not_follow_a_link_out_of_the_folder(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEALS_HOME", str(tmp_path / "home"))
+    folder = tmp_path / "home" / "bike"
+    folder.mkdir(parents=True)
+    (folder / "hunt.yaml").write_text("queries: [x]\nbudget_eur: {max: 5}\nmarkets: [sk]", encoding="utf8")
+    (tmp_path / "secret").write_text("mine", encoding="utf8")
+    (folder / "market_brief.md").symlink_to(tmp_path / "secret")
+    for text in ("", "overwritten"):
+        with pytest.raises(ValueError):
+            mcp.settings("bike", text, "market_brief.md")
+    assert (tmp_path / "secret").read_text(encoding="utf8") == "mine"

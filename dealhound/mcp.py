@@ -114,15 +114,18 @@ def settings(hunt: str, text: str = "", file: str = "hunt.yaml") -> str:
     if not (folder / "hunt.yaml").exists():
         raise ValueError(f"no hunt {hunt}")
     path = folder / file
+    if path.is_symlink():
+        raise ValueError(f"{file} is a link, edit the file it points to")
     if len(text) > MOST:
         raise ValueError(f"at most {MOST} characters")
     if text:
         if file == "hunt.yaml":
             validate(parse(text))
-        if path.exists():
-            names = (folder / f"{file}.bak{n}" for n in ("", *range(2, 10_000)))
-            shutil.copyfile(path, next(p for p in names if not p.exists()))
-        path.write_text(text, encoding="utf8")
+        with changing:
+            if path.exists():
+                names = (folder / f"{file}.bak{n}" for n in ("", *range(2, 10_000)))
+                shutil.copyfile(path, next(p for p in names if not p.exists()))
+            path.write_text(text, encoding="utf8")
     return cut(path.read_text(encoding="utf8")) if path.exists() else f"no {file} yet"
 
 
@@ -170,6 +173,7 @@ async def delete_hunt(hunt: str, ctx: Context, agreed: bool = False) -> str:
         said = await ctx.elicit(f"Delete the hunt {hunt} for good? {what.split('. Nothing')[0]}", Answer)
         if said.action != "accept" or not said.data.delete:
             return "The user did not agree. Nothing was deleted."
+    previews.pop(hunt, None)
     return await asyncio.to_thread(start, ["forget", hunt, "--yes"])
 
 

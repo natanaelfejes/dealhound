@@ -69,7 +69,7 @@ def find(term, text):
 
 
 class SlowPattern(ValueError):
-    """The pattern is at fault, not the ad."""
+    """A pattern met a text that keeps it busy for too long."""
 
 
 def scan(pattern, text):

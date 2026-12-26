@@ -234,6 +234,7 @@ def refilter(con, hunt):
     shared = images.shared(con)
     stock = {r["key"]: filters.similar([a["title"] for a in json.loads(r["data"])["other_ads"]], hunt)
              for r in con.execute("SELECT * FROM sellers WHERE json_extract(data, '$.other_ads') IS NOT NULL")}
+    slow = 0
     for r in rows:
         if r["warranty_source"] == FROM_TEXT and r["verdict_by"] == "filter":  # our own reading, so better rules may correct it
             r |= {"warranty_months": None, "warranty_source": ""}
@@ -250,8 +251,11 @@ def refilter(con, hunt):
         r |= {"condition": guess, "warranty_months": months, "warranty_source": source}
         try:
             bad, flags = filters.check(r, hunt, mid)
-        except filters.SlowPattern:
-            raise
+        except filters.SlowPattern as e:  # a stranger's text can slow down a pattern that is fine on all the others
+            slow += 1
+            if slow in (3, len(rows)):
+                raise
+            bad, flags = [], [f"not checked, read it: {e}"]
         except Exception as e:  # one ad nobody expected must not hide all the others
             bad, flags = [], [f"the program could not check this ad ({type(e).__name__}), read it"]
         if r["verdict_by"] == "filter" and r["location"]:  # half of Willhaben names the town without coordinates
@@ -960,7 +964,7 @@ def cmd_hunts(args):
                 data = report.build(con, hunt)
                 last = con.execute("SELECT max(finished) FROM runs").fetchone()[0]
                 con.close()
-        except (ValueError, sqlite3.DatabaseError) as e:
+        except (ValueError, OSError, sqlite3.DatabaseError) as e:
             print(f"{slug}: {db.one_line(str(e))}")
             continue
         good, waiting = (sum(len(data.get(k, ())) for k in ks) for ks in (("ranked", "dominated"), ("pending",)))
@@ -1198,3 +1202,7 @@ def command():
         if "locked" not in str(e):
             raise
         sys.exit("error: another command is using the database, nothing was written; try again")
+    except sqlite3.DatabaseError as e:
+        if "not a database" not in str(e) and "malformed" not in str(e):
+            raise
+        sys.exit(f"error: the database of this hunt is damaged ({e}); restore hunt.sqlite from a backup or start a new hunt")
