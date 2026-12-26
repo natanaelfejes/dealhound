@@ -17,7 +17,8 @@ DEFAULTS = {
     "markets": ["sk", "cz", "at"], "skip": [], "conditions": CONDITIONS, "zones": [], "home": "sk",
     "allow_shipping_private": True, "allow_shipping_shop": True,  # private = every seller on a classifieds site
     "require": [], "reject": [], "expect": [], "exclude_groups": GROUPS, "checklist": "generic",
-    "max_pages": 6, "max_details": 60, "max_requests": 150, "price_split": False, "portal_filters": {},
+    "max_pages": 6, "max_details": None, "max_requests": None,  # None = as many as the hourly and daily limits allow
+    "price_split": False, "portal_filters": {},
     "fx": {}, "facts": {}, "ask": {}, "value": {},
 }
 VALUE = {
@@ -157,9 +158,9 @@ def checked(raw):
         raise ValueError("hunt.yaml: budget_eur needs max greater than min")
     h["budget_eur"] = b
     pages(h["max_pages"])
-    if type(h["max_requests"]) is not int or h["max_requests"] < 1:
+    if h["max_requests"] is not None and (type(h["max_requests"]) is not int or h["max_requests"] < 1):
         raise ValueError("max_requests must be a whole number from 1")
-    if type(h["max_details"]) is not int or h["max_details"] < 0:
+    if h["max_details"] is not None and (type(h["max_details"]) is not int or h["max_details"] < 0):
         raise ValueError("max_details must be a whole number from 0")
     each = h["queries"] if isinstance(h["queries"], dict) else {"sk": h["queries"]}
     if not set(each) <= set(MARKETS) or not all(isinstance(ws, list) and ws and all(isinstance(q, (str, int, float)) and not isinstance(q, bool) and str(q).strip() for q in ws) for ws in each.values()):

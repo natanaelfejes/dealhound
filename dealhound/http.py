@@ -52,7 +52,8 @@ class Hidden(ValueError):
 
 
 class CapReached(Exception):
-    """The requests of this run, or of this hour or day, are used up."""
+    """The requests of this run, or of this hour or day, are used up. until = when there is room again, if waiting helps."""
+    until = 0
 
 
 def checked(proxy):
@@ -219,7 +220,9 @@ class Log:
             # the one that has to grow old before there is room again
             row = self.ask("SELECT at FROM requests WHERE site=? AND at>? AND at<=? ORDER BY at DESC LIMIT 1 OFFSET ?", self.site, now - span, now, most - 1)
             if row:
-                raise CapReached(f"the limit of {most} requests {words} is used up, go on after {time.strftime('%d. %m. %H:%M', time.localtime(row[0] + span + 60))}; the user may change it with {name}")
+                e = CapReached(f"the limit of {most} requests {words} is used up, go on after {time.strftime('%d. %m. %H:%M', time.localtime(row[0] + span + 60))}; the user may change it with {name}")
+                e.until = row[0] + span + 60
+                raise e
 
     def add(self):
         now = time.time()
@@ -239,6 +242,7 @@ class Http:
         proxy = proxy and checked(proxy)
         if chrome and transport is None:
             transport, proxy = Chrome(proxy), None
+        self.wait = False  # wait for the next hour instead of stopping at the hourly limit
         self.was = 0  # refusals in a row before the first answer of this run
         self.count, self.pace, self.site = 0, PACE.setdefault(self.hosts, Pace()), " ".join(sorted(self.hosts))
         self.log, self.rests = name and Log(self.site, limits(name)), not name or rests(name)
@@ -254,7 +258,7 @@ class Http:
             raise CapReached(f"cap of {self.cap} requests per run")
         wait = self.pace.next - time.monotonic()
         if self.log:
-            self.log.check()
+            self._room()
             if not self.count and (last := self.log.last()):  # the run before this one may have ended a second ago
                 wait = max(wait, last + random.uniform(*self.delay) - time.time())
         time.sleep(max(0.0, wait))
@@ -262,6 +266,16 @@ class Http:
         if self.log:
             self.log.add()
         self.asked = time.monotonic()
+
+    def _room(self):
+        while True:
+            try:
+                return self.log.check()
+            except CapReached as e:
+                left = e.until - time.time()
+                if not self.wait or left > HOUR + 60:
+                    raise
+                time.sleep(max(1, left))
 
     def _rest(self, response=None):
         self.pace.next = time.monotonic() + random.uniform(*self.delay)

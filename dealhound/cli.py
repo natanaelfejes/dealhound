@@ -5,6 +5,7 @@ import errno
 import hashlib
 import importlib.metadata
 import json
+import math
 import os
 import queue
 import re
@@ -29,6 +30,7 @@ ALIVE = ("new", "candidate", "top")
 MAX_BANDS = 8  # price bands one query may be split into
 SELLER_DAYS = 7  # how long a seller's list of ads stays valid
 MAX_TEXT = 8000  # letters of one ad's text shown to the agent
+SEARCH, TEXTS = 90, 60  # of the 150 requests an hour: the search leaves room for the first texts
 MAX_ERRORS = 5  # this many broken details in a row mean the site changed
 MAX_FAILS = 5  # an ad that failed this often is tried only every fifth run, or when its price changes
 
@@ -77,7 +79,11 @@ def refusal(p, e):
 @rests
 def search_job(p, hunt, lo, hi, step=10):
     """step = the narrowest price band worth splitting off, in the site's currency."""
-    todo, lists = [(zone, q) for zone in p.places(hunt) for q in queries(hunt, p.market)], {}
+    places, lists = p.places(hunt), {}
+    if hunt.get("trial") and p.local and len(places) > 1:  # Facebook has a list for every town: 102 requests in one trial
+        yield "note", f"the trial looks around {places[0]['name']} only, the run around all {len(places)} towns"
+        places = places[:1]
+    todo = [(zone, q) for zone in places for q in queries(hunt, p.market)]
     if hunt.get("trial") and p.prices and len(todo) > 1:  # Allegro alone pauses for a minute and more
         todo = todo[:1]
         yield "note", "the trial asks shops for the first query only"
@@ -418,7 +424,7 @@ def cmd_run(args, providers=None, rates=None):
     names = sites_of(hunt, scope["markets"])
     only = getattr(args, "details", None)  # no search, no seller profiles: every request reads one more ad
     if providers is None:
-        provs = {n: REGISTRY[n](cap=hunt["max_requests"]) for n in names}
+        provs = {n: REGISTRY[n](cap=hunt["max_requests"] or SEARCH + TEXTS) for n in names}
         provs = {n: p for n, p in provs.items() if n not in LEADS or not only and set(p.conditions) & set(scope["conditions"])}
     else:
         provs = providers
@@ -452,11 +458,11 @@ def cmd_run(args, providers=None, rates=None):
             con.execute("RELEASE item")
 
     # 1. search
-    hits, covers, skipped, budget = {n: set() for n in provs}, [], {}, hunt["max_requests"]
+    hits, covers, skipped, budget = {n: set() for n in provs}, [], {}, hunt["max_requests"] or SEARCH + TEXTS
     slow = filters.Slow()
     for p in provs.values():
         if p.http:
-            p.http.cap = max(1, budget // 2, budget - hunt["max_details"])  # the rest is kept for details
+            p.http.cap = max(1, budget // 2, budget - (TEXTS if hunt["max_details"] is None else hunt["max_details"]))  # the rest is kept for details
     jobs = {n: search_job(p, scope, b["min"] * rates[p.currency], hi * rates[p.currency], 10 * rates[p.currency])
             for n, p in provs.items() if not only}
     for name, event in fetch(jobs):
@@ -536,20 +542,16 @@ def cmd_run(args, providers=None, rates=None):
             note(name, ("note", f"{given_up[name]} details failed repeatedly, they will be tried later"))
         want[name].sort(key=lambda r: (r["verdict"] not in ALIVE, not r["due"], r["fails"], not r["seed"], r["detail_at"] is not None and r["id"] not in dirty,
                                        r["condition"] not in scope["conditions"], len(json.loads(r["flags"]))))
-        rest = [r for r in want[name][scope["max_details"]:] if r["due"]]
-        unread = sum(not r["detail_at"] for r in rest)
-        if unread:
-            note(name, ("note", f"{unread} {report.UNREAD}"))
-        if len(rest) > unread:
-            note(name, ("note", f"{len(rest) - unread} re-checks left for the next run"))
-        want[name] = want[name][:scope["max_details"]]
     con.commit()  # no lock while the first detail loads
     for p in provs.values():
         if p.http:
-            p.http.cap = budget
-    known = seen
-    jobs = {n: detail_job(provs[n], rows, known, not only) for n, rows in want.items() if rows and n not in stopped}
+            p.http.cap = hunt["max_requests"] or math.inf
+            p.http.wait = bool(getattr(args, "wait", None))
+    known, tried, unread = seen, set(), 0
+    jobs = {n: detail_job(provs[n], rows[:scope["max_details"]], known, not only) for n, rows in want.items() if rows and n not in stopped}
     for name, event in fetch(jobs):
+        if event[0] in ("gone", "detail", "fail"):
+            tried.add(event[1].id if event[0] == "detail" else event[1])
         if event[0] == "gone":
             db.update(con, event[1], state="gone")
         elif event[0] == "detail":
@@ -562,6 +564,14 @@ def cmd_run(args, providers=None, rates=None):
         else:
             note(name, event)
         con.commit()
+    for name, rows in want.items():
+        rest = [r for r in rows if r["due"] and r["id"] not in tried]
+        new = sum(not r["detail_at"] for r in rest)
+        unread += new
+        if new:
+            note(name, ("note", f"{new} {report.UNREAD}"))
+        if len(rest) > new:
+            note(name, ("note", f"{len(rest) - new} re-checks left for the next run"))
     refilter(con, hunt)
 
     near = close_by(con, hunt)
@@ -578,6 +588,8 @@ def cmd_run(args, providers=None, rates=None):
                 (db.now(), json.dumps(status, ensure_ascii=False), json.dumps(changes), run_id))
     con.commit()
     print_run(con, hunt, status, changes, outside, near, report.returned(con, scope), skipped.values())
+    if unread and scope["max_details"] != 0:
+        print(f"\n! {unread} texts are still unread, so good ads may be missing. `deals run {args.slug} --details --wait` reads on by itself, also after the hourly limit.")
     db.tell(con, *(i for ids in changes.values() for i in ids))
     con.commit()
     con.close()  # Windows deletes no file that is still open
@@ -1073,6 +1085,7 @@ def parser():
         s.add_argument("--price-split", action="store_true", help="split big results into price bands, for this run only")
         one = s.add_mutually_exclusive_group()
         one.add_argument("--details", action="store_true", help="do not search, only read missing details")
+        s.add_argument("--wait", action="store_true", help="at the hourly limit wait for the next hour and go on; run it in the background")
         one.add_argument("--trial", action="store_true", help="try the words: one page per query, no details")
     s = add("list", cmd_list, "ranked candidates", scope=True)
     s.add_argument("--limit", type=int, default=25)
