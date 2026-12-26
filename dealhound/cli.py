@@ -78,6 +78,9 @@ def refusal(p, e):
 def search_job(p, hunt, lo, hi, step=10):
     """step = the narrowest price band worth splitting off, in the site's currency."""
     todo, lists = [(zone, q) for zone in p.places(hunt) for q in queries(hunt, p.market)], {}
+    if hunt.get("trial") and p.prices and len(todo) > 1:  # Allegro alone pauses for a minute and more
+        todo = todo[:1]
+        yield "note", "the trial asks shops for the first query only"
     if not todo:
         yield "note", "no town it can search lies within reach of your zones"
     try:
@@ -393,7 +396,7 @@ def scoped(hunt, args):
     if getattr(args, "price_split", None):
         s["price_split"] = True
     if getattr(args, "trial", None):
-        s |= {"max_pages": 1, "max_details": 0, "price_split": False}
+        s |= {"max_pages": 1, "max_details": 0, "price_split": False, "trial": True}
     return s
 
 

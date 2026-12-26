@@ -151,6 +151,20 @@ def test_a_trial_run_reads_one_page_and_no_ad(world):
     assert p.details == 2
 
 
+def test_a_trial_run_asks_a_shop_only_once(world):
+    p, run, con, d = world
+    say(d, queries=["q", "r", "s"])
+    asked = []
+    search = p.search
+    p.search = lambda q, h, lo, hi, page, zone=None: asked.append(q) or search(q, h, lo, hi, page, zone)
+    p.prices = True  # Allegro alone needs a minute and more between two requests
+    run(trial=True)
+    assert asked == ["q"]
+    asked.clear()
+    run()
+    assert asked == ["q", "r", "s"]
+
+
 # --- what rejects and what only asks -----------------------------------------
 
 @pytest.mark.parametrize("title", ["Kryt bazéna Intex", "Nabíjačka autobatérií CTEK", "PC case Fractal North"])

@@ -29,7 +29,7 @@ The program `deals` searches, remembers, filters by title, price and place, and 
      [--require RE] [--reject RE] [--expect RE] [--checklist NAME] [--zone 'Nitra,48.31,18.09,50'] [--pickup-only] [--skip SITE]
    ```
    `--query`, `--require`, `--reject`, `--expect`, `--zone` and `--skip` may be repeated. One hunt = one price class: two models with clearly different prices are two hunts.
-5. Try the words: `deals run <slug> --trial` reads one page per query. Look at what passed (`deals list <slug>`) and at every title under REJECTED BY YOUR WORDS. Fix `hunt.yaml` until no good item is rejected and every country finds something.
+5. Try the words: `deals run <slug> --trial` reads one page per query (shops: the first query only). Look at what passed (`deals list <slug>`) and at every title under REJECTED BY YOUR WORDS. Fix `hunt.yaml` until no good item is rejected and every country finds something.
 6. Above about 300 €, or for a product you do not know, offer `deals brief <slug>`: a prompt for a deep research tool. Save the answer as `market_brief.md` in the hunt's folder and adjust `value` in `hunt.yaml` by it.
 
 ## B. First audit
