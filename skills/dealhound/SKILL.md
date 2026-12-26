@@ -7,7 +7,7 @@ description: Use when the user wants to buy a product, find a deal, compare used
 
 The program `deals` searches, remembers, filters by title, price and place, and computes a yearly cost. You choose the words, read the ads, look at the photos and judge. Speak the user's language; the program prints English.
 
-**Setup.** If the command `deals` does not exist, ask the user whether you may install it, then run `uv tool install git+https://github.com/natanaelfejes/dealhound` (needs uv and git). In a sandbox it needs the network and write access to `~/.dealhound`, where each hunt has its folder (`DEALS_HOME` moves it). Every command has `--help`. **Without a terminal, in an app connected through MCP,** the tool `deals` runs the same commands, and its other tools read and change files, show photos and delete a hunt.
+**Setup.** Run `deals --version` on its own first. If it prints a version, the program is installed: use it, nothing more to ask. Only if the command does not exist, ask the user whether you may install it, then run `uv tool install git+https://github.com/natanaelfejes/dealhound` (needs uv and git). In a sandbox it needs the network and write access to `~/.dealhound`, where each hunt has its folder (`DEALS_HOME` moves it). Every command has `--help`. **Without a terminal, in an app connected through MCP,** the tool `deals` runs the same commands, and its other tools read and change files, show photos and delete a hunt.
 
 **First use.** Ask which countries to search (`sk cz at dk de`) and show `deals sites`. Say plainly: several sites forbid automated reading in their terms, a site may block the user's address, and the choice is theirs. `deals new … --skip SITE` leaves one out and may be repeated.
 

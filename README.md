@@ -9,7 +9,7 @@
 [![tests](https://github.com/natanaelfejes/dealhound/actions/workflows/tests.yml/badge.svg)](https://github.com/natanaelfejes/dealhound/actions/workflows/tests.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-14684a)](LICENSE)
 
-[Website](https://dealhound.nfejes.me/) · [Install](#install) · [Sites](#what-it-reads) · [Benchmark](#does-it-miss-good-ads) · [Add a site](#add-your-own-site)
+[Website](https://dealhound.nfejes.me/) · [Install](#install) · [Sites](#what-it-reads) · [Watching](#watch-for-a-better-offer) · [Benchmark](#does-it-miss-good-ads) · [Add a site](#add-your-own-site)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-dark.png">
@@ -20,7 +20,7 @@
 
 </div>
 
-Ask your agent for "a used KitchenAid under 400 €, Austria or Czechia". dealhound searches the classifieds and shops there, and the agent reads the ads that fit. You get a short ranking with reasons, links and questions for the sellers. Run it again in three days to see what is new, cheaper or gone.
+Ask your agent for "a used KitchenAid under 400 €, Austria or Czechia". dealhound searches the classifieds and shops there, and the agent reads the ads that fit. You get a short ranking with reasons, links and questions for the sellers. It remembers every ad, so for days or weeks afterwards it can tell you what is new, cheaper, reserved or gone.
 
 dealhound is free and runs on your computer. You bring the AI agent: Claude Code, Codex, Claude Desktop or another one.
 
@@ -59,6 +59,23 @@ Facebook is searched only around larger towns, at most 24 ads per town and searc
 ### Add your own site
 
 A site is one Python file in `~/.dealhound/sites/`, no fork needed. Give your agent the address and say "add this site". It follows [the guide](skills/dealhound/adding-a-site.md) and tests the result.
+
+## Do you need it?
+
+**For one quick search, probably not.** We gave Claude Opus 5.6 the same requests with and without dealhound. It found equally good offers without it, faster and cheaper: [five best offers](bench/compare.md), [every ad on four sites](bench/coverage.md).
+
+dealhound is for a purchase you can wait for. It keeps what an agent forgets between two chats: every ad, every price and your verdicts. We have not yet measured how much that helps.
+
+## Watch for a better offer
+
+```
+deals schedule my-hunt       # prints a timer entry for your computer, for you to add
+deals news my-hunt --check   # exit code 0: something new, 1: nothing, 3: not sure
+deals news my-hunt           # new, cheaper, reserved, gone, back again
+deals trend my-hunt          # how many ads come and go, and which way prices move
+```
+
+`news` also names an ad outside your area when it is cheaper even after the drive. The search itself uses no AI, so your agent only has to look when something changed. [docs/watching.md](docs/watching.md) shows how to get a daily report.
 
 ## How it works
 

@@ -63,7 +63,7 @@ def lines(con, hunt):
     """What the runs saw, in counts. No probability and no advice: that would need more than these numbers hold."""
     every = [(r[0], json.loads(r[1]).values()) for r in con.execute(
         "SELECT finished, status FROM runs WHERE finished IS NOT NULL AND coalesce(scope, '') NOT LIKE '%\"details\"%' ORDER BY finished")]
-    runs = [at for at, sites in every if not sites or not all("BLOCKED" in s or "ERROR" in s for s in sites)]
+    runs = [at for at, sites in every if not sites or not all(s.startswith("0 results") and any(b in s for b in SILENT) for s in sites)]
     if not runs:
         yield f"Nothing to count: no site answered in {len(every)} runs."
         return

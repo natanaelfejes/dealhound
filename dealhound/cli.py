@@ -410,9 +410,11 @@ def booked(r):
     return r["told_at"] and r["state"] != r["told_state"] and ("now reserved" if r["state"] == "reserved" else "free again" if r["told_state"] == "reserved" else "")
 
 
-def looked(con, changes):
+def looked(con, changes, back):
     """The user has seen these; a shop's first price is remembered with them, so that a later cut shows."""
-    db.tell(con, *(i for ids in changes.values() for i in ids), *(r[0] for r in con.execute("SELECT id FROM listings WHERE channel='shop' AND told_at IS NULL").fetchall()))
+    db.tell(con, *(i for ids in changes.values() for i in ids), *(r[0] for r in con.execute("SELECT id FROM listings WHERE channel='shop' AND told_at IS NULL").fetchall()), *back)
+    con.execute("UPDATE listings SET told_state=state WHERE told_state='returned'")
+    con.executemany("UPDATE listings SET told_state='returned' WHERE id=?", [(i,) for i in back])  # until it is judged it stays returned, but it is news only once
 
 
 def scoped(hunt, args):
@@ -645,7 +647,7 @@ def cmd_run(args, providers=None, rates=None):
     if unread and scope["max_details"] != 0:
         print(f"\n! {unread} texts are still unread, so good ads may be missing. {'. '.join(advice)}.")
     if not silent:
-        looked(con, changes)
+        looked(con, changes, report.returned(con, scope))
     con.commit()
     con.close()  # Windows deletes no file that is still open
     return changes
@@ -678,19 +680,19 @@ def cmd_news(args):
     if not last:
         raise ValueError(f"nothing was searched yet: deals run {args.slug}")
     near = close_by(con, hunt)
-    changes, outside = news(con, hunt, near)
+    (changes, outside), back = news(con, hunt, near), report.returned(con, hunt)
     if args.check or args.below is not None:
         if args.below is not None:
             changes = {k: [i for i in changes[k] if (db.get(con, i)["price_eur"] or math.inf) <= args.below] if k in ("new", "drop") else [] for k in KINDS}
-        back = [i for i in report.returned(con, hunt) if args.below is None or (db.get(con, i)["price_eur"] or math.inf) <= args.below]
+        back = [r for r in map(lambda i: db.get(con, i), back) if r["told_state"] != "returned" and (args.below is None or (r["price_eur"] or math.inf) <= args.below)]
         unsure = list(doubts(con, (d / DONE).exists()))
         con.close()
         print(", ".join(f"{len(changes[k])} {word}" for k, word in KINDS.items()) + (f", {len(back)} copies returned" if back else ""))
         for x in unsure:
             print("!", x)
         raise SystemExit(0 if back or any(v for k, v in changes.items() if k != "rise") else 3 if unsure else 1)
-    print_run(con, hunt, json.loads(last[0]), changes, outside, near, report.returned(con, hunt))
-    looked(con, changes)
+    print_run(con, hunt, json.loads(last[0]), changes, outside, near, back)
+    looked(con, changes, back)
     con.commit()
     con.close()
 

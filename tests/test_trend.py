@@ -208,6 +208,12 @@ def test_refused_runs_are_not_watching(watched, call):  # noqa: F811
     c.execute("UPDATE runs SET status='{\"bazos_sk\": \"0 results, ERROR: ConnectionError\"}'")
     c.commit()
     assert "no site answered" in call("trend", "h")
+    c.execute("UPDATE runs SET status='{\"bazos_sk\": \"0 results, CAP: 300 a day\"}'")
+    c.commit()
+    assert "no site answered" in call("trend", "h")
+    c.execute("UPDATE runs SET status='{\"bazos_sk\": \"25 results, ERROR: one page\"}'")
+    c.commit()
+    assert "21 runs" in call("trend", "h")
 
 
 def test_a_rise_of_nothing_is_no_trend(watched, call):  # noqa: F811

@@ -1,0 +1,14 @@
+name: Something else is wrong
+description: A wrong result, an error message, a problem with the skill or the MCP server
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, what happened, and what did you expect?
+      description: Paste the command and its output. Leave out sellers' names, phone numbers and addresses.
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Output of `deals --version`, your system and your AI agent, placeholder: "0.2.0, macOS 27, Claude Code"}
+    validations: {required: true}

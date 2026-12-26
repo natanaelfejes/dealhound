@@ -292,6 +292,15 @@ def test_a_copy_that_got_cheaper_counts(world, call):  # noqa: F811
     p.ads["5"] = ("iPhone 16 Pro 256GB", 500, "EUR")
     run(unattended=True)
     assert check(call, "--below", "550") == 0
+    assert "copy returned" in call("news", "h")
+    assert check(call, "--check") == 1 and check(call, "--below", "550") == 1  # told once is enough
+    p.ads["5"] = ("iPhone 16 Pro 256GB", 730, "EUR")
+    run()
+    call("verdict", "h", "bazos_sk:5", "duplicate", "--of", "bazos_sk:1")
+    call("news", "h")
+    p.ads["5"] = ("iPhone 16 Pro 256GB", 480, "EUR")
+    run(unattended=True)
+    assert check(call, "--below", "550") == 0
 
 
 def test_the_timer_entry_names_settings_it_does_not_carry(world, call, monkeypatch):  # noqa: F811
