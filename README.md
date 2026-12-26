@@ -71,17 +71,26 @@ Without an agent you read the ads and record the verdicts yourself; `deals --hel
 
 ## Does it miss good ads?
 
-Sometimes. An AI agent searched the same classifieds in a browser within the same hour, in the same narrow price range, and wrote down every ad that fit. Two other models judged the ads without knowing who had found them.
+On six sites it brought back **1,090 of 1,107** matching ads, 98.5 %. On Kleinanzeigen it failed: 122 of 420.
 
-| | Lens, stroller, tools | Stand mixer |
+An AI agent went through the same sites in a browser on the same day and wrote down every ad that could fit, for ten kinds of goods the program was never tuned on. Two other models judged the ads without knowing who had found them.
+
+| Site | Found in the browser | Reached the user |
 |---|---|---|
-| Matching ads found in the browser | 52 | 78 |
-| Seen by the program | 52 | 78 |
-| Reached the user | **40** | **78**, after a second reading |
-| Price, currency and place copied correctly | 206 of 207 | 348 of 348 |
-| Different items merged by mistake | 0 of 177 judged pairs | not measured |
+| Willhaben | 565 | 561 |
+| Bazoš.cz | 188 | 183 |
+| Bazoš.sk | 145 | 144 |
+| DBA | 112 | 111 |
+| Sbazar | 62 | 56 |
+| Facebook, Slovakia only | 35 | 35 |
+| **Kleinanzeigen** | **420** | **122** |
 
-The first column missed our target of 95 %. Nine of the twelve lost ads were never opened because of a request cap we had set for the test. One had a one-word title, which is fixed since. Two were 660 and 800 km away without delivery. The mixer search hit the same cap: its first reading got 24 of 78, and the second, three hours later and with a newer version, read the rest. No human judged the ads. [Method and limits](bench/README.md)
+- **Kleinanzeigen:** most of the lost ads were found but never read. The test had a limit on texts, and then the site refused us.
+- **Ads without a model name** are the blind spot. The program searches by name, so "Dyson vacuum cleaner" does not come up when you ask for a V11. Such ads are not in the numbers above, because nobody can tell whether they fit.
+- **Several readings:** some of these ads were only read in a second run. The newest version reads on by itself, but it has not been measured.
+- **Facts:** the price was copied correctly in all 1,863 ads we compared.
+
+No person judged the ads. [Method, every category and what the numbers do not say](bench/README.md)
 
 ## Before you use it
 

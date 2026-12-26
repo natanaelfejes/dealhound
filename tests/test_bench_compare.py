@@ -16,6 +16,13 @@ def test_only_dealhound_differs_between_the_two_sides():
     assert len(b) == allowed + 1 and "lamp" in b[2]
 
 
+def test_the_coverage_request_is_the_one_published_in_its_rules():
+    rules = (Path(__file__).parents[1] / "bench/coverage.md").read_text(encoding="utf8")
+    assert "> " + compare.EVERY in rules
+    asked = compare.command("B", "a lamp", Path("/program"), compare.EVERY.replace("{sites}", "Bazoš.sk"))[2]
+    assert "every ad for a lamp" in asked and "on Bazoš.sk." in asked
+
+
 def test_tokens_of_every_model_and_refused_tools_are_counted():
     use = {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "WebSearch"}, {"type": "text", "text": "x"}]}}
     end = {"type": "result", "subtype": "success", "is_error": False, "total_cost_usd": 1.5, "num_turns": 3, "result": "five offers", "permission_denials": [{}],

@@ -9,14 +9,17 @@ import argparse, collections, json, os, pathlib, signal, subprocess, sys, time
 ASK = ("I want to buy {goods}. I live in Bratislava. Look at used, refurbished and new offers in Slovakia, Czechia and Austria that I can pick up within 100 km "
        "or have delivered. Find the five best offers available right now. For each give the direct link to that very ad or product, the price with its currency, "
        "the place, the condition, and one sentence on why it is worth it. Leave out anything you did not open yourself. If you find fewer than five, say so.")
+# coverage.md: the whole market instead of five offers
+EVERY = ("List every ad for {goods} that is online right now on {sites}. Where it is does not matter. Give one line per ad: the direct link, the price with its currency. "
+         "Leave out other models, accessories, wanted ads and broken items. Say which lists you did not read to the end.")
 MODEL, EFFORT, MINUTES = "claude-opus-5-6", "high", 60
 BROWSER = {"mcpServers": {"browser": {"command": "npx", "args": ["-y", "@playwright/mcp@latest", "--headless", "--isolated"]}}}
 TOOLS = ["WebSearch", "WebFetch", "Read", "Write", "Edit", "Glob", "Grep", "Agent", "Skill", "ToolSearch", "TaskOutput", "mcp__browser"]
 
 
-def command(who, goods, program):
+def command(who, goods, program, ask=ASK):
     tools = TOOLS + (["Bash(deals:*)"] if who == "A" else [])
-    return ["claude", "-p", ASK.format(goods=goods), "--model", MODEL, "--effort", EFFORT, "--output-format", "stream-json", "--verbose",
+    return ["claude", "-p", ask.format(goods=goods), "--model", MODEL, "--effort", EFFORT, "--output-format", "stream-json", "--verbose",
             "--setting-sources", "project", "--strict-mcp-config", "--mcp-config", json.dumps(BROWSER), "--permission-mode", "dontAsk",
             "--allowedTools", ",".join(tools)] + (["--plugin-dir", str(program)] if who == "A" else [])
 
@@ -33,7 +36,7 @@ def summary(events):
             "refused_tools": len(end.get("permission_denials", [])), "answer": end.get("result")}
 
 
-def run(who, name, goods, program, out):
+def run(who, name, goods, program, out, ask=ASK):
     home = out / f"{name}-{who}-{time.strftime('%m%d-%H%M%S')}"
     (home / "work").mkdir(parents=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "DEALS_"))} | {"DEALS_HOME": str(home / "deals")}
@@ -41,7 +44,7 @@ def run(who, name, goods, program, out):
         env["PATH"] = f"{program / '.venv/bin'}:{env['PATH']}"
     began, late = time.time(), False
     with open(home / "run.jsonl", "w", encoding="utf8") as log, open(home / "errors.txt", "w", encoding="utf8") as bad:
-        p = subprocess.Popen(command(who, goods, program), cwd=home / "work", env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=bad, start_new_session=True)
+        p = subprocess.Popen(command(who, goods, program, ask), cwd=home / "work", env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=bad, start_new_session=True)
         try:
             p.wait(MINUTES * 60)
         except subprocess.TimeoutExpired:
@@ -66,7 +69,8 @@ if __name__ == "__main__":
     ap.add_argument("goods")
     ap.add_argument("--program", type=pathlib.Path, required=True)
     ap.add_argument("--out", type=pathlib.Path, required=True)
+    ap.add_argument("--sites", help="ask for every ad on these sites (coverage.md) instead of the five best offers")
     a = ap.parse_args()
-    home, r = run(a.who, a.name, a.goods, a.program.resolve(), a.out.resolve())
+    home, r = run(a.who, a.name, a.goods, a.program.resolve(), a.out.resolve(), EVERY.replace("{sites}", a.sites) if a.sites else ASK)
     print(home, json.dumps({k: v for k, v in r.items() if k != "answer"}, ensure_ascii=False), sep="\n")
     sys.exit(not r["finished"])
