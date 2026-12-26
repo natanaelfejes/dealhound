@@ -36,6 +36,18 @@ def test_an_unattended_run_reports_what_changed_since_the_user_looked(world, cal
     assert "CHEAPER (1)" in out and "(was 700 EUR)" in out and "DELETED/SOLD (1)" in out
 
 
+def test_an_ad_judged_before_the_user_looked_is_still_news(world, call):  # noqa: F811
+    _, run, con, _ = world
+    run(unattended=True)
+    c = con()
+    db.update(c, "bazos_sk:1", verdict="candidate", verdict_by="agent")
+    db.update(c, "bazos_sk:2", verdict="rejected", verdict_by="agent")
+    c.commit()
+    out = call("news", "h")
+    assert "NEW (1)" in out and "bazos_sk:1" in out
+    assert "NEW (0)" in call("news", "h")
+
+
 def test_news_asks_no_site_and_needs_a_run(world, call):  # noqa: F811
     p, run, _, _ = world
     with pytest.raises(ValueError, match="deals run h"):

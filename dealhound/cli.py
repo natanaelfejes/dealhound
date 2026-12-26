@@ -375,7 +375,7 @@ def news(con, scope, near=()):
         if r["state"] == "gone":
             kind = "gone" if alive and r["told_at"] and r["told_state"] != "gone" else None
         elif not r["told_at"] or r["told_state"] == "gone":
-            kind = "new" if r["verdict"] == "new" or r["id"] in near or (alive and r["told_at"]) else None
+            kind = "new" if alive else None
         elif alive or (r["verdict"], r["verdict_by"]) == ("rejected", "agent"):
             same = r["currency"] == r["told_currency"]  # own currency, so exchange rates never fake a discount
             was, is_ = (r["told_price"], r["price"]) if same else (r["told_eur"], r["price_eur"])
