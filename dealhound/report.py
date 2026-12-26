@@ -207,7 +207,8 @@ def build(con, hunt, scope=None):
     rows = [dict(r) for r in con.execute("SELECT * FROM listings WHERE state!='gone'")]
     # what an agent turned down was still for sale at that price; otherwise judging the ads would move the market
     # an unread "Kočík" may be anything, so its price says nothing about ours
-    market = value.median([r for r in rows if r["channel"] != "shop" and filters.MUTE not in r["flags"] and filters.UNCHECKED not in r["flags"] and (
+    market = value.median([r for r in rows if r["channel"] != "shop" and not any(
+        x in r["flags"] for x in (filters.MUTE, filters.UNCHECKED, filters.GUESSED)) and (
         r["verdict"] in ("new", "candidate", "top") or (r["verdict"], r["verdict_by"]) == ("rejected", "agent"))])
     rows = [r for r in rows if r["market"] in scope["markets"] and r["condition"] in scope["conditions"]]
     sellers = {r["key"]: json.loads(r["data"]) for r in con.execute("SELECT * FROM sellers")}

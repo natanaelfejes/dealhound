@@ -46,7 +46,7 @@ def fetch(jobs):
         except Blocked as e:
             q.put((name, ("stop", f"BLOCKED: {e}")))
         except CapReached as e:
-            q.put((name, ("cap", f"CAP: {e}")))
+            q.put((name, ("cap", f"CAP: {e}", e.until)))
         except Exception as e:  # one broken site must not lose the others' results
             q.put((name, ("stop", f"ERROR: {type(e).__name__}: {e}")))
         q.put((name, None))
@@ -439,7 +439,7 @@ def cmd_run(args, providers=None, rates=None):
     run_id = con.execute("INSERT INTO runs(started,scope) VALUES(?,?)",
                          (started, json.dumps({k: scope[k] for k in ("markets", "conditions")}))).lastrowid
     con.commit()  # the first answer may take long; a verdict must not wait for it
-    status, stopped, capped = {n: "ok" for n in provs}, set(), set()
+    status, stopped, capped = {n: "ok" for n in provs}, set(), {}
     b = hunt["budget_eur"]
     hi = b["max"] * (1 + b["stretch_pct"] / 100)
     dirty = set()
@@ -447,7 +447,7 @@ def cmd_run(args, providers=None, rates=None):
     def note(name, event):
         kind, x = event[0], db.one_line(event[1])
         if kind in ("stop", "cap"):
-            (stopped if kind == "stop" else capped).add(name)
+            stopped.add(name) if kind == "stop" else capped.update({name: event[2]})
         status[name] = x if status[name] == "ok" else f"{status[name]}; {x}"
 
     def store(item, **kw):
@@ -540,7 +540,7 @@ def cmd_run(args, providers=None, rates=None):
             r["platform"] not in partial or r["verdict"] in ("candidate", "top") or (r["detail_at"] or "") < day_ago)
         r["listed"] = r["last_seen"] >= started
         r["due"] = (not r["detail_at"] or r["fails"] or r["id"] in dirty | moved or (r["state"] == "reserved" and not only)
-                    or (vanished and r["platform"] not in stopped | capped))
+                    or (vanished and r["platform"] not in stopped | capped.keys()))
         if r["due"] or (alive and not only and r["seller_key"] and r["seller_key"] not in seen):
             want[r["platform"]].append(r)
     for name in want:
@@ -576,7 +576,10 @@ def cmd_run(args, providers=None, rates=None):
         if new:
             note(name, ("note", f"{new} {report.UNREAD}"))
             own = [k for k in ("max_details", "max_requests") if hunt[k] is not None]
+            later = capped.get(name, 0)
             advice["a site refused or failed: its status says why, run again later" if name in stopped else
+                   "the request log cannot be read: the site's status says which file" if later == math.inf else
+                   f"the daily limit is used up: run again after {time.strftime('%d. %m. %H:%M', time.localtime(later))}" if later > time.time() + 3660 else
                    f"{' and '.join(own)} in hunt.yaml keeps runs short: run again, or remove it" if own else
                    f"`deals run {args.slug} --details --wait` reads on by itself, also after the hourly limit"] = 1
         if len(rest) > new:

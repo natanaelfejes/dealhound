@@ -247,6 +247,7 @@ def shop(row, hunt):
 
 MUTE = "the title does not say what it is"
 UNCHECKED = "not checked, read it"
+GUESSED = "maybe a misspelled name"
 
 
 def check(row, hunt, median=None):
@@ -262,7 +263,7 @@ def check(row, hunt, median=None):
             continue
         better, words = corrected(title, hunt)
         if words and user(p, better):
-            flags.append(f"maybe a misspelled name, check: {', '.join(words)}")
+            flags.append(f"{GUESSED}, check: {', '.join(words)}")
         elif names(p, desc):
             swap = every(p, desc[:OPENING], TERMS["swap_near"].search)
             flags.append(f"model only in the text{' about a swap, the seller may only be looking for it' if swap else ', check'}: {p}")

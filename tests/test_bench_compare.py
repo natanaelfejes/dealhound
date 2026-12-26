@@ -8,10 +8,10 @@ spec.loader.exec_module(compare)
 
 
 def test_only_dealhound_differs_between_the_two_sides():
-    a, b = (compare.command(who, "a lamp", Path("/program")) for who in "AB")
+    a, b = (compare.command(who, "a lamp", Path("/program"), Path("/run")) for who in "AB")
     assert a[-2:] == ["--plugin-dir", str(Path("/program"))]
     allowed = b.index("--allowedTools") + 1
-    assert a[allowed] == b[allowed] + f",Bash(deals:*),Read(/{(Path('/program') / 'skills').as_posix()}/**)"
+    assert a[allowed] == b[allowed] + f",Bash(deals:*),Read(/{Path('/program/skills').as_posix()}/**),Read(/{Path('/run/deals').as_posix()}/**),Edit(/{Path('/run/deals').as_posix()}/*/hunt.yaml)"
     assert a[:allowed] == b[:allowed]
     assert len(b) == allowed + 1 and "lamp" in b[2]
 
@@ -19,7 +19,7 @@ def test_only_dealhound_differs_between_the_two_sides():
 def test_the_coverage_request_is_the_one_published_in_its_rules():
     rules = (Path(__file__).parents[1] / "bench/coverage.md").read_text(encoding="utf8")
     assert "> " + compare.EVERY in rules
-    asked = compare.command("B", "a lamp", Path("/program"), compare.EVERY.replace("{sites}", "Bazoš.sk"))[2]
+    asked = compare.command("B", "a lamp", Path("/program"), Path("/run"), compare.EVERY.replace("{sites}", "Bazoš.sk"))[2]
     assert "every ad for a lamp" in asked and "on Bazoš.sk." in asked
 
 

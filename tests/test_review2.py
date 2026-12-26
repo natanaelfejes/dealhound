@@ -2,10 +2,11 @@
 import json
 import sqlite3
 import time
+from pathlib import Path
 
 import pytest
 
-from dealhound import cli, filters, http, mcp
+from dealhound import cli, filters, http, mcp, report
 from tests.test_bench_compare import compare
 from tests.test_deals import world  # noqa: F401
 from tests.test_unread import client, clock, many
@@ -119,11 +120,11 @@ def test_a_site_that_refused_is_not_promised_to_be_read_by_itself(world, capsys)
 
 
 def test_a_contestant_reads_and_writes_only_its_own_folder(tmp_path):
-    a, b = (compare.command(who, "a lamp", tmp_path) for who in "AB")
+    a, b = (compare.command(who, "a lamp", tmp_path, tmp_path / "run") for who in "AB")
     rules = {who: c[c.index("--allowedTools") + 1].split(",") for who, c in (("A", a), ("B", b))}
     for r in rules.values():
         assert not {"Read", "Write", "Edit", "Glob", "Grep"} & set(r) and "Edit(./**)" in r
-    assert [r for r in rules["A"] if r.startswith("Read(")] == [f"Read(/{(tmp_path / 'skills').as_posix()}/**)"]
+    assert [r for r in rules["A"] if r.startswith("Read(")] == [f"Read(/{(tmp_path / 'skills').as_posix()}/**)", f"Read(/{(tmp_path / 'run/deals').as_posix()}/**)"]
     assert "latest" not in " ".join(a)
 
 
@@ -133,4 +134,43 @@ def test_a_contestant_gets_neither_the_owners_secrets_nor_instructions(tmp_path,
     monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
     env = compare.environment("A", tmp_path / "program", tmp_path)
     assert "private" not in env.values() and env["ANTHROPIC_API_KEY"] == "k"
-    assert env["CLAUDE_CONFIG_DIR"] == str(tmp_path / "config") and env["DEALS_HOME"] == str(tmp_path / "work" / "deals")
+    assert env["CLAUDE_CONFIG_DIR"] == str(tmp_path / "config") and env["DEALS_HOME"] == str(tmp_path / "deals")
+
+
+@pytest.mark.parametrize("wait", [60, 5 * 3600, float("inf")])
+def test_the_advice_fits_the_limit_that_ended_the_run(world, capsys, wait):  # noqa: F811
+    p, run, con, d = world
+    many(p, 5)
+
+    def detail(x):
+        e = http.CapReached("used up")
+        e.until = time.time() + wait
+        raise e
+    p.detail = detail
+    capsys.readouterr()
+    run()
+    line = next(x for x in capsys.readouterr().out.splitlines() if "still unread" in x)
+    assert ("--wait" in line) == (wait == 60)
+    assert ("run again after" in line) == (wait == 5 * 3600)
+    assert ("request log" in line) == (wait == float("inf"))
+
+
+def test_a_guessed_name_does_not_set_the_market_price(world):  # noqa: F811
+    p, run, con, d = world
+    many(p, 6)
+    run()
+    c = con()
+    c.execute("UPDATE listings SET flags=? WHERE id='bazos_sk:100'", (json.dumps([f"{filters.GUESSED}, check: swatch"]),))
+    assert report.build(c, cli.load("h"))["market"] == 603  # the middle of 601 to 605
+
+
+def test_a_contestant_cannot_add_program_code(tmp_path):
+    """dealhound runs every Python file in its sites folder, so that folder must stay out of reach."""
+    a, b = (compare.command(who, "a lamp", tmp_path / "program", tmp_path / "run") for who in "AB")
+    rules = a[a.index("--allowedTools") + 1].split(",")
+    deals = Path(compare.environment("A", tmp_path / "program", tmp_path / "run")["DEALS_HOME"])
+    assert not deals.is_relative_to(tmp_path / "run" / "work")
+    assert [r for r in rules if r.startswith("Edit(")] == ["Edit(./**)", f"Edit(/{deals.as_posix()}/*/hunt.yaml)"]
+    for c in (a, b):
+        assert c[c.index("--disallowedTools") + 1] == "mcp__browser__browser_run_code_unsafe"
+        assert c[c.index("--max-budget-usd") + 1] == "15"

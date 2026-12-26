@@ -60,7 +60,7 @@ Collected on 26 December 2026. Ten kinds of goods that were never used to tune t
 | Watch | 411 of 429 | 311 | 18 never seen, mostly misspelled |
 | **Game console** | **23 of 216** | 23 | 180 unread, 10 never seen and 3 rejected, all on Kleinanzeigen |
 
-The limit of 95 % held for six of the ten, for the watch only after that slow extra reading: 95.8 %, which proves about 94 %. The console missed it. Lens, phone and tools have too few ads to tell.
+The limit of 95 % held for six of the ten, for the watch only after that slow extra reading: 95.8 %, which proves about 94 %. The console missed it. Lens, phone and tools have too few ads to tell. One ad with a one-word title counts as reached because of a fix made after it had been lost here, in the first three goods; that fix was not proved on new goods.
 
 - **The first reading is not enough.** In the versions measured, one run read at most 60 texts per site by default and the user had to run it again. The newest version reads everything the request limits allow in one run, and `--wait` continues after the hour. That version was not measured.
 - **Facts:** 1,863 ads compared with the notes made by hand. Price and currency were right in all of them, the place was missing in 3.

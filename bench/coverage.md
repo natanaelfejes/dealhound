@@ -10,7 +10,7 @@ Rules written on 26 December 2026 before the first of these runs. Whatever comes
 
 **Goods.** {goods} = "a working Steam Deck (any version), up to 450 euros"; {sites} = Bazoš.sk, Bazoš.cz, Willhaben and DBA.dk. No test, example or setting of dealhound mentions it. We looked only at how many results the four sites give for its name: 249 together, accessories included.
 
-**Contestants.** A and B as in compare.md: the same model, effort, browser and 60 minutes. Each starts with an empty configuration and may read and write only its own folder; A may also read dealhound's guide and run `deals`. A run may cost 15 dollars at list price. A gets dealhound in the version tagged `coverage-freeze`, which is newer than the one in compare.md and has fixes found there. Two runs each, order A B B A.
+**Contestants.** A and B as in compare.md: the same model, effort, browser and 60 minutes. Each starts with an empty configuration, and its file tools reach only its own folder; A may also read dealhound's guide and run `deals`. In the first series A could have added a site file, which dealhound runs as a program; we check every run's files for that. A run may cost 15 dollars at list price. A gets dealhound in the version tagged `coverage-freeze`, which is newer than the one in compare.md and has fixes found there. Two runs each, order A B B A.
 
 **The truth.** Every ad that either contestant lists, plus those of a hand search by a third agent right after the last run, all opened again then. Two models that do not know who listed it decide by the rule whether it fits. An ad that is gone by then counts for nobody.
 
