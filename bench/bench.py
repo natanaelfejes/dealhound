@@ -34,7 +34,7 @@ import yaml
 
 HERE, DATA = Path(__file__).parent, Path(os.environ.get("BENCH_DATA") or sys.exit("set BENCH_DATA to the folder with the collected ads, see bench/README.md"))
 sys.path.insert(0, str(HERE.parent))
-LIMIT, SITE_LIMIT, LOCK = 2500, 500, threading.RLock()
+LIMIT, SITE_LIMIT, LOCK = 4000, 1000, threading.RLock()
 SITE_LIMITS = {}  # a site that asks for less
 SAMPLE = 3  # rejected ads read per site
 # first the search, then the texts, as with `deals run` and `deals run --details`; sellers' profiles are not measured, so nobody asks for them
