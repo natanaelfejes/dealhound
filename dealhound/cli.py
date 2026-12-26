@@ -19,7 +19,7 @@ from urllib.parse import urlsplit, urlunsplit
 import yaml
 
 from . import db, filters, fx, images, report, shops, value
-from .http import Blocked, CapReached, Gone, Hidden, Resting, allowed, refusals
+from .http import LIMITS, Blocked, CapReached, Gone, Hidden, Resting, allowed, limits, refusals
 from .filters import FROM_TEXT
 from .hunt import CONDITIONS, MARKETS, checklist, checklists, hunt_dir, load, pages, pick, queries, sites_of, validate
 from .providers import LEADS, ORIGIN, PROBLEMS, REGISTRY, sites_folder
@@ -397,6 +397,18 @@ def scoped(hunt, args):
     return s
 
 
+def above_recommended(names):
+    """One line about limits the user raised, or None."""
+    raised = {}
+    for n in names:
+        for (key, most), (_, advised, _) in zip(limits(n).items(), LIMITS.values()):
+            if not most or most > advised:
+                raised[key] = most
+    if raised:
+        advice = " and ".join(f"{most} {words}" for _, most, words in LIMITS.values())
+        return f"! {', '.join(f'{k}={v}' for k, v in raised.items())}: above the recommended {advice}, the site may block your address"
+
+
 def cmd_run(args, providers=None, rates=None):
     hunt, d = load(args.slug), hunt_dir(args.slug)
     scope = scoped(hunt, args)
@@ -409,6 +421,8 @@ def cmd_run(args, providers=None, rates=None):
         provs = {n: p for n, p in provs.items() if n not in LEADS or not only and set(p.conditions) & set(scope["conditions"])}
     else:
         provs = providers
+    if told := above_recommended(provs):
+        print(told)
     started = db.now()
     run_id = con.execute("INSERT INTO runs(started,scope) VALUES(?,?)",
                          (started, json.dumps({k: scope[k] for k in ("markets", "conditions")}))).lastrowid

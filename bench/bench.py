@@ -63,6 +63,8 @@ def recording(http, pages):
     """Every request goes to the ledger first; one over the limit is never sent."""
     ORIGINAL[:] = ORIGINAL or (http.Http.get, http.Http._check)  # a second category must not wrap the first one's recorder
     (get, check), ledger = ORIGINAL, DATA / "ledger.jsonl"
+    for k in ("DEALS_PER_HOUR", "DEALS_PER_DAY"):  # the ledger has its own, for all categories together
+        os.environ.setdefault(k, "0")
 
     def room(site):
         sent = collections.Counter(x["site"] for x in lines(ledger))

@@ -28,7 +28,7 @@ Look at every sample under REJECTED BY YOUR WORDS. A good one is there: loosen t
 - `value`: things that outlive electronics need their own estimates, e.g. `{horizon_years: 6, life_years: {new: 12, used: 7}}` (otherwise 3 years of use, 6 new, 4 used). For something that does not fit a parcel set `shipping_eur` to the real delivery price; 20 € stands in otherwise.
 - `--pickup-only` (`allow_shipping_private: false`): from classifieds only pickup inside a zone. Suggest it for expensive or bulky things. It needs a zone, and ads from a country outside all zones are filtered out: say so.
 - `home`: where the user lives. Protected payment on a site of another country does not lower the risk until you confirm that it covers their address.
-- `skip`: sites not to ask. `max_pages` 6 (at most 50), `max_requests` 150 per site and run (at most 300).
+- `skip`: sites not to ask. `max_pages` 6 (at most 50), `max_requests` 150 per site and run. Across all runs a site also gets at most 150 requests an hour and 300 a day; at that limit the run says when to go on. Wait for that time. Change the limit only when the user asks for it, with the settings in [install.md](https://github.com/natanaelfejes/dealhound/blob/main/docs/install.md#request-limits), and tell them the site may block their address.
 
 ## Large results
 When “seen X of Y” falls short, go in this order and stop at the first step that is enough:

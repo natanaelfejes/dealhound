@@ -1,11 +1,14 @@
 """One polite client: allowlisted hosts, paced per host.
 
 A hiccup (timeout, 5xx) is retried after pauses that double and are never even. "Slow down" (429) is obeyed twice.
-A refusal is not repeated: the site rests 10 minutes, then 20, 40, ... up to a day, also between runs, until it answers again."""
+A refusal is not repeated: the site rests 10 minutes, then 20, 40, ... up to a day, also between runs, until it answers again.
+Every site also has a limit an hour and a day, counted across runs. They are advice: the user may change them or switch them off."""
 import json
+import math
 import os
 import random
 import re
+import sqlite3
 import threading
 import time
 
@@ -17,7 +20,8 @@ from .db import home
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36")
 MAX_BYTES = 20_000_000
-TRIES, DAY = 4, 86400
+TRIES, HOUR, DAY = 4, 3600, 86400
+LIMITS = {"DEALS_PER_HOUR": (HOUR, 150, "an hour"), "DEALS_PER_DAY": (DAY, 300, "a day")}  # Kleinanzeigen refused us after 306 in an hour
 PATIENCE = 60  # seconds a run is willing to wait when a site says for how long
 DEADLINE = 60  # seconds one answer may take
 PROXY = re.compile(r"(?i:https?)://([^\x00-\x20\x7f@/?#:\\]*(:[^\x00-\x20\x7f@/?#:\\]*)?@)?([\w-]+(\.[\w-]+)*\.?|\[[0-9A-Fa-f:]+\])(:(?P<port>[0-9]{1,5}))?/?", re.A)
@@ -48,7 +52,7 @@ class Hidden(ValueError):
 
 
 class CapReached(Exception):
-    """The per-run request cap for this host is used up."""
+    """The requests of this run, or of this hour or day, are used up."""
 
 
 def checked(proxy):
@@ -148,10 +152,88 @@ def remember(site, rest=None):
         part.replace(memory())
 
 
-class Http:
-    """chrome = speak like the browser; fresh = every request is a first visit, for sites that refuse the second one."""
+def setting(key, site):
+    """(name, value) of the user's setting; the one for a single site wins, as with DEALS_PROXY."""
+    return next(((k, os.environ[k].strip()) for k in (f"{key}_{site.upper()}", key) if os.environ.get(k, "").strip()), (key, None))
 
-    def __init__(self, hosts, delay=(2.0, 4.0), cap=150, transport=None, chrome=False, fresh=False, proxy=None):
+
+def limits(site):
+    """{setting: requests}, 0 = no limit"""
+    found = {}
+    for key, (_, advised, _) in LIMITS.items():
+        name, v = setting(key, site)
+        if v is not None and not re.fullmatch("[0-9]{1,9}", v):
+            raise ValueError(f"{name} must be a whole number, 0 = no limit")
+        found[name] = advised if v is None else int(v)
+    return found
+
+
+def pause(site):
+    """How many times longer than ours the user wants the pauses."""
+    name, v = setting("DEALS_PAUSE", site)
+    try:
+        times = float(v or 1)
+    except ValueError:
+        times = -1
+    if not (times >= 0 and math.isfinite(times)):
+        raise ValueError(f"{name} must be a number: 2 = pauses twice as long, 0 = none")
+    return times
+
+
+def rests(site):
+    name, v = setting("DEALS_REST", site)
+    if v not in (None, "on", "off"):
+        raise ValueError(f"{name} must be on or off")
+    return v != "off"
+
+
+class Log:
+    """When each site was asked in the last day, shared by all runs. It holds no addresses."""
+
+    def __init__(self, site, limits):
+        self.site, self.limits = site, limits
+
+    def ask(self, sql, *values):
+        path = home() / ".requests.sqlite"
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        con = None
+        try:
+            con = sqlite3.connect(path, timeout=30)
+            con.execute("CREATE TABLE IF NOT EXISTS requests(site, at)")
+            with con:
+                return con.execute(sql, values).fetchone()
+        except sqlite3.Error as e:
+            raise ValueError(f"{path}: {e}; if the file is damaged, delete it") from None
+        finally:
+            if con:
+                con.close()
+
+    def last(self):
+        return (self.ask("SELECT max(at) FROM requests WHERE site=? AND at<=?", self.site, time.time()) or [None])[0]
+
+    def check(self):
+        for (name, most), (span, _, words) in zip(self.limits.items(), LIMITS.values()):
+            if not most:
+                continue
+            now = time.time()
+            # the one that has to grow old before there is room again
+            row = self.ask("SELECT at FROM requests WHERE site=? AND at>? AND at<=? ORDER BY at DESC LIMIT 1 OFFSET ?", self.site, now - span, now, most - 1)
+            if row:
+                raise CapReached(f"the limit of {most} requests {words} is used up, go on after {time.strftime('%d. %m. %H:%M', time.localtime(row[0] + span + 60))}; the user may change it with {name}")
+
+    def add(self):
+        now = time.time()
+        self.ask("DELETE FROM requests WHERE at<?", now - DAY)
+        self.ask("INSERT INTO requests VALUES(?,?)", self.site, now)
+
+
+class Http:
+    """chrome = speak like the browser; fresh = every request is a first visit, for sites that refuse the second one.
+    name = the site whose limits hold; without it (photos, exchange rates) only the cap does."""
+
+    def __init__(self, hosts, delay=(2.0, 4.0), cap=150, transport=None, chrome=False, fresh=False, proxy=None, name=""):
+        times = pause(name) if name else 1
+        delay = tuple(x * times for x in delay)
         self.hosts, self.delay, self.cap, self.chrome, self.fresh = frozenset(hosts), delay, cap, chrome, fresh
         proxy = (os.environ.get("DEALS_PROXY") if proxy is None else proxy) or None  # "" = none, even when there is a general one
         proxy = proxy and checked(proxy)
@@ -159,6 +241,7 @@ class Http:
             transport, proxy = Chrome(proxy), None
         self.was = 0  # refusals in a row before the first answer of this run
         self.count, self.pace, self.site = 0, PACE.setdefault(self.hosts, Pace()), " ".join(sorted(self.hosts))
+        self.log, self.rests = name and Log(self.site, limits(name)), not name or rests(name)
         self.client = httpx.Client(
             http2=transport is None, timeout=25, transport=transport, proxy=proxy, trust_env=False,
             headers={"User-Agent": UA, "Accept-Language": "sk,cs;q=0.9,de;q=0.8,en;q=0.7"},
@@ -169,8 +252,15 @@ class Http:
             raise ValueError(f"address not allowed: {request.url}")
         if self.count >= self.cap:
             raise CapReached(f"cap of {self.cap} requests per run")
-        time.sleep(max(0.0, self.pace.next - time.monotonic()))
+        wait = self.pace.next - time.monotonic()
+        if self.log:
+            self.log.check()
+            if not self.count and (last := self.log.last()):  # the run before this one may have ended a second ago
+                wait = max(wait, last + random.uniform(*self.delay) - time.time())
+        time.sleep(max(0.0, wait))
         self.count += 1
+        if self.log:
+            self.log.add()
         self.asked = time.monotonic()
 
     def _rest(self, response=None):
@@ -217,12 +307,12 @@ class Http:
         return Resting(f"{why}; {self._resting(until)}")
 
     def _resting(self, until):
-        return f"the site rests until {time.strftime('%d. %m. %H:%M', time.localtime(until))}"
+        return "DEALS_REST is off, so the next run asks it again" if not self.rests else f"the site rests until {time.strftime('%d. %m. %H:%M', time.localtime(until))}"
 
     def get(self, url, params=None, headers=None, ok=(200,)):
         with self.pace.lock:
-            if (until := refusals().get(self.site, {"until": 0})["until"]) > time.time():
-                raise Resting(f"it refused us recently; {self._resting(until)}")
+            if self.rests and (until := refusals().get(self.site, {"until": 0})["until"]) > time.time():
+                raise Resting(f"it refused us recently; {self._resting(until)} (DEALS_REST=off asks anyway)")
             for attempt in range(TRIES):
                 try:
                     r = self._read(url, params, headers)

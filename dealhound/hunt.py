@@ -20,7 +20,6 @@ DEFAULTS = {
     "max_pages": 6, "max_details": 60, "max_requests": 150, "price_split": False, "portal_filters": {},
     "fx": {}, "facts": {}, "ask": {}, "value": {},
 }
-MAX_REQUESTS = 300  # per site and run; no hunt.yaml may ask for more
 VALUE = {
     "horizon_years": 3,
     "shipping_eur": 20,  # stands in for a delivery price nobody stated
@@ -158,8 +157,8 @@ def checked(raw):
         raise ValueError("hunt.yaml: budget_eur needs max greater than min")
     h["budget_eur"] = b
     pages(h["max_pages"])
-    if type(h["max_requests"]) is not int or not 1 <= h["max_requests"] <= MAX_REQUESTS:
-        raise ValueError(f"max_requests must be a whole number 1 to {MAX_REQUESTS}")
+    if type(h["max_requests"]) is not int or h["max_requests"] < 1:
+        raise ValueError("max_requests must be a whole number from 1")
     if type(h["max_details"]) is not int or h["max_details"] < 0:
         raise ValueError("max_details must be a whole number from 0")
     each = h["queries"] if isinstance(h["queries"], dict) else {"sk": h["queries"]}

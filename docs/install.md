@@ -75,6 +75,21 @@ It does not work there. The code runs in a data centre, and most of these sites 
 
 You don't need one on a home connection; we used none. If you want one, set `DEALS_PROXY`, or `DEALS_PROXY_WILLHABEN` and the like for a single site.
 
+## Request limits
+
+Sites block addresses that ask too much. In our test Kleinanzeigen refused us after 306 requests in an hour. So each site gets at most 150 requests an hour and 300 a day, counted across all your hunts. Photos are not counted.
+
+This is a recommendation. Change it with environment variables:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `DEALS_PER_HOUR` | 150 | requests to one site in an hour, 0 = no limit |
+| `DEALS_PER_DAY` | 300 | requests to one site in 24 hours, 0 = no limit |
+| `DEALS_PAUSE` | 1 | 2 = pauses twice as long, 0 = no pauses |
+| `DEALS_REST` | on | `off` = ask again at once after a refusal, without waiting |
+
+Add the site's name to change one site only: `DEALS_PER_HOUR_WILLHABEN=400`. With higher limits a site is more likely to block your address, for your browser too.
+
 ## Where the data is
 
 Hunts are stored in `~/.dealhound`. Set `DEALS_HOME` to use another folder.
