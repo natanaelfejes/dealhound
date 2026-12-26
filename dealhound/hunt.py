@@ -24,6 +24,7 @@ DEFAULTS = {
 VALUE = {
     "horizon_years": 3,
     "shipping_eur": 20,  # stands in for a delivery price nobody stated
+    "drive_eur_km": 0.25,  # what a kilometre by car costs, to tell when a far bargain is worth the trip
     "life_years": {"new": 6, "open_box": 5.5, "refurb": 4.5, "used": 4},
     "repair_pct_year": {"new": 0.02, "open_box": 0.03, "refurb": 0.05, "used": 0.07},
     "resale_pct": {"new": 0.5, "open_box": 0.48, "refurb": 0.42, "used": 0.4},

@@ -29,6 +29,7 @@ OPENING = 120  # an ad names what it sells in its first words; later on it names
 # Slovak "no" means "but": known by the Slovak word after it, since ads mix languages ("som ny, no SIM tray" is Danish and English)
 BUT = re.compile(r"(,\s*|\w )no (?=\w*[áčďéěíĺľňóôŕřšťúůýž]|(?:na|ma|je|uz|iba|len|bez|treba)\b|praskn|praskl|rozbit|poskod|poskoz|pokaz|puknut|nef|nej|neda|nema|displej|bateri|zadn|predn|skl|kryt|chyb)", re.I)
 NEAR_KM = 30  # how far past a zone an ad is still worth showing
+WORTH = 0.2  # farther only when it saves this part of the usual price with the drive paid
 SLOW = 2  # seconds a pattern may take on one ad
 LIMIT = 8000  # rules read this much of an ad; the agent still sees all of it
 
@@ -179,6 +180,14 @@ def trip(row, hunt):
     """Km past the zone's edge for an ad the program turned down for its distance alone, else None."""
     if (row["verdict"], row["verdict_by"]) == ("rejected", "filter") and [w.startswith("outside your zones") for w in json.loads(row["reasons"])] == [True]:
         return zone_distance(row, hunt)[0]
+
+
+def drive(row, hunt):
+    """Euros for the drive there and back from the nearest zone's centre, None when the place is unknown."""
+    if not hunt["zones"] or row["lat"] is None or row["lon"] is None:
+        return None
+    # ponytail: roads taken as 1.3 times the straight line; ask a route planner if that ever misleads
+    return 2 * 1.3 * hunt["value"]["drive_eur_km"] * min(distance_km(row["lat"], row["lon"], z["lat"], z["lon"]) for z in hunt["zones"])
 
 
 def facts(row, hunt):

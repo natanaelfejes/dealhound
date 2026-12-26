@@ -360,13 +360,16 @@ def refilter(con, hunt):
 
 
 def close_by(con, hunt):
-    """Ads just past the zone: out of the ranking, but the user should hear about them."""
-    return {r["id"] for km, r in report.trips(con, hunt, gone=True) if km <= filters.NEAR_KM}
+    """{id: why a drive pays off, empty just past the zone}: out of the ranking, but the user should hear about them."""
+    return {r["id"]: r["drive"] for r in report.reachable(con, hunt, gone=True)[0]}
+
+
+KINDS = {"new": "new", "drop": "cheaper", "rise": "dearer", "gone": "gone"}
 
 
 def news(con, scope, near=()):
     """({kind: [ids]} inside the scope, how many wait outside it), all since the user was last told."""
-    out, outside = {k: [] for k in ("new", "drop", "rise", "gone")}, 0
+    out, outside = {k: [] for k in KINDS}, 0
     for r in con.execute("SELECT * FROM listings WHERE channel!='shop' AND detail_at IS NOT NULL ORDER BY first_seen DESC, rowid"):
         alive, kind = r["verdict"] in ALIVE or r["id"] in near, None
         if r["state"] == "gone":
@@ -608,13 +611,36 @@ def cmd_run(args, providers=None, rates=None):
     con.execute("UPDATE runs SET finished=?, status=?, changes=? WHERE id=?",
                 (db.now(), json.dumps(status, ensure_ascii=False), json.dumps(changes), run_id))
     con.commit()
-    print_run(con, hunt, status, changes, outside, near, report.returned(con, scope), skipped.values())
+    if silent := getattr(args, "unattended", None):
+        print(", ".join(f"{len(changes[k])} {word}" for k, word in KINDS.items()) + f" since the user last looked. `deals news {args.slug}` shows them.")
+        print(*(f"{n}: {s}" for n, s in status.items()), sep="\n")
+    else:
+        print_run(con, hunt, status, changes, outside, near, report.returned(con, scope), skipped.values())
     if unread and scope["max_details"] != 0:
         print(f"\n! {unread} texts are still unread, so good ads may be missing. {'. '.join(advice)}.")
-    db.tell(con, *(i for ids in changes.values() for i in ids))
+    if not silent:
+        db.tell(con, *(i for ids in changes.values() for i in ids))
     con.commit()
     con.close()  # Windows deletes no file that is still open
     return changes
+
+
+def cmd_news(args):
+    """What the runs found since the user last looked. No request."""
+    hunt, (_, con) = load(args.slug), opened(args.slug)
+    last = con.execute("SELECT status FROM runs WHERE finished IS NOT NULL ORDER BY id DESC LIMIT 1").fetchone()
+    if not last:
+        raise ValueError(f"nothing was searched yet: deals run {args.slug}")
+    near = close_by(con, hunt)
+    changes, outside = news(con, hunt, near)
+    if args.check:
+        con.close()
+        print(", ".join(f"{len(changes[k])} {word}" for k, word in KINDS.items()))
+        raise SystemExit(0 if any(changes.values()) else 1)
+    print_run(con, hunt, json.loads(last[0]), changes, outside, near, report.returned(con, hunt))
+    db.tell(con, *(i for ids in changes.values() for i in ids))
+    con.commit()
+    con.close()
 
 
 def line(r, extra=""):
@@ -672,7 +698,7 @@ def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=()
         for r in rows if key != "new" else rows[:40]:
             was = f"{r['told_price']:.0f} {r['told_currency']}" if r["told_price"] else "no price"
             mark = f"  (was {was})" if key in ("drop", "rise") else ""
-            print(line(r, mark + (f"  [just past the zone: {report.distance(r)}]" if r["id"] in near else f"  [verdict {r['verdict']}: {r['note']}]" if r["verdict"] != "new" else "")))
+            print(line(r, mark + (f"  [WORTH THE DRIVE: {near[r['id']]}; {report.distance(r)}]" if near and near.get(r["id"]) else f"  [just past the zone: {report.distance(r)}]" if r["id"] in near else f"  [verdict {r['verdict']}: {r['note']}]" if r["verdict"] != "new" else "")))
         if key == "new" and len(rows) > 40:
             print(f"  … and {len(rows) - 40} more, ranked in `deals list`")
     if outside:
@@ -758,10 +784,16 @@ def cmd_list(args):
             print(line(i["row"], f"  {i['value']['annual']:.0f} €/year, risk {i['value']['risk']:.0%}"))
         rest(items)
     if data["near"] or data["farther"]:
-        print(f"JUST PAST THE ZONE ({len(data['near'])}), by distance")
-        for r in data["near"][:args.limit]:
+        near, far = [r for r in data["near"] if not r["drive"]], [r for r in data["near"] if r["drive"]]
+        if far:
+            print(f"WORTH THE DRIVE ({len(far)}), by distance")
+            for r in far[:args.limit]:
+                print(line(r, f"  {r['drive']}; {report.distance(r)}"))
+            rest(far)
+        print(f"JUST PAST THE ZONE ({len(near)}), by distance")
+        for r in near[:args.limit]:
             print(line(r, f"  {report.distance(r)}"))
-        rest(data["near"])
+        rest(near)
         if data["farther"]:
             print(f"  {data['farther']} more are farther than {filters.NEAR_KM} km")
     if data["unpriced"]:
@@ -1109,6 +1141,9 @@ def parser():
         s.add_argument("--wait", action="store_true", help="at the hourly limit wait for the next hour and go on; run it in the background")
         one.add_argument("--trial", action="store_true", help="try the words: one page per query, no details")
         one.add_argument("--quick", action="store_true", help=f"an answer in minutes: one page per query and the {QUICK} cheapest texts per site")
+        s.add_argument("--unattended", action="store_true", help="for a timer: print only counts and keep the news for `deals news`")
+    s = add("news", cmd_news, "what the runs found since you last looked, asks no site")
+    s.add_argument("--check", action="store_true", help="only count: exit code 0 when there is news, 1 when not")
     s = add("list", cmd_list, "ranked candidates", scope=True)
     s.add_argument("--limit", type=int, default=25)
     s.add_argument("--rejected", action="store_true", help="random sample of rejected ads with the reason")
