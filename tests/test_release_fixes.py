@@ -1,11 +1,12 @@
 """What the last review before the release found. No network."""
+import json
 import math
 
 import pytest
 from test_deals import world  # noqa: F401
 from test_mcp import NEW, talk
 
-from dealhound import cli, filters, hunt, images, mcp, report
+from dealhound import cli, db, filters, hunt, images, mcp, report
 
 BASE = {"queries": ["x"], "budget_eur": {"max": 500}}
 
@@ -231,7 +232,7 @@ def test_a_title_that_makes_a_pattern_slow_is_flagged_and_keeps_its_limits(world
     cli.refilter(c, hunt)
     r = dict(c.execute("SELECT * FROM listings WHERE id=?", (ids[0],)).fetchone())
     assert "not checked" in r["flags"] and "above the ceiling" in r["reasons"]
-    assert filters.facts(r, hunt) == {}
+    assert "slow" in filters.facts(r, hunt)["x"]
 
 
 @pytest.mark.skipif("sys.platform == 'win32'", reason="links need extra rights there")
@@ -251,3 +252,85 @@ def test_a_settings_path_that_is_a_folder_is_one_sentence(tmp_path, monkeypatch)
     (tmp_path / "a" / "hunt.yaml").mkdir(parents=True)
     with pytest.raises(ValueError, match="hunt.yaml"):
         hunt.load("a")
+
+
+EVIL, SLOWED = "(a|aa)+$", "a" * 300 + "b"
+
+
+@pytest.fixture
+def slowed(world, monkeypatch):
+    """A hunt with a pattern that one stranger's title slows down."""
+    p, run, con, d = world
+    monkeypatch.setattr(filters, "SLOW", .05)
+    text = json.loads((d / "hunt.yaml").read_text(encoding="utf8"))
+    (d / "hunt.yaml").write_text(json.dumps(text | {"reject": [EVIL]}), encoding="utf8")
+    return world
+
+
+def offers(c, *titles):
+    for i, title in enumerate(titles):
+        c.execute("INSERT INTO listings(id,platform,url,title,market,channel,price,currency,price_eur,condition,state,verified_at,verdict,verdict_by) "
+                  "VALUES(?,'shop',?,?,'sk','shop',99999,'EUR',99999,'new','active',?,'candidate','agent')", (f"shop:{i}", f"https://x.sk/{i}", title, db.now()))
+    c.commit()
+
+
+def sellers(c, *titles):
+    for i, title in enumerate(titles):
+        ads = [{"title": title, "price": 1, "currency": "EUR", "url": "https://x.sk"}]
+        c.execute("INSERT OR REPLACE INTO sellers VALUES(?,?,?)", (f"s{i}", json.dumps({"ads_at": db.now(), "other_ads": ads}), db.now()))
+    c.commit()
+
+
+def test_one_slow_shop_title_does_not_stop_the_search(slowed, monkeypatch, capsys):
+    p, run, con, _ = slowed
+    monkeypatch.setattr(cli, "LEADS", {"bazos_sk"})
+    p.ads["9"] = (SLOWED, 500, "EUR")
+    run()
+    assert db.get(con(), "bazos_sk:1") and "takes more than" in capsys.readouterr().out
+    p.ads |= {"7": (SLOWED, 500, "EUR"), "8": (SLOWED, 500, "EUR")}
+    with pytest.raises(filters.SlowPattern):
+        run()
+
+
+def test_one_slow_saved_offer_is_flagged_and_keeps_its_limits(slowed):
+    _, run, con, _ = slowed
+    run()
+    c = con()
+    offers(c, SLOWED, "iPhone 16 Pro")
+    cli.refilter(c, cli.load("h"))
+    r = db.get(c, "shop:0")
+    assert "not checked" in r["flags"] and "above the ceiling" in r["reasons"] and "not checked" not in db.get(c, "shop:1")["flags"]
+    offers(c.execute("DELETE FROM listings WHERE channel='shop'") and c, SLOWED, SLOWED, SLOWED)
+    with pytest.raises(filters.SlowPattern):
+        cli.refilter(c, cli.load("h"))
+
+
+def test_a_slow_title_among_a_sellers_other_ads_is_said(slowed):
+    p, run, con, _ = slowed
+    run()
+    c = con()
+    c.execute("UPDATE listings SET seller_key='s0', channel='private' WHERE id='bazos_sk:1'")
+    sellers(c, "iPhone 16 Pro " + SLOWED)
+    hunt = cli.load("h") | {"reject": [], "require": [EVIL], "expect": []}
+    c.execute("UPDATE listings SET title='aaa'")
+    c.commit()
+    cli.refilter(c, hunt)
+    assert "other ads were not checked" in db.get(c, "bazos_sk:1")["flags"]
+    assert "not checked" not in db.get(c, "bazos_sk:2")["flags"]
+    sellers(c, SLOWED, SLOWED, SLOWED)
+    with pytest.raises(filters.SlowPattern):
+        cli.refilter(c, hunt)
+
+
+def test_deals_seller_goes_on_after_a_slow_title(world, monkeypatch, capsys):
+    _, run, con, d = world
+    run()
+    monkeypatch.setattr(filters, "SLOW", .05)
+    c = con()
+    c.execute("UPDATE listings SET seller_key='s'||(CASE id WHEN 'bazos_sk:1' THEN 0 ELSE 1 END), title='aaa'")
+    sellers(c, SLOWED, "aaa")
+    text = json.loads((d / "hunt.yaml").read_text(encoding="utf8"))
+    (d / "hunt.yaml").write_text(json.dumps(text | {"require": [EVIL]}), encoding="utf8")
+    cli.cmd_seller(cli.argparse.Namespace(slug="h", ids=["bazos_sk:1", "bazos_sk:2"]))
+    out = capsys.readouterr().out
+    assert "similar: not checked" in out and "similar: 1" in out
