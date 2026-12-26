@@ -1,6 +1,7 @@
 """What the last review before the release found. No network."""
 import json
 import math
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from test_deals import world  # noqa: F401
@@ -317,6 +318,8 @@ def test_a_slow_title_among_a_sellers_other_ads_is_said(slowed):
     cli.refilter(c, hunt)
     assert "other ads were not checked" in db.get(c, "bazos_sk:1")["flags"]
     assert "not checked" not in db.get(c, "bazos_sk:2")["flags"]
+    for i in range(3):
+        c.execute("UPDATE listings SET seller_key=?, channel='private' WHERE id=?", (f"s{i}", f"bazos_sk:{i + 1}"))
     sellers(c, SLOWED, SLOWED, SLOWED)
     with pytest.raises(filters.SlowPattern):
         cli.refilter(c, hunt)
@@ -334,3 +337,57 @@ def test_deals_seller_goes_on_after_a_slow_title(world, monkeypatch, capsys):
     cli.cmd_seller(cli.argparse.Namespace(slug="h", ids=["bazos_sk:1", "bazos_sk:2"]))
     out = capsys.readouterr().out
     assert "similar: not checked" in out and "similar: 1" in out
+
+
+def test_a_known_offer_gets_its_new_price_even_with_a_slow_title(slowed, monkeypatch):
+    p, run, con, _ = slowed
+    monkeypatch.setattr(cli, "LEADS", {"bazos_sk"})
+    run()
+    p.ads["1"] = (SLOWED, 555, "EUR")
+    stored, real = [], db.save
+    monkeypatch.setattr(db, "save", lambda con, item, *a, **k: stored.append((item.title, item.price)) or real(con, item, *a, **k))
+    run()
+    assert stored and stored[0] == (SLOWED, 555)
+
+
+def test_sellers_without_a_live_private_ad_do_not_count(slowed):
+    _, run, con, _ = slowed
+    run()
+    c = con()
+    c.execute("UPDATE listings SET title='aaa'")
+    sellers(c, SLOWED, SLOWED, SLOWED)
+    cli.refilter(c, cli.load("h") | {"reject": [], "require": [EVIL]})
+
+
+def test_settings_that_cannot_be_opened_are_one_sentence(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEALS_HOME", str(tmp_path))
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "hunt.yaml").write_text("x", encoding="utf8")
+
+    def refuse(*a, **k):
+        raise PermissionError(13, "Permission denied")
+    monkeypatch.setattr(hunt.Path, "read_text", refuse)
+    with pytest.raises(ValueError, match="hunt.yaml"):
+        hunt.load("a")
+
+
+@pytest.mark.skipif("sys.platform == 'win32'", reason="links need extra rights there")
+def test_settings_refuse_a_linked_hunt_folder(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEALS_HOME", str(tmp_path / "home"))
+    (tmp_path / "home").mkdir()
+    (tmp_path / "else").mkdir()
+    (tmp_path / "else" / "hunt.yaml").write_text("mine", encoding="utf8")
+    (tmp_path / "home" / "bike").symlink_to(tmp_path / "else")
+    with pytest.raises(ValueError, match="link"):
+        mcp.settings("bike")
+
+
+def test_parallel_settings_keep_every_version(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEALS_HOME", str(tmp_path))
+    (tmp_path / "bike").mkdir()
+    texts = [f"queries: [x{i}]\nbudget_eur: {{max: 5}}\nmarkets: [sk]" for i in range(12)]
+    (tmp_path / "bike" / "hunt.yaml").write_text(texts[0], encoding="utf8")
+    with ThreadPoolExecutor(12) as pool:
+        answers = list(pool.map(lambda t: mcp.settings("bike", t), texts[1:]))
+    assert answers == texts[1:]
+    assert sorted(f.read_text(encoding="utf8") for f in (tmp_path / "bike").glob("hunt.yaml*")) == sorted(texts)

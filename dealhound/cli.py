@@ -237,7 +237,8 @@ def refilter(con, hunt):
     mid = statistics.median(prices) if len(prices) >= 5 else None
     shared = images.shared(con)
     stock = {r["key"]: slow_sellers.guard(r["key"], lambda: filters.similar([a["title"] for a in json.loads(r["data"])["other_ads"]], hunt)) or 0
-             for r in con.execute("SELECT * FROM sellers WHERE json_extract(data, '$.other_ads') IS NOT NULL")}
+             for r in con.execute("SELECT * FROM sellers WHERE json_extract(data, '$.other_ads') IS NOT NULL "
+                                "AND key IN (SELECT seller_key FROM listings WHERE state!='gone' AND channel='private')")}
     for r in rows:
         if r["warranty_source"] == FROM_TEXT and r["verdict_by"] == "filter":  # our own reading, so better rules may correct it
             r |= {"warranty_months": None, "warranty_source": ""}
@@ -457,7 +458,8 @@ def cmd_run(args, providers=None, rates=None):
                                  + [f"rejected word in the title: {q}" for q in hunt["reject"] if filters.user(q, title)])
                 if why is None:
                     print(f"! {name}: shop offer not checked, open it yourself: {db.quote(item.title)} {db.one_line(item.url)} ({slow[item.id]})")
-                    continue
+                    if not db.get(con, item.id):
+                        continue
                 if why and item.price and item.price <= hi * rates[item.currency]:
                     skipped[item.id] = item.title, why
                 if (why or not item.price

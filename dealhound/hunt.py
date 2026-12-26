@@ -205,5 +205,5 @@ def load(slug):
         raise ValueError("hunt.yaml: is a folder, not a file")
     try:
         return validate(parse(f.read_text(encoding="utf8")))
-    except ValueError as e:
+    except (ValueError, OSError) as e:
         raise ValueError(str(e) if str(e).startswith("hunt.yaml") else f"hunt.yaml: {e}")
