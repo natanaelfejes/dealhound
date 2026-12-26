@@ -4,7 +4,7 @@ These settings are in `hunt.yaml` in the hunt's folder. A change of `require` an
 
 ## Queries
 - Give **every name people use, and always the shortest one alone.** A site looks for all words of a query at once, so a longer query only narrows: “apple macbook air m2” does not find the ad “Macbook M2”; `macbook m2` does. When only the brand and the kind of thing matter (a Makita drill), join the brand with each word people use for the thing, in the language of the country, and with its usual mark (`makita 18v`). Leave out a longer query that contains a whole shorter one.
-- A model with a number also with a space: `macbook m 2`. Write accents as people do, and the maker's own spelling too: for Bazoš “fēnix” and “fenix” are two words. The run tells you other spellings it saw.
+- A model with a number also with a space: `macbook m 2`. Write accents as people do, and the maker's own spelling too: for Bazoš, Sbazar and DBA “fēnix” and “fenix” are two words, for Willhaben one. The run tells you other spellings it saw. Two spellings with the same total on a site return the same ads: keep one there.
 - If the maker's name with the model number is enough to name the thing, add that as well (`garmin 7x`): it finds titles where the series is missing or misspelled.
 - Size, capacity and features do not belong here; use `reject` and `expect`.
 - **Several countries need words in each language.** A brand and model work everywhere, a common word does not:
@@ -33,7 +33,7 @@ Look at every sample under REJECTED BY YOUR WORDS. A good one is there: loosen t
 
 ## Large results
 When “seen X of Y” falls short, go in this order and stop at the first step that is enough:
-1. Raise `max_pages` to the total divided by the page size: Willhaben 200, Bazoš and Sbazar 100, DBA 50, Kleinanzeigen 25. It holds for all sites, and all pages must fit into `max_requests`.
+1. Raise `max_pages` to the total of the longest query divided by the page size: Willhaben 200, Bazoš and Sbazar 100, DBA 50, Kleinanzeigen 25. It holds for all sites, and all pages must fit into `max_requests`.
 2. A more exact query.
 3. `price_split: true` (one run: `--price-split`): up to 8 price bands, each with its own page limit. Bazoš cannot use it, it reports no total. On Facebook only this and more words help.
 4. `portal_filters`, mainly for Kleinanzeigen. Sellers often leave the site's fields empty, so a filter loses good ads: the run measures it on one page without the filter (“the site filter left out N”). Tell the user that number. A filter must not be narrower than the hunt. Read the codes from the address the site shows after a click on its filter.
