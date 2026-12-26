@@ -9,6 +9,7 @@ from pathlib import Path
 import regex
 import yaml
 from rapidfuzz import fuzz
+from rapidfuzz.distance import OSA
 
 from .db import quote
 
@@ -172,6 +173,19 @@ def facts(row, hunt):
     return out
 
 
+def corrected(title, hunt):
+    """(title, words changed): words one letter away from a search word get its spelling. Numbers and short words mean what they say."""
+    q = hunt["queries"]
+    known = {w for x in (q if isinstance(q, list) else [x for xs in q.values() for x in xs]) for w in re.findall(r"[^\W\d_]{4,}", norm(x))}
+    changed = []
+
+    def fix(m):
+        near = [] if m[0] in known else [w for w in sorted(known) if OSA.distance(m[0], w, score_cutoff=1) == 1]
+        changed.extend(near[:1])
+        return near[0] if near else m[0]
+    return re.sub(r"[^\W\d_]{4,}", fix, title), changed
+
+
 def variant(title, desc, hunt):
     """Is it the wanted variant? Takes normalised text, returns (reject reasons, flags). Only the title can reject."""
     bad, text = [], f"{title}\n{desc}"
@@ -224,7 +238,10 @@ def check(row, hunt, median=None):
     for p in hunt["require"]:
         if user(p, title):
             continue
-        if names(p, desc):
+        better, words = corrected(title, hunt)
+        if words and user(p, better):
+            flags.append(f"maybe a misspelled name, check: {', '.join(words)}")
+        elif names(p, desc):
             swap = every(p, desc[:OPENING], TERMS["swap_near"].search)
             flags.append(f"model only in the text{' about a swap, the seller may only be looking for it' if swap else ', check'}: {p}")
         elif not whole and not desc and (sum(bool(re.search(r"\w", w)) for w in title.split()) < 2 or re.search(r"\d", p) and not re.search(r"\d", title)):

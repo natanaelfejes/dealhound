@@ -4,7 +4,8 @@ These settings are in `hunt.yaml` in the hunt's folder. A change of `require` an
 
 ## Queries
 - Give **every name people use, and always the shortest one alone.** A site looks for all words of a query at once, so a longer query only narrows: “apple macbook air m2” does not find the ad “Macbook M2”; `macbook m2` does. When only the brand and the kind of thing matter (a Makita drill), join the brand with each word people use for the thing, in the language of the country, and with its usual mark (`makita 18v`). Leave out a longer query that contains a whole shorter one.
-- A model with a number also with a space: `macbook m 2`. Write accents as people do.
+- A model with a number also with a space: `macbook m 2`. Write accents as people do, and the maker's own spelling too: for Bazoš “fēnix” and “fenix” are two words. The run tells you other spellings it saw.
+- If the maker's name with the model number is enough to name the thing, add that as well (`garmin 7x`): it finds titles where the series is missing or misspelled.
 - Size, capacity and features do not belong here; use `reject` and `expect`.
 - **Several countries need words in each language.** A brand and model work everywhere, a common word does not:
   ```yaml
@@ -14,7 +15,7 @@ These settings are in `hunt.yaml` in the hunt's folder. A change of `require` an
 
 ## Require, reject, expect
 Regular expressions, matched on the title in small letters without accents (`ü` is `u`, `ø` is `o`, `å` is `a`, `ß` stays).
-- `require` must be in the title. Only what the item cannot be without: brand or model, not its kind (“Dyson V11 Absolute” never says it is a vacuum cleaner). Several entries must all match; for “one or the other” write `makita|dewalt`. If a thing has many names, leave `require` out.
+- `require` must be in the title. A name that is one letter off a search word is kept with a warning. Only what the item cannot be without: brand or model, not its kind (“Dyson V11 Absolute” never says it is a vacuum cleaner). Several entries must all match; for “one or the other” write `makita|dewalt`. If a thing has many names, leave `require` out.
 - `reject` must not be there: the wrong variant (`128\s*gb`), parts sold alone, items for parts. What also appears in titles of complete items is bound to the start: `^balls`. A fault word does not belong here: a word for “leaks” also throws out “does not leak”. You will see it in the text.
 - `expect` only marks an ad that does not state it: the right variant.
 - Between words write `\W*` (`16\W*pro` also finds “16/Pro”) and allow both orders: `18\W*pro|pro\W*18`. Close a short word with `\b`: `pro` also sits in “**pro**dám”.

@@ -595,6 +595,18 @@ def print_thrown(con, hunt, offers=()):
                 print(f"  {len(titles)}× {db.one_line(word)[:80]}", "      " + ", ".join(map(db.quote, titles[:5])), sep="\n")
 
 
+def spellings(titles, hunt):
+    """Queries as sellers write them with other accents: some sites take "fēnix" and "fenix" for two words."""
+    asked = queries(hunt)
+    used = {w for q in asked for w in q.lower().split()}
+    seen = {}
+    for w in (w for t in titles for w in re.findall(r"\w{4,}", t.lower())):
+        if w not in used:
+            seen.setdefault(filters.norm(w), {}).setdefault(w)
+    found = (re.sub(rf"\b{re.escape(w)}\b", other, q) for q in asked for w in filters.norm(q).split() for other in seen.get(w, ()))
+    return [q for q in dict.fromkeys(found) if q not in asked]
+
+
 def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=()):
     print(FOREIGN)
     for n, s in status.items():
@@ -606,6 +618,8 @@ def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=()
     left += sum(r["state"] != "gone" and not r["detail_at"] for r in (db.get(con, i) for i in near))
     print("Funnel:", ", ".join(f"{k} {v}" for k, v in counts.items()), f"| without details {left}")
     print_thrown(con, hunt, offers)
+    if other := spellings([r[0] for r in con.execute("SELECT title FROM listings WHERE channel!='shop' ORDER BY rowid")], hunt):
+        print(f"Sellers also write {', '.join(map(db.quote, other[:5]))}. Some sites take that for another word: add it to `queries` and run again.")
     if offers:
         print(f"Shop offers rejected by your words: {len(offers)}")
     for id, why in (back or {}).items():
