@@ -32,6 +32,10 @@ def test_tokens_of_every_model_and_refused_tools_are_counted():
     assert r["tokens"] == {"inputTokens": 11, "outputTokens": 5, "cacheReadInputTokens": 7, "cacheCreationInputTokens": 0}
 
 
+def test_a_log_cut_in_the_middle_of_a_line_is_still_read():
+    assert compare.read('{"a": 1}\n{"b": {"c": 1}') == [{"a": 1}]
+
+
 def test_a_run_cut_short_is_not_a_finished_one():
     assert compare.summary([])["finished"] is False
     assert compare.summary([{"type": "result", "subtype": "error_max_turns", "is_error": True}])["finished"] is False

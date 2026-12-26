@@ -28,6 +28,15 @@ def command(who, goods, program, home, ask=ASK):
             "--allowedTools", ",".join(tools)] + (["--plugin-dir", str(program)] if who == "A" else [])
 
 
+def read(log):
+    """The events of a run; one that was stopped may end in the middle of a line."""
+    lines = [line for line in log.splitlines() if line.startswith("{")]
+    try:
+        return [json.loads(line) for line in lines]
+    except json.JSONDecodeError:
+        return [json.loads(line) for line in lines[:-1]]
+
+
 def summary(events):
     """Tokens of the whole run, sub-agents included, as Claude Code itself reports them."""
     end = next((e for e in reversed(events) if e.get("type") == "result"), {})
@@ -71,7 +80,7 @@ def run(who, name, goods, program, out, ask=ASK):
             except ProcessLookupError:
                 pass
             p.wait()
-    events = [json.loads(line) for line in (home / "run.jsonl").read_text(encoding="utf8").splitlines() if line.startswith("{")]
+    events = read((home / "run.jsonl").read_text(encoding="utf8"))
     r = {"contestant": who, "request": name, "goods": goods, "began": time.strftime("%F %T", time.localtime(began)), "minutes": round((time.time() - began) / 60, 1),
          "out_of_time": late, "effort": EFFORT} | summary(events)
     (home / "result.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf8")

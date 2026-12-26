@@ -1,4 +1,4 @@
-"""deals new | run | diff | list | read | show | images | seller | link | offer | shops | brief | verdict | report | forget | checklist | check | sites"""
+"""The `deals` command; `deals --help` lists what it can do."""
 import argparse
 import datetime as dt
 import errno
@@ -376,7 +376,8 @@ def news(con, scope, near=()):
     out, outside = {k: [] for k in KINDS}, 0
     # of the shop offers nobody was told about only the cheapest is news, and only when it beats the known ones
     offers = [r for r in con.execute("SELECT * FROM listings WHERE channel='shop' AND state!='gone' AND price_eur IS NOT NULL ORDER BY price_eur")
-              if r["verdict"] in ALIVE and r["market"] in scope["markets"] and r["condition"] in scope["conditions"]]
+              if r["verdict"] in ALIVE and r["market"] in scope["markets"] and r["condition"] in scope["conditions"]
+              and (report.lead(r, scope) if r["platform"] in LEADS else report.fresh(r)) and "rejected word in the title" not in r["flags"]]
     looked_at = con.execute("SELECT 1 FROM listings WHERE told_at IS NOT NULL").fetchone()
     if looked_at and offers and not offers[0]["told_at"] and all(r["price_eur"] > offers[0]["price_eur"] for r in offers[1:] if r["told_at"]):
         out["new"].append(offers[0]["id"])
@@ -646,6 +647,8 @@ def cmd_run(args, providers=None, rates=None):
         print_run(con, hunt, status, changes, outside, near, report.returned(con, scope), skipped.values())
     if unread and scope["max_details"] != 0:
         print(f"\n! {unread} texts are still unread, so good ads may be missing. {'. '.join(advice)}.")
+    if missing := unreadable(con):
+        print(f"! {missing}. The next run tries again.")
     if not silent:
         looked(con, changes, report.returned(con, scope))
     con.commit()
@@ -662,6 +665,13 @@ def cmd_trend(args):
     con.close()
 
 
+def unreadable(con):
+    """New ads the last search still found but whose text would not load, as a sentence or None."""
+    n = con.execute("SELECT COUNT(*) FROM listings WHERE detail_at IS NULL AND fails>0 AND state!='gone' AND channel!='shop' AND verdict='new' AND last_seen>="
+                    "(SELECT MAX(started) FROM runs WHERE finished IS NOT NULL AND scope NOT LIKE '%\"details\"%')").fetchone()[0]
+    return f"{n} new ad{'s' * (n > 1)} could not be read, so nobody knows yet whether {'they fit' if n > 1 else 'it fits'}" if n else None
+
+
 def doubts(con, done):
     """Why finding nothing would prove nothing."""
     runs = [(json.loads(r["status"]), r["finished"], '"details"' in (r["scope"] or "")) for r in
@@ -671,6 +681,14 @@ def doubts(con, done):
         yield f"the last search ended {search[1][:16]}, is the timer still on?"
     yield from dict.fromkeys(f"{n}: {s}" for status, bad in ((search[0], trend.SILENT), (runs[0][0], (*trend.SILENT, report.UNREAD)))
                              for n, s in status.items() if any(b in s for b in bad))
+    if missing := unreadable(con):
+        yield missing
+
+
+def euros(text):
+    if not math.isfinite(n := float(text)):
+        raise ValueError
+    return n
 
 
 def cmd_news(args):
@@ -691,7 +709,8 @@ def cmd_news(args):
         for x in unsure:
             print("!", x)
         raise SystemExit(0 if back or any(v for k, v in changes.items() if k != "rise") else 3 if unsure else 1)
-    print_run(con, hunt, json.loads(last[0]), changes, outside, near, back)
+    before = con.execute("SELECT 1 FROM listings WHERE told_at IS NOT NULL").fetchone()  # the first look is a list to work through, later ones are news
+    print_run(con, hunt, json.loads(last[0]), changes, outside, near, back, most=None if before else 40)
     looked(con, changes, back)
     con.commit()
     con.close()
@@ -700,7 +719,9 @@ def cmd_news(args):
 def cmd_schedule(args):
     """Prints the timer entry for this computer; installing it stays with the user."""
     d = existing_hunt(args.slug)
-    deals, times = shutil.which("deals") or sys.argv[0], (8, 13, 19)
+    deals, times = shutil.which("deals") or "", (8, 13, 19)
+    if not deals or "archive-v" in deals:  # uvx keeps programs in a cache that is cleaned
+        raise ValueError("a timer needs dealhound installed for good: uv tool install git+https://github.com/natanaelfejes/dealhound")
     if own := sorted(k for k in os.environ if k.startswith("DEALS_") and k != "DEALS_HOME"):
         print(f"! The timer will not know these settings of yours, add them to it: {', '.join(own)}\n")
     minute = sum(map(ord, args.slug)) % 60  # not everybody at the full hour
@@ -767,7 +788,7 @@ def spellings(titles, hunt):
     return [q for q in dict.fromkeys(found) if q not in asked]
 
 
-def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=()):
+def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=(), most=40):
     print(FOREIGN)
     for n, s in status.items():
         print(f"{n}: {s}")
@@ -787,7 +808,7 @@ def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=()
     for key, label in (("new", "NEW"), ("drop", "CHEAPER"), ("rise", "DEARER"), ("state", "RESERVED OR FREE AGAIN"), ("gone", "DELETED/SOLD"), ("missed", "CAME AND WENT")):
         rows = [db.get(con, i) for i in changes.get(key, ())]
         print(f"\n{label} ({len(rows)})")
-        for r in rows if key != "new" else rows[:40]:
+        for r in rows if key != "new" else rows[:most]:
             was = f"{r['told_price']:.0f} {r['told_currency']}" if r["told_price"] else "no price"
             mark = ", ".join(x for x in (f"was {was}" if key in ("drop", "rise") or key == "state" and r["price"] != r["told_price"] else "", booked(r)) if x)
             mark = f"  ({mark})" if mark and key in ("drop", "rise", "state") else ""
@@ -796,8 +817,8 @@ def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=()
             print(line(r, mark + (f"  [WORTH THE DRIVE: {near[r['id']]}; {report.distance(r)}]" if near and near.get(r["id"]) else f"  [{'far away' if near[r['id']] is None else 'just past the zone'}: {report.distance(r)}]" if r["id"] in near else f"  [verdict {r['verdict']}: {r['note']}]" if r["verdict"] != "new" else "")))
             if key in ("new", "drop", "state"):
                 print(f"{'':25}{report.link(r)}")
-        if key == "new" and len(rows) > 40:
-            print(f"  … and {len(rows) - 40} more, ranked in `deals list`")
+        if key == "new" and most and len(rows) > most:
+            print(f"  … and {len(rows) - most} more, ranked in `deals list`")
     if outside:
         print(f"\n{outside} more changes lie outside this selection; a run without switches shows them.")
 
@@ -1241,7 +1262,7 @@ def parser():
         s.add_argument("--unattended", action="store_true", help="for a timer: print only counts and keep the news for `deals news`")
     s = add("news", cmd_news, "what the runs found since you last looked, asks no site")
     s.add_argument("--check", action="store_true", help="only count: exit code 0 when there is news, 1 when not, 3 when that is not sure: an old run, a site that refused, unread texts or an error")
-    s.add_argument("--below", type=float, metavar="EUR", help="like --check, but only a new or cheaper item up to this price counts")
+    s.add_argument("--below", type=euros, metavar="EUR", help="like --check, but only a new or cheaper item up to this price counts")
     add("trend", cmd_trend, "how fast ads come and go and where asking prices head, asks no site")
     add("schedule", cmd_schedule, "print the timer entry that searches three or four times a day; installs nothing")
     s = add("done", cmd_done, "bought: runs started by a timer stop asking the sites, everything stays saved")

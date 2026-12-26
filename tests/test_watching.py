@@ -309,6 +309,66 @@ def test_the_timer_entry_names_settings_it_does_not_carry(world, call, monkeypat
     assert "DEALS_PROXY" in out and "secret" not in out
 
 
+# --- third review ------------------------------------------------------------
+
+@pytest.mark.parametrize("sold_out", [{"last_seen": "2026-01-01T10:00:00+01:00"}, {"price": 20, "price_eur": 20}, {"title": "Case for iPhone 16 Pro"}])
+def test_an_offer_the_report_hides_does_not_silence_a_new_one(world, call, sold_out):  # noqa: F811
+    _, run, con, d = world
+    run()
+    c = con()
+    f = d / "hunt.yaml"
+    f.write_text(json.dumps(json.loads(f.read_text(encoding="utf8")) | {"reject": ["case"]}), encoding="utf8")
+    shop(c, **{"price": 450, "price_eur": 450} | sold_out)
+    call("news", "h")
+    shop(c, 500, id="alza_sk:10", ad_id="10")
+    assert check(call, "--check") == 0 and "alza_sk:10" in call("news", "h")
+
+
+def test_an_expired_offer_is_not_announced(world, call):  # noqa: F811
+    _, run, con, _ = world
+    run()
+    shop(con(), 450, last_seen="2026-01-01T10:00:00+01:00")
+    assert check(call, "--check") == 1
+
+
+def test_a_new_ad_that_could_not_be_read_is_no_quiet_market(world, call, capsys, monkeypatch):  # noqa: F811
+    p, run, con, _ = world
+    run()
+    p.ads["7"] = ("iPhone 16 Pro 256GB", 500, "EUR")
+    monkeypatch.setattr(p, "detail", Down())
+    for _ in range(cli.MAX_FAILS + 1):  # later its status says only "failed repeatedly"
+        run(unattended=True)
+        assert "1 new ad could not be read" in capsys.readouterr().out
+        assert check(call, "--check") == 3 and "could not be read" in capsys.readouterr().out
+    p.hidden.add("7")  # no longer offered: nothing left to wait for
+    run(unattended=True)
+    capsys.readouterr()
+    check(call, "--check")
+    assert "could not be read" not in capsys.readouterr().out
+
+
+def test_news_after_weeks_leave_nothing_out(world, call):  # noqa: F811
+    p, run, _, _ = world
+    run()
+    p.ads |= {str(n): (f"iPhone 16 Pro 256GB n{n}", 500 + n, "EUR") for n in range(100, 145)}
+    run(unattended=True)
+    out = call("news", "h")
+    assert "NEW (45)" in out and all(f"bazos_sk:{n}" in out for n in range(100, 145))
+
+
+@pytest.mark.parametrize("found", [None, "/Users/x/.cache/uv/archive-v0/Ab1/bin/deals"])
+def test_a_timer_needs_an_installed_program(world, call, monkeypatch, found):  # noqa: F811
+    monkeypatch.setattr(cli.shutil, "which", lambda x: found)
+    monkeypatch.setattr(cli.sys, "argv", ["-c"])
+    with pytest.raises((SystemExit, ValueError), match="uv tool install"):
+        call("schedule", "h")
+
+
+def test_a_price_limit_must_be_a_number():
+    with pytest.raises(SystemExit):
+        cli.parser().parse_args(["news", "h", "--below", "nan"])
+
+
 # --- worth the drive ---------------------------------------------------------
 
 FAR = 390  # km from the centre of the big zone, 300 past its edge

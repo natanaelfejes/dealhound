@@ -32,9 +32,11 @@ For your own alert, `deals news my-hunt --below 450` prints only counts and ends
 |---|---|
 | 0 | a new or cheaper item up to 450 € |
 | 1 | nothing |
-| 3 | not sure: the last search is more than 36 hours old, a site refused or failed, texts are still unread, or the command itself failed |
+| 3 | not sure: the last search is more than 36 hours old, a site refused or failed, texts are still unread or would not load, or the command itself failed |
 
-It marks nothing as seen. `deals news my-hunt` shows the items, with links: new, cheaper, dearer, reserved or free again, gone, and those that came and went since you last looked. Of new shop offers it names the cheapest, when it beats those you know. Some sites say "reserved" only in the ad itself, so for ads your agent picked the program reads the text again once a day.
+Two things don't count as "not sure": Facebook shows only part of its ads, and `max_pages` in `hunt.yaml` cuts long lists. A mistyped command ends with 2.
+
+The check marks nothing as seen. `deals news my-hunt` shows the items, with links: new, cheaper, dearer, reserved or free again, gone, and those that came and went since you last looked. Of new shop offers it names the cheapest, when it beats those you know. Some sites say "reserved" only in the ad itself, so for ads your agent picked the program reads the text again once a day.
 
 ## 3. Buy now or wait?
 

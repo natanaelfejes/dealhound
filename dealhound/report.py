@@ -18,6 +18,12 @@ def fresh(row):
     return shops.recent(row["verified_at"])
 
 
+def lead(r, hunt):
+    """A price list's offer still worth showing: seen lately and within the budget."""
+    b = hunt["budget_eur"]
+    return shops.recent(r["last_seen"]) and b["min"] <= r["price_eur"] <= b["max"] * (1 + b["stretch_pct"] / 100)
+
+
 def md_safe(s):
     """Listing text shown as text: no links, images or markup in the Markdown report."""
     s = re.sub(r"([\\`*_{}\[\]()<>#|!~])", r"\\\1", s)
@@ -241,9 +247,7 @@ def build(con, hunt, scope=None):
     unpriced = [r for r in alive if not r["price_eur"] and r["channel"] != "shop"]
     alive = [r for r in alive if r["price_eur"]]
     # a price list tells neither the warranty nor the delivery: a lead to check, never an offer to rank
-    b = hunt["budget_eur"]
-    leads = [r for r in alive if r["platform"] in LEADS and shops.recent(r["last_seen"])
-             and b["min"] <= r["price_eur"] <= b["max"] * (1 + b["stretch_pct"] / 100)]
+    leads = [r for r in alive if r["platform"] in LEADS and lead(r, hunt)]
     stale = [r for r in alive if r["platform"] in ("shop", "manual") and (not fresh(r) or r["channel"] == "shop" and r["id"] in back)] + together(sorted(leads, key=lambda r: r["price_eur"]))
     judged = [r for r in alive if r["verdict"] in ("candidate", "top") and r["platform"] not in LEADS and r not in stale]
     barred = [r for r in judged + [u for u in unpriced if u["verdict"] != "new"] if not r["seed"] and json.loads(r["reasons"])]
