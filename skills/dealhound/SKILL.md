@@ -24,6 +24,7 @@ The program `deals` searches, remembers, filters by title, price and place, and 
 - The user wants a few good offers **now** ("find me five…", "what can I get for…"): **Quick answer**.
 - The user wants the whole market, a costly or risky purchase, or to keep watching: **A**, then **B**.
 - The hunt exists already: **C**.
+- The user can wait for a better offer, or asks to be told about new ones: **D**, after the first audit.
 
 ## Quick answer
 1. Read “Queries” in [words.md](words.md), then `deals new …` as in A4 with two or three queries per country.
@@ -59,6 +60,16 @@ The program opened these ads minutes ago, so a second visit in a browser adds no
 
 ## C. A few days later
 `deals run <slug>`. Judge NEW (steps B4 to B6, photos by id, not `--top`) and CHEAPER; they count from what the user was last shown. Look whether anything of the top ten is under DELETED/SOLD or DEARER, renew the offers that `deals list <slug>` shows as CHECK, then `deals report <slug>`.
+
+## D. Watching
+Watching pays when the user has days or weeks. Offer it once after the first audit.
+1. Ask how often to search (two to four times a day is enough) and when to report, usually once in the evening. Set it up only after a yes, and say how to stop it. Commands for each system: [watching.md](https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md). Schedule on the user's own computer: a cloud task has another address, which the sites often refuse, and it cannot see the hunt.
+2. The timer runs `deals run <slug> --unattended`. It needs no agent, and nothing it finds counts as shown.
+3. For the report: `deals news <slug> --check` only counts and ends with code 1 when there is nothing, so stop there. Otherwise `deals news <slug>` prints everything since the last look and marks it as shown. Judge NEW (B4 to B6), look at CHEAPER, then `deals report <slug>`.
+4. Tell the user only what changes their decision: a new item in the top three, a finalist that is gone or cheaper, an offer under WORTH THE DRIVE, a site that refused. If nothing does, one sentence.
+5. “Buy now or wait?”: `deals trend <slug>` counts how many ads come and go, where prices head and how likely an equally good one is within a week. Pass on its numbers with the days they rest on. When it says too early, say so and do not guess. It describes the past weeks and knows nothing about a coming sale or a new model.
+
+WORTH THE DRIVE lists ads far outside the zones that are cheaper even after the drive there and back. Such a price is also what a scam looks like: check text, photos and seller before you mention it.
 
 ## Reading the order
 Yearly cost = (price with delivery + expected loss + repairs out of warranty − resale) / years. Lifetime, repairs, risk and resale are estimates: when the first two are close, say that another estimate would swap them. A dealer's or a claimed warranty is not proof and hardly moves the order, so read for it and say it. Recommend an item above the budget only when the difference is explained.
