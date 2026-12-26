@@ -375,14 +375,16 @@ def looked_before(con):
     return con.execute("SELECT 1 FROM looks UNION SELECT 1 FROM listings WHERE told_at IS NOT NULL").fetchone()
 
 
-def news(con, scope, near=()):
-    """({kind: [ids]} inside the scope, how many wait outside it), all since the user was last told."""
+def news(con, scope, near=(), alert=False):
+    """({kind: [ids]} inside the scope, how many wait outside it), all since the user was last told.
+
+    The first look shows shop offers in their own list, so they are no news there; an alert has no list."""
     out, outside = {k: [] for k in KINDS}, 0
     # of the shop offers nobody was told about only the cheapest is news, and only when it beats the known ones
     offers = [r for r in con.execute("SELECT * FROM listings WHERE channel='shop' AND state!='gone' AND price_eur IS NOT NULL ORDER BY price_eur")
               if r["verdict"] in ALIVE and r["market"] in scope["markets"] and r["condition"] in scope["conditions"]
               and (report.lead(r, scope) if r["platform"] in LEADS else report.fresh(r)) and "rejected word in the title" not in r["flags"]]
-    if looked_before(con) and offers and not offers[0]["told_at"] and all(r["price_eur"] > offers[0]["price_eur"] for r in offers[1:] if r["told_at"]):
+    if (alert or looked_before(con)) and offers and not offers[0]["told_at"] and all(r["price_eur"] > offers[0]["price_eur"] for r in offers[1:] if r["told_at"]):
         out["new"].append(offers[0]["id"])
     for r in con.execute("SELECT * FROM listings WHERE channel='shop' OR detail_at IS NOT NULL ORDER BY first_seen DESC, rowid"):
         alive, kind = r["verdict"] in ALIVE or r["id"] in near, None
@@ -477,7 +479,7 @@ def cmd_run(args, providers=None, rates=None):
         print(told)
     started = db.now()
     run_id = con.execute("INSERT INTO runs(started,scope) VALUES(?,?)",
-                         (started, json.dumps({k: scope[k] for k in ("markets", "conditions")} | ({"details": True} if only else {})))).lastrowid
+                         (started, json.dumps({k: scope[k] for k in ("markets", "conditions")} | ({"details": True} if only else {}) | ({"trial": True} if scope.get("trial") else {})))).lastrowid
     con.commit()  # the first answer may take long; a verdict must not wait for it
     status, stopped, capped = {n: "ok" for n in provs}, set(), {}
     b = hunt["budget_eur"]
@@ -668,7 +670,7 @@ def cmd_trend(args):
     con.close()
 
 
-SEARCHED = "finished IS NOT NULL AND scope NOT LIKE '%\"details\"%'"  # reading more texts is no search
+SEARCHED = "finished IS NOT NULL AND scope NOT LIKE '%\"details\"%' AND scope NOT LIKE '%\"trial\"%'"  # reading more texts is no search, and a trial reads one page
 
 
 def unreadable(con, hunt):
@@ -689,8 +691,8 @@ def doubts(con, hunt, done):
             for n, s in json.loads(r["status"]).items():
                 if n in asked:
                     table.setdefault(n, (s, r["finished"]))
-    if not search:
-        yield "no site of this hunt was searched yet"
+    if never := asked - search.keys():
+        yield f"never searched: {', '.join(sorted(never))}"
     old = {n: at for n, (_, at) in search.items() if dt.datetime.now().astimezone() - dt.datetime.fromisoformat(at) > dt.timedelta(hours=STALE)}
     if old and not done:
         yield f"the last search{f' of {', '.join(old)}' if len(old) < len(search) else ''} ended {min(old.values())[:16]}, is the timer still on?"
@@ -713,7 +715,7 @@ def cmd_news(args):
     if not last:
         raise ValueError(f"nothing was searched yet: deals run {args.slug}")
     near = close_by(con, hunt)
-    (changes, outside), back = news(con, hunt, near), report.returned(con, hunt)
+    (changes, outside), back = news(con, hunt, near, args.check or args.below is not None), report.returned(con, hunt)
     if args.check or args.below is not None:
         if args.below is not None:
             changes = {k: [i for i in changes[k] if (db.get(con, i)["price_eur"] or math.inf) <= args.below] if k in ("new", "drop") else [] for k in KINDS}

@@ -10,6 +10,17 @@ from test_sources import call, say  # noqa: F401 (call is a fixture)
 from test_zones_and_questions import KM, ZONES, north
 
 from dealhound import cli, db, filters, report
+from dealhound.hunt import MARKETS
+
+
+@pytest.fixture(autouse=True)
+def only_bazos(request):
+    """The fake world answers for one site; the hunt must not wait for the others."""
+    if "world" in request.fixturenames:
+        say(request.getfixturevalue("world")[3], skip=OTHERS)
+
+
+OTHERS = [n for m in ("sk", "cz") for n in MARKETS[m] if not n.startswith("bazos_")]
 
 
 # --- a run started by a timer ------------------------------------------------
@@ -378,6 +389,46 @@ def test_the_first_offer_ever_is_news_after_looks_that_found_nothing(world, call
     assert "NEW (1)" in call("news", "h") and check(call, "--check") == 1
 
 
+def test_an_alert_needs_no_earlier_look(world, call):  # noqa: F811
+    p, run, con, _ = world
+    p.ads = {}
+    run(unattended=True)
+    shop(con_with_ad(con), 450)
+    assert check(call, "--below", "460") == 0 and check(call, "--check") == 0
+    assert check(call, "--below", "440") == 1
+
+
+def con_with_ad(con):
+    """shop() copies an ad; this one is rejected, so only the offer counts."""
+    c = con()
+    c.execute("INSERT INTO listings(id,platform,ad_id,title,market,condition,channel,state,currency,verdict,first_seen,last_seen) "
+              "VALUES('bazos_sk:1','bazos_sk','1','iPhone 16 Pro 256GB','sk','used','private','active','EUR','new',?,?)", (db.now(), db.now()))
+    row = db.get(c, "bazos_sk:1")
+    assert row["detail_at"] is None  # never read, so no news of its own
+    return c
+
+
+def test_a_site_never_searched_is_no_quiet_market(world, call, capsys):  # noqa: F811
+    _, run, _, d = world
+    run()
+    assert check(call, "--check") == 1
+    say(d, markets=["sk", "cz"])
+    capsys.readouterr()
+    assert check(call, "--check") == 3 and "never searched: bazos_cz" in capsys.readouterr().out
+
+
+def test_a_trial_is_no_search(world, call):  # noqa: F811
+    p, run, _, _ = world
+    run()
+    p.block = True
+    run()
+    p.block = False
+    run(trial=True)
+    assert check(call, "--check") == 3
+    run()
+    assert check(call, "--check") == 1
+
+
 def test_news_name_a_new_ad_that_could_not_be_read(world, call, monkeypatch):  # noqa: F811
     p, run, _, _ = world
     run()
@@ -416,7 +467,7 @@ def test_a_search_of_one_country_does_not_hide_trouble_in_another(world, call, c
     capsys.readouterr()
     assert check(call, "--check") == 3
     assert {"refused": "bazos_sk: ", "unread": "could not be read", "old": "the last search of bazos_sk ended"}[trouble] in capsys.readouterr().out
-    say(d, markets=["sk", "cz"], skip=["bazos_sk"])  # a site the user gave up is no doubt any more
+    say(d, markets=["sk", "cz"], skip=["bazos_sk", *OTHERS])  # a site the user gave up is no doubt any more
     assert check(call, "--check") == 1
 
 
