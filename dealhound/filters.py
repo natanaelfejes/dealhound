@@ -163,7 +163,11 @@ def facts(row, hunt):
     text = norm(f"{row['title']}\n{row['description']}")
     out = {}
     for name, pattern in hunt["facts"].items():
-        if m := next(scan(pattern, text), None):
+        try:
+            m = next(scan(pattern, text), None)
+        except SlowPattern:
+            continue
+        if m:
             out[name] = next((g for g in m.groups() if g), m[0])[:24]  # shown outside the untrusted block
     return out
 

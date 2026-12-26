@@ -203,5 +203,5 @@ def load(slug):
         raise ValueError(f"hunt {slug} does not exist; start it with `deals new`" + (f"; your hunts: {', '.join(mine)}" if mine else ""))
     try:
         return validate(parse(f.read_text(encoding="utf8")))
-    except ValueError as e:
+    except (ValueError, IsADirectoryError) as e:
         raise ValueError(str(e) if str(e).startswith("hunt.yaml") else f"hunt.yaml: {e}")

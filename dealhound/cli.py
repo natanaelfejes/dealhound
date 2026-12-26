@@ -226,15 +226,26 @@ def refilter(con, hunt):
     con.commit()
     con.execute("BEGIN IMMEDIATE")  # before reading, so a verdict written meanwhile cannot be replaced by a stale one
     rows = [dict(r) for r in con.execute("SELECT * FROM listings WHERE state!='gone' AND channel!='shop'")]
+    slow = {}  # a stranger's text can slow down a pattern that is fine on all the others
+
+    def unless_slow(key, look):
+        try:
+            return look()
+        except filters.SlowPattern as e:
+            slow[key] = e
+            if len(slow) == 3 or len(slow) == len(rows):
+                raise
+
+    def typical(title):
+        return (all(filters.user(p, title) for p in hunt["require"]) and not any(filters.user(p, title) for p in hunt["reject"])
+                and not ("accessories" in hunt["exclude_groups"] and filters.find("accessories", title)))
+
     prices = [r["price_eur"] for r in rows if r["price_eur"] and r["price_eur"] >= hunt["budget_eur"]["min"]
-              and all(filters.user(p, filters.norm(r["title"])) for p in hunt["require"])
-              and not any(filters.user(p, filters.norm(r["title"])) for p in hunt["reject"])
-              and not ("accessories" in hunt["exclude_groups"] and filters.find("accessories", filters.norm(r["title"])))]
+              and unless_slow(r["id"], lambda: typical(filters.norm(r["title"])))]
     mid = statistics.median(prices) if len(prices) >= 5 else None
     shared = images.shared(con)
-    stock = {r["key"]: filters.similar([a["title"] for a in json.loads(r["data"])["other_ads"]], hunt)
+    stock = {r["key"]: unless_slow(r["key"], lambda: filters.similar([a["title"] for a in json.loads(r["data"])["other_ads"]], hunt)) or 0
              for r in con.execute("SELECT * FROM sellers WHERE json_extract(data, '$.other_ads') IS NOT NULL")}
-    slow = 0
     for r in rows:
         if r["warranty_source"] == FROM_TEXT and r["verdict_by"] == "filter":  # our own reading, so better rules may correct it
             r |= {"warranty_months": None, "warranty_source": ""}
@@ -250,12 +261,12 @@ def refilter(con, hunt):
         source = r["warranty_source"] or (FROM_TEXT if months else "")
         r |= {"condition": guess, "warranty_months": months, "warranty_source": source}
         try:
-            bad, flags = filters.check(r, hunt, mid)
-        except filters.SlowPattern as e:  # a stranger's text can slow down a pattern that is fine on all the others
-            slow += 1
-            if slow in (3, len(rows)):
-                raise
-            bad, flags = [], [f"not checked, read it: {e}"]
+            found = None if r["id"] in slow else unless_slow(r["id"], lambda: filters.check(r, hunt, mid))
+            bad, flags = found or filters.check(r, hunt | {"require": [], "reject": [], "expect": [], "ask": {}}, mid)  # price and place still count
+            if not found:
+                flags.append(f"not checked, read it: {slow[r['id']]}")
+        except filters.SlowPattern:
+            raise
         except Exception as e:  # one ad nobody expected must not hide all the others
             bad, flags = [], [f"the program could not check this ad ({type(e).__name__}), read it"]
         if r["verdict_by"] == "filter" and r["location"]:  # half of Willhaben names the town without coordinates

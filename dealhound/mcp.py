@@ -124,7 +124,7 @@ def settings(hunt: str, text: str = "", file: str = "hunt.yaml") -> str:
         with changing:
             if path.exists():
                 names = (folder / f"{file}.bak{n}" for n in ("", *range(2, 10_000)))
-                shutil.copyfile(path, next(p for p in names if not p.exists()))
+                shutil.copyfile(path, next(p for p in names if not p.exists() and not p.is_symlink()))
             path.write_text(text, encoding="utf8")
     return cut(path.read_text(encoding="utf8")) if path.exists() else f"no {file} yet"
 
