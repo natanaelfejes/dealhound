@@ -1,0 +1,90 @@
+{
+  "manifest_version": "0.4",
+  "name": "dealhound",
+  "display_name": "Dealhound",
+  "version": "0.1.0",
+  "description": "Your AI agent searches classifieds and shops, remembers every ad, flags suspicious ones and compares used with new by yearly cost.",
+  "long_description": "Searches classifieds, shops and price comparers in Slovakia, Czechia, Austria, Denmark and Germany from your computer. Needs uv: https://docs.astral.sh/uv/getting-started/installation/. Several sites forbid automated reading in their terms and may block your address; whether to use them is your decision.",
+  "author": {
+    "name": "Natanael Feješ",
+    "url": "https://github.com/natanaelfejes"
+  },
+  "homepage": "https://github.com/natanaelfejes/dealhound",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/natanaelfejes/dealhound.git"
+  },
+  "support": "https://github.com/natanaelfejes/dealhound/issues",
+  "license": "MIT",
+  "keywords": [
+    "classifieds",
+    "second-hand",
+    "used-goods",
+    "price-comparison",
+    "shopping",
+    "deal-finder",
+    "facebook-marketplace",
+    "willhaben",
+    "kleinanzeigen",
+    "bazos"
+  ],
+  "icon": "icon.png",
+  "server": {
+    "type": "uv",
+    "entry_point": "dealhound/mcp.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "--frozen",
+        "--no-dev",
+        "--extra",
+        "mcp",
+        "deals-mcp"
+      ]
+    }
+  },
+  "tools_generated": false,
+  "tools": [
+    {
+      "name": "guide",
+      "description": "How to search, judge and compare"
+    },
+    {
+      "name": "deals",
+      "description": "Runs a command: new hunt, search, list, report and others"
+    },
+    {
+      "name": "wait",
+      "description": "The output of a command that is still running"
+    },
+    {
+      "name": "stop",
+      "description": "Ends the running command"
+    },
+    {
+      "name": "settings",
+      "description": "Reads or changes the settings of a hunt"
+    },
+    {
+      "name": "photos",
+      "description": "Shows the photos of an ad"
+    },
+    {
+      "name": "delete_hunt",
+      "description": "Shows what would be deleted, then deletes the hunt"
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.12"
+    }
+  }
+}

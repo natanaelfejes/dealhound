@@ -1,0 +1,27 @@
+{
+  "name": "dealhound",
+  "description": "Your AI agent searches classifieds and shops, remembers every ad, flags suspicious ones and compares used with new by yearly cost.",
+  "owner": {
+    "name": "Natanael Feješ"
+  },
+  "plugins": [
+    {
+      "name": "dealhound",
+      "description": "Your AI agent searches classifieds and shops, remembers every ad, flags suspicious ones and compares used with new by yearly cost.",
+      "source": "./",
+      "category": "productivity",
+      "tags": [
+        "classifieds",
+        "second-hand",
+        "used-goods",
+        "price-comparison",
+        "shopping",
+        "deal-finder",
+        "facebook-marketplace",
+        "willhaben",
+        "kleinanzeigen",
+        "bazos"
+      ]
+    }
+  ]
+}

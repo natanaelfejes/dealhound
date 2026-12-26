@@ -1,0 +1,8 @@
+split: tuning
+markets: [sk, at]
+sites: [bazos_sk, willhaben, facebook_sk, facebook_at]
+window: [140, 160]  # EUR, for the program and for the person alike
+request: >-
+  I am looking for a corner sofa bed with storage, up to 300 €, pickup within 60 km of Bratislava or Vienna.
+rule: >-
+  A corner sofa (L or U shaped) that folds out for sleeping and has storage, within 60 km of Bratislava or Vienna. No straight sofa, no cover or part alone. When the ad does not mention the sleeping function or the storage, it is "unclear".

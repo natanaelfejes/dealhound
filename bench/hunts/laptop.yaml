@@ -1,0 +1,50 @@
+queries:
+  cz:
+  - t14
+  dk:
+  - t14
+  de:
+  - t14
+markets:
+- cz
+- dk
+- de
+conditions:
+- new
+- open_box
+- refurb
+- used
+budget_eur:
+  min: 300.0
+  max: 650.0
+  stretch_pct: 10
+zones:
+- name: Bratislava
+  lat: 48.15
+  lon: 17.11
+  radius_km: 80
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 3
+price_split: false
+require:
+- \bt\W?14(?!\d)
+reject:
+- \bt\W?14\W?s\b
+- \bgen\.?\W{0,2}[12]\b|\b[12]\W?(st|nd)?\W?gen|\bg[12]\b
+- (?<![\d+] )(?<![\d+])\b(4|8)\s*gb\b(?!\W*(\+|ssd|nvidia|mx))
+- ^\W*(dock\w*|nabijec\w*|netzteil|ladegerat|ladekabel|oplader|bateri\w*|akku|batteri|displej|display|klavesnic\w*|tastatur|brasna|tasche|taske)\b
+- na (nahradni )?dily|ersatzteil|reservedele
+expect:
+- gen\.?\W{0,2}[3-9]\b|\b[3-9]\W?(rd|th)?\W?gen|\bg[3-9]\b
+- \b(16|24|32|40|48|64)\s*gb
+exclude_groups:
+- accessories
+- broken
+- wanted
+checklist: generic
+value:
+  horizon_years: 3
+max_details: 8
+max_requests: 25

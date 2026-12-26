@@ -1,0 +1,9 @@
+split: held_out
+markets: [cz, at]
+sites: [bazos_cz, sbazar, willhaben]
+window: [200, 350]  # EUR, for the program and for the person alike
+details: 40  # texts read per site; the first eight goods had 12
+request: >-
+  I want a KitchenAid Artisan stand mixer, used or new, up to 400 €. Czechia, Austria. Where it is does not matter, I will arrange the transport.
+rule: >-
+  A KitchenAid Artisan tilt-head stand mixer with a bowl of about 4.7 to 4.9 l (for example 5KSM125, 5KSM150, 5KSM156, 5KSM175, 5KSM180, 5KSM185), working, with a bowl. No Classic, Heavy Duty or Professional series, no bowl-lift mixer, no Artisan Mini (3.3 l). No other Artisan products (toaster, kettle, coffee machine, blender, hand blender), no accessories alone. Extra accessories are fine. Place and delivery do not matter. When the ad states neither series, model nor bowl size, it is "unclear".

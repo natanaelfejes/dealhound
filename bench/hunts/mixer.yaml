@@ -1,0 +1,48 @@
+queries:
+  cz:
+  - kitchenaid
+  - kitchen aid
+  at:
+  - kitchenaid
+  - kitchen aid
+markets:
+- cz
+- at
+conditions:
+- new
+- open_box
+- refurb
+- used
+budget_eur:
+  min: 120.0
+  max: 400.0
+  stretch_pct: 10
+zones: []
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 6
+price_split: false
+require:
+- kit?che?n?\W*aid|\bartisan\b|\b5?ksm\W*\d
+reject:
+- ^(?!.*artisan).*(\bclass?ic\b|\bheavy\W*duty\b|\bultra\W*power\b|\bbowl\W*lift\b|\b5?k45|\b4[.,]3\s*l)
+- \b5?\W?ksm\W*([4-9]\d(?!\d)|1ja)|\b5?kpm\W*5
+- \b5?k(sb|vj|fp|fc|es|cf|cg|cm|hb|hm|mt|ek)\W*\d|\bk(150|400)\b
+- ^(?!.*ksm\W*1[2-9]\d)(?:(?!\+|&|\b(?:und|mit|inkl\w*|incl\w*|vcetne|plus|a|s)\b).)*\b(standmixer|hochleistungsmixer|stolni mixer|tycovy mixer|blender|toaster|topinkovac\w*|wasserkocher|(rychlovarna )?konvice|stabmixer|handmixer|handruhrer|kaf+e*\W*(maschine|muhle)|cafe\W*(maschine|muhle)|kapselmaschine|nespresso|siebtrager\w*|es+pres+o\w*|kavovar\w*|(food|cook)\W*pro[cz]es+or|zerkleinerer|entsafter|odstavnovac|lis na ovoce|soda\W*stream|geschirrspuler|mycka|kuhlschrank|lednice|backofen|trouba|mikrowelle|mikrovlnk\w*|kochfeld|waffeleisen)
+- ^\W*(gro\w+\s+)?(kit?che?n?\W*aid\s+)?(artisan\s+)?(original\s+)?(beheizte\s+)?(nastavec|nastavce|prislusenstvi|misa|mlynek|struhadlo|slehaci|hnetaci|zubehor|zubehorset|aufsatz|aufsatze|fleischwolf|schussel|ruhrschussel|glasschussel|keramikschussel|edelstahlschussel|knethaken|flachruhrer|schneebesen|spritzschutz|nudelaufsatz|pastaaufsatz|gemuseschneider|spiralschneider|getreidemuhle|eismaschine|abdeckhaube)\b
+- \bmini brands\b
+- \bna (nahradni )?dily|ersatzteil
+expect:
+- artisan|\b5?ksm\W*(1[2-9]\d|33)
+exclude_groups:
+- accessories
+- broken
+- wanted
+checklist: generic
+value:
+  horizon_years: 6
+  life_years:
+    new: 15
+    used: 9
+max_requests: 150

@@ -1,0 +1,60 @@
+queries:
+  cz:
+  - makita dhp
+  - makita příklepová
+  - makita aku vrtačka
+  de:
+  - makita dhp
+  - makita schlagbohrschrauber
+markets:
+- cz
+- de
+conditions:
+- new
+- open_box
+- refurb
+- used
+budget_eur:
+  min: 60.0
+  max: 220.0
+  stretch_pct: 10
+zones:
+- name: Bratislava
+  lat: 48.15
+  lon: 17.11
+  radius_km: 70
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 6
+price_split: false
+require:
+- makita|\bdhp\W?4\d\d
+reject:
+- ^(?!.*(dhp|priklep|schlagbohr)).*(\bdt[dw]\d*|razov|schlagschrauber|utahovak)
+- \bdhr\W?\d|\bhr\d{4}|bohrhammer|vrtaci kladivo|bouraci|sds
+- \bdhp\W?(446|451|453|456|458|459|482)|\bhp(457|488)
+- ^(?!.*dhp).*(\bddf\W?\d|\bdf\d{3}|\bdtp\W?\d|kladivo)
+- sekaci|\bhp\d{4}|\b6[23]\d1d
+- ^(?!.*makita).*(parkside|ryobi|einhell|bosch|dewalt|grita|stihl)
+- 10[.,]8\W?v|\b12\W?v|\bcxt\b|14[.,]4\W?v|\b40\W?v|\bxgt\b|\bhp\W?(33\d|16\d)
+- \bsolo\b|body only|^(?!.*(\d ?ah\b|mit akku|inkl|\+)).*\bdhp\W?\d{3}z[jk]?\b|\bbez\W*(aku\b|akumulator|bateri)|ohne\W*(akku|batter)|samotn
+- ^(baterie|bateria|batterie|akumulator|nabijecka|nabijacka|ladegerat|sklicidlo|kufr|koffer|systainer|makpac)\b|^(original\W*)?(makita\W*)?akku\b(?!\W*(bohr|schlag|schraub))
+- \bna dily\b|ersatzteil
+- pujcovn|pozicovn|verleih|vermiet
+expect:
+- dhp|priklep|schlagbohr|kombi
+- \d\W?ah\b|bateri|\bakkus\b|\bset\b|nabij|ladegerat|ladege
+- bezuhlik|burstenlos|brushless|\bbl\b|\bdhp\W?(48[13-9]|49\d)
+exclude_groups:
+- accessories
+- broken
+- wanted
+checklist: generic
+value:
+  horizon_years: 6
+  life_years:
+    new: 12
+    open_box: 12
+    refurb: 9
+    used: 7

@@ -1,0 +1,8 @@
+split: held_out
+markets: [sk, cz, dk]
+sites: [bazos_sk, sbazar, dba, facebook_sk]
+window: [200, 320]  # EUR, for the program and for the person alike
+request: >-
+  I am looking for a Thule Urban Glide jogging stroller (2 or 3), for one child, up to 420 €. Slovakia, Czechia, Denmark.
+rule: >-
+  Thule Urban Glide 2, 3 or newer for one child, complete and usable. No first generation, no Double, no accessories alone (rain cover, bassinet, handlebar). An extra bassinet is fine. Without a stated generation it is "unclear".

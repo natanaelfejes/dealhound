@@ -1,0 +1,36 @@
+# Shops to look through. {q} = the search words. check: agent = the agent can try to open the product page,
+# manual = we have no reader, the user opens the link, provider = the program reads it on every run.
+# sells = what the shop is mostly about; without it the shop sells nearly everything.
+# The search address was read from the shop's home page on 24 Dec 2026; "pattern" = a known shape, not checked.
+- {name: Heureka.sk, market: sk, conditions: [new], check: agent, host: heureka.sk, provider: heureka_sk, url: "https://www.heureka.sk/?h%5Bfraze%5D={q}"}
+- {name: Pricemania, market: sk, conditions: [new], check: agent, host: pricemania.sk, url: "https://www.pricemania.sk/?q={q}"}
+- {name: Alza.sk, market: sk, conditions: [new, open_box, used], check: agent, host: alza.sk, provider: alza_sk, url: "https://www.alza.sk/search.htm?exps={q}"}
+- {name: Allegro.sk, market: sk, conditions: [new, open_box, refurb, used], check: agent, host: allegro.sk, provider: allegro_sk, url: "https://allegro.sk/vyhladavanie?string={q}"}
+- {name: refurbed.sk, sells: "electronics and home appliances", market: sk, conditions: [refurb], check: agent, host: refurbed.sk, url: "https://www.refurbed.sk/search?query={q}"}
+- {name: Back Market SK, sells: "electronics", market: sk, conditions: [refurb], check: agent, host: backmarket.sk, url: "https://www.backmarket.sk/sk-sk/search?q={q}"}  # pattern
+- {name: Furbify, sells: "computers and phones", market: sk, conditions: [refurb, used], check: agent, host: furbify.sk, url: "https://www.furbify.sk/product-search?fs={q}"}
+- {name: Zboží.cz, market: cz, conditions: [new], check: agent, host: zbozi.cz, provider: zbozi, url: "https://www.zbozi.cz/hledej/?q={q}"}
+- {name: Heureka.cz, market: cz, conditions: [new], check: agent, host: heureka.cz, provider: heureka_cz, url: "https://www.heureka.cz/?h%5Bfraze%5D={q}"}
+- {name: Alza.cz, market: cz, conditions: [new, open_box, used], check: agent, host: alza.cz, provider: alza_cz, url: "https://www.alza.cz/search.htm?exps={q}"}
+- {name: Allegro.cz, market: cz, conditions: [new, open_box, refurb, used], check: agent, host: allegro.cz, provider: allegro_cz, url: "https://allegro.cz/vyhledavani?string={q}"}
+- {name: refurbed.cz, sells: "electronics and home appliances", market: cz, conditions: [refurb], check: agent, host: refurbed.cz, url: "https://www.refurbed.cz/search?query={q}"}
+- {name: Mp.cz, sells: "phones, tablets and computers", market: cz, conditions: [refurb, used], check: agent, host: mp.cz, url: "https://www.mp.cz/vyhledat?search={q}"}
+- {name: FixTime, sells: "phones", market: cz, conditions: [refurb, used], check: agent, host: fixtime.store, url: "https://www.fixtime.store/vyhledavani/?string={q}"}  # pattern
+- {name: Geizhals.at, market: at, conditions: [new], check: agent, host: geizhals.at, provider: geizhals, url: "https://geizhals.at/?fs={q}"}
+- {name: Amazon.de (AT), market: at, conditions: [new, refurb], check: agent, host: amazon.de, provider: amazon_at, url: "https://www.amazon.de/s?k={q}"}
+- {name: Amazon Resale (AT), market: at, conditions: [open_box, used], check: agent, host: amazon.de, provider: resale_at, url: "https://www.amazon.de/s?k={q}&i=warehouse-deals"}
+- {name: refurbed.at, sells: "electronics and home appliances", market: at, conditions: [refurb], check: agent, host: refurbed.at, url: "https://www.refurbed.at/search?query={q}"}
+- {name: Apple Refurbished AT, sells: "only Apple products", market: at, conditions: [refurb], check: agent, host: apple.com, url: "https://www.apple.com/at/shop/refurbished"}
+- {name: Geizhals.de, market: de, conditions: [new], check: agent, host: geizhals.de, url: "https://geizhals.de/?fs={q}"}
+- {name: Idealo, market: de, conditions: [new], check: manual, host: idealo.de, url: "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q={q}"}  # pattern
+- {name: Amazon.de (DE), market: de, conditions: [new, refurb], check: agent, host: amazon.de, provider: amazon_de, url: "https://www.amazon.de/s?k={q}"}
+- {name: Amazon Resale (DE), market: de, conditions: [open_box, used], check: agent, host: amazon.de, provider: resale_de, url: "https://www.amazon.de/s?k={q}&i=warehouse-deals"}
+- {name: MediaMarkt.de, market: de, conditions: [new, open_box], check: manual, host: mediamarkt.de, url: "https://www.mediamarkt.de/de/search.html?query={q}"}  # pattern
+- {name: Back Market DE, sells: "electronics", market: de, conditions: [refurb], check: agent, host: backmarket.de, url: "https://www.backmarket.de/de-de/search?q={q}"}  # pattern
+- {name: refurbed.de, sells: "electronics and home appliances", market: de, conditions: [refurb], check: agent, host: refurbed.de, url: "https://www.refurbed.de/search?query={q}"}
+- {name: rebuy, sells: "electronics, games and books", market: de, conditions: [refurb, used], check: manual, host: rebuy.de, url: "https://www.rebuy.de/kaufen/suchen?q={q}"}
+- {name: Prisjagt, market: dk, conditions: [new], check: manual, host: prisjagt.dk, url: "https://prisjagt.dk/search?query={q}"}  # pattern
+- {name: PriceRunner, market: dk, conditions: [new], check: manual, host: pricerunner.dk, url: "https://www.pricerunner.dk/results?q={q}"}  # pattern
+- {name: refurbed.dk, sells: "electronics and home appliances", market: dk, conditions: [refurb], check: agent, host: refurbed.dk, url: "https://www.refurbed.dk/search?query={q}"}
+- {name: GreenMind, sells: "phones and computers", market: dk, conditions: [refurb, used], check: agent, host: greenmind.dk, url: "https://greenmind.dk/search?q={q}"}
+- {name: Billigteknik, sells: "phones and computers", market: dk, conditions: [refurb, open_box], check: agent, host: billigteknik.dk, url: "https://www.billigteknik.dk/soeg?controller=search&s={q}"}

@@ -1,0 +1,142 @@
+{
+ "status_code": 200,
+ "pagination": {
+  "limit": 100,
+  "offset": 0,
+  "total": 761
+ },
+ "results": [
+  {
+   "id": 101,
+   "name": "Pračka Testovací 7 kg",
+   "seo_name": "101-pracka-testovaci",
+   "price": 4500,
+   "price_by_agreement": false,
+   "is_reserved": false,
+   "premise": null,
+   "topped": false,
+   "create_date": "2026-12-20T21:47:36",
+   "edit_date": "2026-12-22T00:11:15",
+   "sorting_date": "2026-12-22T00:11:15",
+   "images": [
+    {
+     "id": 1,
+     "image_kind": 0,
+     "url": "//d46-a.sdn.cz/d_46/c_img_x/foto1/aaaa.jpeg"
+    }
+   ],
+   "locality": {
+    "municipality": "Praha",
+    "citypart": "Hostivař",
+    "district": "Hlavní město Praha",
+    "region": "Hlavní město Praha",
+    "zip": ""
+   },
+   "user": {
+    "id": 901,
+    "user_service": {
+     "shop_url": "x"
+    }
+   }
+  },
+  {
+   "id": 102,
+   "name": "Pračka dohodou",
+   "seo_name": "102-pracka-testovaci",
+   "price": 0,
+   "price_by_agreement": true,
+   "is_reserved": false,
+   "premise": null,
+   "topped": false,
+   "create_date": "2026-12-20T21:47:36",
+   "edit_date": "2026-12-22T00:11:15",
+   "sorting_date": "2026-12-22T00:11:15",
+   "images": [
+    {
+     "id": 1,
+     "image_kind": 0,
+     "url": "//d46-a.sdn.cz/d_46/c_img_x/foto1/aaaa.jpeg"
+    }
+   ],
+   "locality": {
+    "municipality": "Praha",
+    "citypart": "Hostivař",
+    "district": "Hlavní město Praha",
+    "region": "Hlavní město Praha",
+    "zip": ""
+   },
+   "user": {
+    "id": 902,
+    "user_service": {
+     "shop_url": "x"
+    }
+   }
+  },
+  {
+   "id": 103,
+   "name": "Pračka Testovací 7 kg",
+   "seo_name": "103-pracka-testovaci",
+   "price": 4500,
+   "price_by_agreement": false,
+   "is_reserved": true,
+   "premise": null,
+   "topped": false,
+   "create_date": "2026-12-20T21:47:36",
+   "edit_date": "2026-12-22T00:11:15",
+   "sorting_date": "2026-12-22T00:11:15",
+   "images": [
+    {
+     "id": 1,
+     "image_kind": 0,
+     "url": "//d46-a.sdn.cz/d_46/c_img_x/foto1/aaaa.jpeg"
+    }
+   ],
+   "locality": {
+    "municipality": "Praha",
+    "citypart": "Hostivař",
+    "district": "Hlavní město Praha",
+    "region": "Hlavní město Praha",
+    "zip": ""
+   },
+   "user": {
+    "id": 903,
+    "user_service": {
+     "shop_url": "x"
+    }
+   }
+  },
+  {
+   "id": 104,
+   "name": "Koupím pračku",
+   "seo_name": "104-pracka-testovaci",
+   "price": 4500,
+   "price_by_agreement": false,
+   "is_reserved": false,
+   "premise": null,
+   "topped": false,
+   "create_date": "2026-12-20T21:47:36",
+   "edit_date": "2026-12-22T00:11:15",
+   "sorting_date": "2026-12-22T00:11:15",
+   "images": [
+    {
+     "id": 1,
+     "image_kind": 0,
+     "url": "//d46-a.sdn.cz/d_46/c_img_x/foto1/aaaa.jpeg"
+    }
+   ],
+   "locality": {
+    "municipality": "Praha",
+    "citypart": "Hostivař",
+    "district": "Hlavní město Praha",
+    "region": "Hlavní město Praha",
+    "zip": ""
+   },
+   "user": {
+    "id": 904,
+    "user_service": {
+     "shop_url": "x"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "1000",
+  "from": "2026-12-24 15:25:40",
+  "title": "iPhone 16 Pro vzorka 0",
+  "price_formatted": "19 999 Kč",
+  "currency": "CZK",
+  "image_thumbnail": "https://www.bazos.cz/img/1t/0/1000.jpg",
+  "locality": "Praha",
+  "topped": "true",
+  "image_thumbnail_width": "350",
+  "image_thumbnail_height": "350",
+  "favourite": "false",
+  "url": "https://mobil.bazos.cz/inzerat/1000/vzorka.php",
+  "views": "146"
+ },
+ {
+  "id": "1001",
+  "from": "2026-12-24 15:25:40",
+  "title": "iPhone 16 Pro vzorka 1",
+  "price_formatted": "13 499 Kč",
+  "currency": "CZK",
+  "image_thumbnail": "https://www.bazos.cz/img/1t/1/1001.jpg",
+  "locality": "Praha",
+  "topped": "true",
+  "image_thumbnail_width": "350",
+  "image_thumbnail_height": "350",
+  "favourite": "false",
+  "url": "https://mobil.bazos.cz/inzerat/1001/vzorka.php",
+  "views": "199"
+ },
+ {
+  "id": "1002",
+  "from": "2026-12-24 15:25:40",
+  "title": "iPhone 16 Pro vzorka 2",
+  "price_formatted": "10 499 Kč",
+  "currency": "CZK",
+  "image_thumbnail": "https://www.bazos.cz/img/1t/2/1002.jpg",
+  "locality": "Praha",
+  "topped": "true",
+  "image_thumbnail_width": "350",
+  "image_thumbnail_height": "350",
+  "favourite": "false",
+  "url": "https://mobil.bazos.cz/inzerat/1002/vzorka.php",
+  "views": "178"
+ },
+ {
+  "id": "1003",
+  "from": "2026-12-24 15:25:40",
+  "title": "iPhone 16 Pro vzorka 3",
+  "price_formatted": "14 000 Kč",
+  "currency": "CZK",
+  "image_thumbnail": "https://www.bazos.cz/img/1t/3/1003.jpg",
+  "locality": "Praha",
+  "topped": "true",
+  "image_thumbnail_width": "350",
+  "image_thumbnail_height": "263",
+  "favourite": "false",
+  "url": "https://mobil.bazos.cz/inzerat/1003/vzorka.php",
+  "views": "350"
+ }
+]

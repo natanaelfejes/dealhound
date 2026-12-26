@@ -1,0 +1,61 @@
+queries:
+  sk:
+  - urban glide
+  cz:
+  - urban glide
+  dk:
+  - urban glide
+markets:
+- sk
+- cz
+- dk
+conditions:
+- new
+- open_box
+- refurb
+- used
+budget_eur:
+  min: 80.0
+  max: 420.0
+  stretch_pct: 10
+zones:
+- name: Bratislava
+  lat: 48.15
+  lon: 17.11
+  radius_km: 70
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 6
+price_split: false
+require:
+- urban\w?\W*glide|glide\W*urban
+reject:
+- double|\bdvojit|\bdvojkocik|\bdvojcat|\bduo\b|\btwin\b|tvilling|soskendevogn|surodenec|sourozen|pre
+  dve deti|pro dve deti|til to born
+- glide\W*1\b
+- \be\W?bike\b
+- \bdvojko[cs]
+- ^(predam|predavam|prodam|nabizim|ponukam)\W+(\w+\W+)?(vanicku|korbu|adapter)\b
+- glide( ?[234](/[234])?)?( a 4)? +(vanicka|vanicku|bassinet|korba)\b(?! *(\+|a |i
+  ))
+- 4\W?wheel|4\W?kol
+- ^(korba|vanicka|hlboka vanicka|hluboka vanicka|adapter|adaptery|plastenka|plastenky|prsiplast|regnslag|regnoverdaekke|cestovna
+  taska|cestovni taska|transporttaske|nanoznik|fusak|korepose|madlo|drzak|drziak|bassinet|barnevognslift|liggedel|lift|babylift|moskytiera|siet
+  proti|duse|plast|koleso|kolo|hjul|slange)\b
+- '\b(adapter|adaptery|korba|vanicka|regnslag|plastenka|prsiplast) (na|pre|pro|til|for) '
+expect:
+- glide\W*(2|3|ii|iii)\b
+exclude_groups:
+- accessories
+- broken
+- wanted
+checklist: generic
+value:
+  horizon_years: 3
+  life_years:
+    new: 9
+    open_box: 9
+    refurb: 7
+    used: 6
+  shipping_eur: 35

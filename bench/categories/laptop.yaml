@@ -1,0 +1,8 @@
+split: tuning
+markets: [cz, dk, de]
+sites: [bazos_cz, dba, kleinanzeigen]
+window: [380, 420]  # EUR, for the program and for the person alike
+request: >-
+  I need a ThinkPad T14, 3rd generation or newer, 16 GB RAM or more, 300 to 650 €. Czechia, Denmark, Germany.
+rule: >-
+  Lenovo ThinkPad T14 Gen 3, 4, 5 or newer (Intel or AMD), at least 16 GB RAM, working. No T14s, no T14 Gen 1 or 2, no T15 or T16, no docking station or part. Without a stated generation or RAM it is "unclear".

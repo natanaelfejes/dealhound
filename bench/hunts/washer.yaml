@@ -1,0 +1,53 @@
+queries:
+  sk:
+  - práčka bosch
+  cz:
+  - pračka bosch
+  at:
+  - waschmaschine bosch
+  - waschvollautomat bosch
+  - bosch frontlader
+markets:
+- sk
+- cz
+- at
+conditions:
+- new
+- open_box
+- refurb
+- used
+budget_eur:
+  min: 80.0
+  max: 350.0
+  stretch_pct: 10
+zones:
+- name: Bratislava
+  lat: 48.15
+  lon: 17.11
+  radius_km: 80
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 3
+price_split: false
+require:
+- bosch
+reject:
+- susick|susick[ay]|susicka|susice|\btrockner|waschetrockner
+- umyvack|\bmyck[auy]\b|geschirrspul
+- (vrch\w*|horn\w*)\W*(plnen\w*|plneni)|toplader
+- (?<![\d.,])([4-7]|1[0-2])([.,]5)?\s*kg
+- na (nahradn\w*\W*)?(diely|dily)|ersatzteil|bastler
+- ^\W*(bubon|buben|cerpadlo|pumpe|modul|elektronik\w*|hadic\w*|tesneni\w*|dvierka|dvirka|tur\b|motor|trommel|podstavec)
+expect:
+- (?<![\d.,])[89]([.,]0)?\s*kg
+exclude_groups:
+- accessories
+- broken
+- wanted
+checklist: generic
+value:
+  horizon_years: 3
+  shipping_eur: 60
+max_details: 8
+max_requests: 25

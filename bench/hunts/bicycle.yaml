@@ -1,0 +1,61 @@
+queries:
+  sk:
+  - gravel
+  - gravelbike
+  at:
+  - gravel
+  - gravelbike
+  - gravelrad
+  dk:
+  - gravel
+  - gravelbike
+  - gravelcykel
+  de:
+  - gravel
+  - gravelbike
+  - gravelrad
+markets:
+- sk
+- at
+- dk
+- de
+conditions:
+- new
+- open_box
+- refurb
+- used
+budget_eur:
+  min: 600.0
+  max: 1200.0
+  stretch_pct: 10
+zones:
+- name: Bratislava
+  lat: 48.15
+  lon: 17.11
+  radius_km: 80
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 3
+price_split: false
+require: []
+reject:
+- \be\W?(bike|gravel)|elektro|\bel\W?cykel|pedelec
+- detsk|kinder|bornecykel
+- \b(rh|gr|grosse|große|groe|str|size|vel|velkost\w*|rahmen\w*|ramu?)\b\W*(xxs|xs|s|m|xl|xxl|4\d|5[0-4]|5[89]|6\d)\b(?!\W*/?\W*(l\b|56))
+- \b(4\d|5[0-4]|5[89]|6[0-4])\s*cm\b
+- ^\W*(laufrad\w*|laufradsatz|hjul\w*|wheelset|zaplet\w*|kolesa|reifen|daek|plast\w*|sattel|sadl\w*|lenker|styr|riadidla|schaltwerk|gabel|vidlica)\b
+- \b(rahmenset|frameset|stelsaet|ramovy set)\b
+expect:
+- \b56\b|\bl\b
+- dis[ck]|kotuc|scheibenbrems|skivebrems
+exclude_groups:
+- accessories
+- broken
+- wanted
+checklist: generic
+value:
+  horizon_years: 3
+  shipping_eur: 50
+max_details: 8
+max_requests: 25

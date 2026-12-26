@@ -1,0 +1,35 @@
+# Regexes over lowercased text without diacritics. SK, CZ, DE, DK, EN.
+accessories: '\b(obal\w*|kryt\w*|puzdr\w*|pouzdr\w*|ochrann\w+ skl\w*|tvr[dz]en\w+ skl\w*|foli[aeu]|krabic\w*|nabijack\w*|nabijeck\w*|kabel\w*|adapter\w*|remienok|reminek|drziak\w*|drzak\w*|hulle\w*|schutzhulle\w*|panzerglas\w*|panzerfolie\w*|displayschutz\w*|ladegerat\w*|ladekabel\w*|leerkarton|cover\w*|etui\w*|skaermbeskyt\w*|oplader\w*|case|cases|screen protector\w*|charger\w*|box only)\b'
+broken: '\b(rozbit\w*|nefunkcn\w*|nefunguj\w*|poskoden\w*|poskozen\w*|vadn\w*|prasknut\w*|praskl\w*|na (nahradne )?diely|na (nahradni )?dily|na suciastky|na nd\b|puknut\w*|pokazen\w*|nejde zapnut|neda sa zapnut|nezapin\w*|nezapn\w*|maketa|atrapa|attrappe|icloud lock\w*|zablokovan\w*|defekt\w*|kaputt\w*|bastler\w*|ersatzteil\w*|gesperrt\w*|displaybruch|sprung|odelagt|knust|reservedel\w*|revne\w*|beschadig\w*|gesprung\w*|[zg]ebrochen\w*|zerbroch\w*|riss|risse|gerissen\w*|blokovan\w*|virker ikke|fungerer ikke|funktionier\w* (\w+ )?nicht|does ?n.?t work|does not work|i stykker|for parts|broken|cracked|not working|faulty)\b'
+wanted: '^\W*(kupim|kupujem|koupim|kupuji|kupuju|hladam|hledam|zhanam|shanim|vykup\w*|suche|gesucht|kaufe|ankauf|wir kaufen|kobes|soges|sogt|wtb|looking for|wanted)\b'
+off_site: '\b(whats ?app|telegram|viber)\b'
+scam: '\b(western union|moneygram|platb\w+ vopred|platb\w+ predem|zaloh\w+ vopred|vorkasse|vorauszahlung|paysafe\w*|som v zahranici|jsem v zahranici|im ausland|gift card)\b'
+sold: '\b(predane|prodano|verkauft|solgt|sold)\b'
+# a plain "nie" negates only the next word, and nothing reaches over a "but"
+negation: '\bnie\s+$|\b(bez|nie je|nejde o|nejedna sa o|nedisponuj\w*|nie su|nebol\w*|nebyl\w*|nema\w*|ziadn\w*|neni|nejsou|nikdy|ohne|kein\w*|nicht|uden|ikke|no|not|never|without)\s+((?!(ale|but|aber|men|avsak|jedoch|sondern)\b)\w+\s+){0,2}$|\b(bez|ziadn\w*|ohne|kein\w*|uden|without|no)\s+(\w+,?\s+){1,4}(ani|alebo|nebo|ci|oder|noch|or|eller)\s+((in\w+|sonstig\w*|ander\w*|other|any|akekolvek|jakekoliv|andre)\s+)?$'
+# a line that ends in the middle of a phrase, so the next one belongs to it
+unfinished: '\b(ani|alebo|nebo|ci|oder|noch|or|eller|to|es|das|det|it|ein\w*|der|die|den|the|a|an|o|z|zo|aus|from|fra)$'
+# "bez krabice prasknuté sklo": what is missing is an extra, the damage is real
+lacks_extra: '\b(bez|ohne|uden|without|no|kein\w*|ziadn\w*|nema\w*|ingen)\s+(\w+\s+)?(zubehor|prislusenst|tilbehor|kryt|hull|puzdr|pouzdr|krabic|obal|nabija|nabije|kabel|doklad|faktur|blocik|zaruk|ovp|verpackung|rechnung|karton|ladegerat|ladekabel|garantie|box|charger|receipt|warranty|kvittering)\w*\s+((je|ist|is|er)\s+)?$|\b(nemam\w*|hab\w*( ich| wir)? nicht|har( jeg)? ikke)\s*\n\s*$'  # "Nabíjačku nemám / prasknutý displej"
+# a small word between a line break and what is denied: "nie je / to 128 GB"
+filler: '\s*(to|es|das|ein\w*|a|an|the|it|any|jeglich\w*|akehokolvek|akejkolvek|akychkolvek|jakehokoliv|jakekoliv|verzi\w*|verze|version|model\w*)\s+$'
+# checklist questions: "bez" denies only the next word, so "bez krabice menený displej" stays a question
+denies_next: '\b(bez|ohne|kein\w*|ziadn\w*|nema\w*|no|without|uden|ingen)\s+(jeglich\w*\s+|any\s+|akehokolvek\s+)?$|\b(nie|nie je|nie su|neni|nejsou|nebol\w*|nebyl\w*|nejde o|nicht|not|ikke|nikdy|never)\s+((?!(ale|but|aber|men|avsak|jedoch|sondern)\b)\w+\s+){0,2}$'
+not_new: '\b(ako|jako|jak|wie|skoro|takmer|temer|fast|som|like|as|najdeni|noveho?)\s+(uplne\s+)?$'
+new: '\b(nerozbalen\w*|neotvoren\w*|neotevren\w*|zapecaten\w*|originalverpackt\w*|versiegelt\w*|ungeoffnet\w*|nagelneu\w*|brand new|sealed|uabnet)\b'
+# "nový" describes the item unless a part or the price follows it, or a part precedes a trailing "neu"
+new_title: '\b(novy|nova|nove|neu|neue|neues|neuer|ny|new)\b(?!\s+(bater|batter|akku|cen[au]|preis|pris|price|displ|display|kryt|obal|sklo|skl[ao]|puzdr|pouzdr|nabij|kabel|skaerm|screen|glas|hulle|case|cover|ram\b|verzi|foto|york))'
+part_before: '(bateri\w*|batteri\w*|battery|akku|displej|display|cena|preis|pris|sklo|kryt|obal|skaerm|glas)\s+$'
+open_box: '\b(rozbalen\w*|open ?box|ausgepackt\w*|ausstellungsstuck\w*|b ?ware|vystaven\w+ kus)\b'
+refurb: '\b(repasovan\w*(?!\s+(zadn|predn|skl|displ|bater|lcd|kryt))|repas|refurb\w*|renewed|generaluberholt\w*|renovovan\w*|istandsat\w*)\b'
+warranty_any: '\b(zaruk\w*|zaruc\w*|garanci\w*|garantie\w*|gewahrleistung\w*|warranty|garanti)\b'
+warranty_unit: '\b(\d{1,2})\s?-?\s?(mesiac|mesic|mesac|mes\b|monat|month|maned|rok|roc|jahr|year|ars?\b)\w{0,8}'
+# an expired warranty, the item's age, or a term that already started: the remaining months are unknown
+warranty_not: '\b(vyprsal\w*|skoncil\w*|skoncen\w*|prepadl\w*|po zaruk\w*|abgelaufen\w*|expired|udlobet|vor|pred|od|ab|seit|since|fra|siden|ago|star\w*|alt|old|gammel)\b'
+swap: '\b(vymen(im|it|ime|a)|menim|tausch\w*|bytt\w*|swap|trade) +(\w+ +){0,3}(za|gegen|for|mod|til) +((?!(moj|muj|svoj|svuj|mein|my|min)\w*\b)\w+ +){0,3}$'  # "za iPad môj iPhone": the iPhone is what they give
+# far looser: a model named after it may be the one wanted in return, so it raises a question and hides nothing
+swap_near: '\b(vymen(im|it|ime|a|u|il\w*)|menim|tausch\w*|bytt\w*|swap|trade)\b[^.!?\n]*$'
+# only storage sizes, so hours and grams stay what they are; 64 h is a battery, 128 h is not
+gb_typo: '(?<!\d)(64(?=\s?[a-z]{2})|128|256|512|1024|2048)\s?(gh|hb|bg|gv|gn|gm|vb|fb|bb|gbb|ggb|giga\w{0,5}|g|h|b)\b'
+storage: '(?<![\d.,])(64|128|256|512|1024|2048)(?![\d.,]*\d)'
+packaging: ' (obal|krabic|kraban|karton|verpackung|ovp|emballage|aeske|packag|box)\w*\b(?! (je |ist |is )?(v cene|v baleni|sucast|dabei|vorhanden|inkl|incl|medfolg|gratis|zadarmo))'

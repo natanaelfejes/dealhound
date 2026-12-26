@@ -1,0 +1,8 @@
+split: tuning
+markets: [sk, cz]
+sites: [bazos_sk, bazos_cz, sbazar, facebook_sk]
+window: [250, 350]  # EUR, for the program and for the person alike
+request: >-
+  I want to buy a used or new Samsung Galaxy S24 (the plain one, not Plus, Ultra or FE) with 256 GB, up to 480 €. Slovakia and Czechia.
+rule: >-
+  Samsung Galaxy S24, the base model (SM-S921), with 256 GB. Working; scratches or a cracked back are fine, a faulty or cracked display is not. Not locked to an account. When the ad does not state the capacity, it is "unclear".

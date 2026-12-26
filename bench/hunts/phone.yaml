@@ -1,0 +1,49 @@
+queries:
+  sk:
+  - s24
+  - galaxy s 24
+  cz:
+  - s24
+  - galaxy s 24
+markets:
+- sk
+- cz
+conditions:
+- new
+- open_box
+- refurb
+- used
+budget_eur:
+  min: 150.0
+  max: 480.0
+  stretch_pct: 10
+zones:
+- name: Bratislava
+  lat: 48.15
+  lon: 17.11
+  radius_km: 80
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 3
+price_split: false
+require:
+- \bs\W?24\b
+reject:
+- s\W?24\W*(ultra|plus|fe)\b
+- \bs\W?24\+(?!\w)
+- \b(128|512)\s*gb
+- \b(8|12)\s*/\s*(128|512)\b
+- \b1\s*tb\b
+- ^\W*(obal|puzdro|pouzdro|kryt|zadny kryt|zadni kryt|ochrann\w*|tvrzen\w*|folia|folie|sklo|nabijack\w*|nabijeck\w*|displej|bateri\w*|krabica|krabice)\b
+expect:
+- '256'
+exclude_groups:
+- accessories
+- broken
+- wanted
+checklist: generic
+value:
+  horizon_years: 3
+max_details: 8
+max_requests: 25

@@ -1,0 +1,56 @@
+queries:
+  sk:
+  - sedačka
+  - sedacia súprava
+  - gauč
+  - rohovka
+  at:
+  - couch
+  - sofa
+  - ecksofa
+  - wohnlandschaft
+markets:
+- sk
+- at
+conditions:
+- new
+- open_box
+- refurb
+- used
+budget_eur:
+  min: 30.0
+  max: 300.0
+  stretch_pct: 10
+zones:
+- name: Bratislava
+  lat: 48.1486
+  lon: 17.1077
+  radius_km: 60
+- name: Wien
+  lat: 48.2082
+  lon: 16.3738
+  radius_km: 60
+home: sk
+allow_shipping_private: false
+allow_shipping_shop: true
+max_pages: 3
+price_split: false
+require: []
+reject:
+- autosedack|detsk\w* sedack|sedack\w* (na bicykel|do auta|do vane)|kindersofa|kindercouch
+- ^\W*(potah\w*|poťah\w*|navlek\w*|obliecka|prehoz|bezug|bezuge|husse\w*|uberwurf|kissen|vankus\w*|couchtisch|sofatisch|stolik)\b
+- nerozklad|(ohne|keine) (schlaf|bett)funktion|bez (funkcie )?(rozkladu|spania)
+- ohne (bettkasten|stauraum)|bez ulozn
+expect:
+- rozklad|na spanie|schlaf|bettfunktion|ausziehbar
+- ulozn|bettkasten|stauraum|staufach
+- roh|\beck|\bl\W?form|wohnlandschaft|\bu\W?form
+exclude_groups:
+- accessories
+- broken
+- wanted
+checklist: generic
+value:
+  horizon_years: 3
+max_details: 8
+max_requests: 25

@@ -1,0 +1,18 @@
+[
+ {
+  "name": "A",
+  "email_id": "1",
+  "phone": "",
+  "message": "V poriadku",
+  "type": "positive",
+  "from": "Tue, 21 Jul 2026 16:47:53 +0200"
+ },
+ {
+  "name": "B",
+  "email_id": "2",
+  "phone": "",
+  "message": "Neposlal",
+  "type": "negative",
+  "from": "Tue, 30 Jun 2026 13:59:16 +0200"
+ }
+]

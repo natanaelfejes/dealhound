@@ -1,0 +1,8 @@
+split: held_out
+markets: [cz, at, de]
+sites: [bazos_cz, willhaben, kleinanzeigen]
+window: [250, 400]  # EUR, for the program and for the person alike
+request: >-
+  I am looking for the Sigma 18-50mm f/2.8 DC DN lens for Sony E, up to 480 €. Czechia, Austria, Germany.
+rule: >-
+  Sigma 18-50 mm f/2.8 DC DN Contemporary with Sony E mount, working. No version for Fujifilm X, L-mount or Canon RF, no older Sigma 18-50 for SLRs. No filter, hood or cap. No set with a camera body. Without a stated mount it is "unclear".

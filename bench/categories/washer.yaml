@@ -1,0 +1,8 @@
+split: tuning
+markets: [sk, cz, at]
+sites: [bazos_sk, sbazar, willhaben]
+window: [150, 250]  # EUR, for the program and for the person alike
+request: >-
+  I am looking for a Bosch front-loading washing machine for 8 or 9 kg, working, up to 350 €. Slovakia, Czechia and Austria.
+rule: >-
+  A free-standing Bosch washing machine, front-loading, 8 or 9 kg, working. No washer-dryer, no dryer, no built-in one, none for parts. When the ad does not state the capacity and the model number does not reveal it, it is "unclear".

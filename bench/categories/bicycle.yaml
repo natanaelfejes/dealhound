@@ -1,0 +1,8 @@
+split: tuning
+markets: [sk, at, dk, de]
+sites: [bazos_sk, willhaben, dba, kleinanzeigen]
+window: [900, 950]  # EUR, for the program and for the person alike
+request: >-
+  I am looking for a gravel bike, frame size 56 or L, disc brakes, 600 to 1200 €. Slovakia, Austria, Denmark, Germany.
+rule: >-
+  A complete, rideable gravel bike for adults, frame 56 cm (55–57) or L, disc brakes. No e-bike, no bare frame, no cyclocross or road bike unless the seller calls it gravel. Without a stated size it is "unclear".

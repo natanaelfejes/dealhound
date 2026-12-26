@@ -1,0 +1,48 @@
+{
+ "id": "1000",
+ "from": "Thu, 24 Dec 2026 15:25:43 +0100",
+ "status": "active",
+ "topped": true,
+ "title": "iPhone 16 Pro vzorka 0",
+ "description": "Telefón je plne funkčný. Batéria: 100%. Záruka 12 mesiacov.",
+ "price_formatted": "19 999 Kč",
+ "currency": "CZK",
+ "price": "19999",
+ "price_type": "EXACT",
+ "name": "Predajca",
+ "phone": "",
+ "phone_id": "111",
+ "email_id": "222",
+ "zip_code": "170 00",
+ "locality": "Praha",
+ "latitude": "50.1",
+ "longitude": "14.4",
+ "category": {
+  "id": "439",
+  "title": "Apple",
+  "url": "apple"
+ },
+ "url": "https://mobil.bazos.cz/inzerat/1000/vzorka.php",
+ "top_possible": "true",
+ "top_total": "2",
+ "top_limit": "21",
+ "topped_for_days": "13",
+ "action_possible": "false",
+ "views": "146",
+ "section": {
+  "id": "MO",
+  "title": "Mobily",
+  "url": "mobil",
+  "image": "https://www.bazos.cz/obrazky/api/mobil.png"
+ },
+ "images": [
+  "https://www.bazos.cz/img/1/0/1000.jpg?t=1",
+  "https://www.bazos.cz/img/2/0/1000.jpg?t=1"
+ ],
+ "image_thumbnail": "https://www.bazos.cz/img/1t/0/1000.jpg",
+ "image_thumbnail_width": "1200",
+ "image_thumbnail_height": "1200",
+ "favourite": "false",
+ "user_ads_count": "26",
+ "user_reviews_count": "3"
+}

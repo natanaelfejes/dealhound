@@ -1,0 +1,12 @@
+# What a trader owes a consumer by law, in months. Checked on 24 Dec 2026.
+# Used only where the offer does not state a warranty. used also covers open-box and refurbished goods:
+# the cut to 12 months has to be agreed, so this is the careful guess.
+unknown: the legal warranty of this country is unknown to us, ask the seller
+trader: legal minimum, check that the seller is a registered business
+private: a private seller gives no warranty; check the receipt for one from the maker or the first shop, it may not pass on to you
+countries:
+  sk: {new: 24, used: 12, source: "https://www.zakonypreludi.sk/zz/1964-40"}           # OZ § 619, 620
+  cz: {new: 24, used: 12, source: "https://www.zakonyprolidi.cz/cs/2012-89"}           # OZ § 2165, 2168
+  at: {new: 24, used: 12, source: "https://www.oesterreich.gv.at/de/themen/gesetze_und_recht/verbraucherschutz/Gew%C3%A4hrleistung-und-Verbraucherschutz"}
+  de: {new: 24, used: 12, source: "https://www.gesetze-im-internet.de/bgb/__476.html"}  # the cut needs separate consent
+  dk: {new: 24, used: 24, source: "https://taenk.dk/raadgivning-og-rettigheder/reklamationsret-10-vigtige-regler"}  # a consumer organisation, not the text of the law

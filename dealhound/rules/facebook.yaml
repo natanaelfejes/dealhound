@@ -1,0 +1,34 @@
+# Towns Facebook Marketplace can search around (65 km). id = the word or number in its address.
+# Numbers and coordinates: Wikidata P1997 and P625, 25 Dec 2026. A town it does not know silently becomes San Francisco.
+- {name: Bratislava, market: sk, id: bratislava, lat: 48.15, lon: 17.11}
+- {name: Nitra, market: sk, id: "108680225823087", lat: 48.31, lon: 18.09}
+- {name: Žilina, market: sk, id: zilina, lat: 49.22, lon: 18.74}
+- {name: Košice, market: sk, id: kosice, lat: 48.72, lon: 21.25}
+- {name: Prague, market: cz, id: prague, lat: 50.09, lon: 14.42}
+- {name: Plzeň, market: cz, id: plzen, lat: 49.75, lon: 13.38}
+- {name: Liberec, market: cz, id: "110597075635189", lat: 50.77, lon: 15.05}
+- {name: Hradec Králové, market: cz, id: "103100173064211", lat: 50.21, lon: 15.83}
+- {name: Brno, market: cz, id: "107645375935528", lat: 49.2, lon: 16.61}
+- {name: Olomouc, market: cz, id: "106109129428827", lat: 49.59, lon: 17.25}
+- {name: Ostrava, market: cz, id: "115991601744422", lat: 49.84, lon: 18.29}
+- {name: Vienna, market: at, id: vienna, lat: 48.21, lon: 16.37}
+- {name: Linz, market: at, id: "106242929412108", lat: 48.31, lon: 14.29}
+- {name: Graz, market: at, id: "109859345710059", lat: 47.07, lon: 15.44}
+- {name: Salzburg, market: at, id: salzburg, lat: 47.8, lon: 13.05}
+- {name: Klagenfurt, market: at, id: "111878055496376", lat: 46.62, lon: 14.3}
+- {name: Innsbruck, market: at, id: "114596688557481", lat: 47.27, lon: 11.39}
+- {name: Copenhagen, market: dk, id: copenhagen, lat: 55.68, lon: 12.57}
+- {name: Odense, market: dk, id: "110637728959835", lat: 55.4, lon: 10.38}
+- {name: Aarhus, market: dk, id: "115061638506051", lat: 56.16, lon: 10.21}
+- {name: Aalborg, market: dk, id: "115508518460266", lat: 57.05, lon: 9.92}
+- {name: Esbjerg, market: dk, id: "106539502715833", lat: 55.47, lon: 8.45}
+- {name: Berlin, market: de, id: berlin, lat: 52.52, lon: 13.38}
+- {name: Hamburg, market: de, id: "114829128532877", lat: 53.55, lon: 10.0}
+- {name: Hannover, market: de, id: "110081962354501", lat: 52.37, lon: 9.74}
+- {name: Dortmund, market: de, id: "105758929457093", lat: 51.51, lon: 7.47}
+- {name: Cologne, market: de, id: "115735848437200", lat: 50.94, lon: 6.96}
+- {name: Frankfurt, market: de, id: "110221372332205", lat: 50.11, lon: 8.68}
+- {name: Leipzig, market: de, id: "110313098992271", lat: 51.34, lon: 12.37}
+- {name: Nuremberg, market: de, id: "103976586304604", lat: 49.45, lon: 11.08}
+- {name: Stuttgart, market: de, id: "112089218817486", lat: 48.78, lon: 9.18}
+- {name: Munich, market: de, id: munich, lat: 48.15, lon: 11.58}
