@@ -18,10 +18,11 @@ TERMS = {k: re.compile(v) for k, v in
          yaml.safe_load((Path(__file__).parent / "rules" / "terms.yaml").read_text(encoding="utf8")).items()}
 
 
+GUESSED = "maybe a misspelled name"
 FROM_TEXT = "text of the ad"  # warranty_source when only the ad claims it
 HARD = ("outside your zones", "place unknown", "shop:", "above the ceiling")  # the user's own limits: they bind agent verdicts too
 CONFIRM = {"place": ("outside your zones", "place unknown"),  # what an agent can settle, and what it clears
-           "variant": ("not stated", "model only in the text", "text contains a rejected word", "rejected word in the title", "mistyped capacity", "other capacity"),
+           "variant": ("not stated", "model only in the text", "text contains a rejected word", "rejected word in the title", "mistyped capacity", "other capacity", GUESSED),
            "ask": ("ask about",), "copy": ("maybe the same ad",)}
 SIZES = [f"{n} gb" for n in (64, 128, 256, 512, 1024, 2048)] + ["1 tb", "2 tb"]
 OPENING = 120  # an ad names what it sells in its first words; later on it names swaps, chips and the seller's next phone
@@ -247,7 +248,6 @@ def shop(row, hunt):
 
 MUTE = "the title does not say what it is"
 UNCHECKED = "not checked, read it"
-GUESSED = "maybe a misspelled name"
 
 
 def check(row, hunt, median=None):

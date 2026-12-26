@@ -321,8 +321,8 @@ def write(con, hunt, slug, hunt_dir, scope=None):
             + "".join(f"<li>{e(x)}</li>" for x in lines) + "</ul><div class=pics>"
             + "".join(f"<img loading=lazy src=\"../{e(p)}\" alt=\"Photo {k}\">" for k, p in enumerate(pics, 1)) + "</div></article>")
     tail = []
-    for title, items in (("Beaten by another offer in everything", [f"{i['row']['id']} {quoted(i['row']['title'])}, {money(i['row'])}: better is {i['by']}" for i in data["dominated"]]),
-                         ("Breaks hunt.yaml, so left out of the ranking", [f"{r['id']} {quoted(r['title'])}, {money(r)}: {'; '.join(json.loads(r['reasons']))}" for r in data["barred"]]),
+    for title, items in (("Beaten by another offer in everything", [f"{i['row']['id']} {quoted(i['row']['title'])}, {money(i['row'])}: better is {i['by']}{doubt(i['row'])}" for i in data["dominated"]]),
+                         ("Breaks hunt.yaml, so left out of the ranking", [f"{r['id']} {quoted(r['title'])}, {money(r)}: {'; '.join(json.loads(r['reasons']))}{doubt(r)}" for r in data["barred"]]),
                          ("Waiting to be judged", [f"{i['row']['id']} {quoted(i['row']['title'])}, {money(i['row'])}{doubt(i['row'])}" for i in data["pending"][:15]]
                           + ([f"and {len(data['pending']) - 15} more"] if len(data["pending"]) > 15 else [])),
                          ("Just past a zone, rejected only for the distance", [opens(f"{r['id']} {quoted(r['title'])}, {money(r)}, {r['location'][:40]}: {'; '.join([distance(r), *json.loads(r['flags'])])}", r) for r in data["near"]]

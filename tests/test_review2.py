@@ -174,3 +174,97 @@ def test_a_contestant_cannot_add_program_code(tmp_path):
     for c in (a, b):
         assert c[c.index("--disallowedTools") + 1] == "mcp__browser__browser_run_code_unsafe"
         assert c[c.index("--max-budget-usd") + 1] == "15"
+
+
+def test_the_check_command_survives_a_used_up_limit(monkeypatch, capsys):
+    class Site:
+        prices, name, currency, market = (), "x", "EUR", "sk"
+
+        def __init__(self, full):
+            self.full = full
+
+        def places(self, hunt):
+            return []
+
+        def search(self, *a):
+            if self.full:
+                raise http.CapReached("the hour is used up")
+            return []
+    monkeypatch.setattr(cli, "REGISTRY", {"full": lambda: Site(True), "free": lambda: Site(False)})
+    monkeypatch.setattr(cli, "MARKETS", {"sk": ["full", "free"]})
+    monkeypatch.setattr("sys.argv", ["deals", "check"])
+    try:
+        cli.command()
+    except SystemExit:
+        pass
+    out = capsys.readouterr()
+    assert "the hour is used up" in out.out and "free: reads" in out.out and "unpack" not in out.err
+
+
+def test_sellers_left_out_by_details_do_not_reload_every_ad(world, monkeypatch):  # noqa: F811
+    p, run, con, d = world
+    many(p, 75)
+    good, read = p.detail, []
+
+    def detail(x):
+        read.append(x)
+        return good(x)
+    p.detail = detail
+    monkeypatch.setattr(type(p), "seller", lambda self, ad: {}, raising=False)
+    run(details=True) if con().execute("SELECT count(*) FROM listings").fetchone()[0] else run()
+    c = con()
+    for (key,) in c.execute("SELECT key FROM sellers").fetchall():
+        c.execute("UPDATE sellers SET data='{}' WHERE key=?", (key,))
+    c.execute("UPDATE listings SET seller_key=id")
+    c.commit()
+    read.clear()
+    run()
+    assert len(read) <= cli.EXTRAS
+    monkeypatch.setattr(type(p), "seller", cli.BaseProvider.seller)
+    read.clear()
+    run()
+    assert not read
+
+
+def test_a_full_hour_is_not_blamed_on_the_hunts_own_setting(world, capsys, monkeypatch):  # noqa: F811
+    p, run, con, d = world
+    many(p, 5)
+
+    def detail(x):
+        e = http.CapReached("used up")
+        e.until = time.time() + 60
+        raise e
+    p.detail = detail
+    plain = cli.load
+    monkeypatch.setattr(cli, "load", lambda *a: plain(*a) | {"max_requests": 400})
+    capsys.readouterr()
+    run()
+    line = next(x for x in capsys.readouterr().out.splitlines() if "still unread" in x)
+    assert "--wait" in line and "max_requests" not in line
+
+
+def test_an_agent_can_settle_a_guessed_name():
+    assert f"{filters.GUESSED}, check: x".startswith(filters.CONFIRM["variant"])
+
+
+def test_diff_does_not_wait_in_an_app_either():
+    with pytest.raises(ValueError, match="without --wait"):
+        mcp.deals(["diff", "bike", "--details", "--wait"])
+
+
+def test_an_unchecked_ad_says_so_where_its_text_is_read(world, capsys, monkeypatch):  # noqa: F811
+    p, run, con, d = world
+    run()
+    monkeypatch.setattr(cli, "refilter", lambda *a: None)  # it would set the flags anew
+    c = con()
+    c.execute("UPDATE listings SET flags=? WHERE id='bazos_sk:1'", (json.dumps([f"{filters.UNCHECKED}: slow"]),))
+    c.commit()
+    capsys.readouterr()
+    cli.cmd_read(cli.argparse.Namespace(slug="h", skip=0, limit=40, markets=None, conditions=None))
+    assert filters.UNCHECKED in capsys.readouterr().out
+
+
+def test_a_run_is_not_started_where_a_contestant_would_read_instructions(tmp_path):
+    (tmp_path / "CLAUDE.md").write_text("x", encoding="utf8")
+    with pytest.raises(SystemExit, match="CLAUDE.md"):
+        compare.clean(tmp_path / "runs")

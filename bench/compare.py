@@ -48,6 +48,12 @@ def environment(who, program, home):
     return env
 
 
+def clean(out):
+    """Claude Code reads CLAUDE.md of every folder above the one it starts in."""
+    if found := [str(f) for d in (out, *out.parents) for f in (d / "CLAUDE.md", d / "AGENTS.md") if f.exists()]:
+        sys.exit(f"--out lies under {found[0]}, which the contestants would read; choose another folder")
+
+
 def run(who, name, goods, program, out, ask=ASK):
     home = out / f"{name}-{who}-{time.strftime('%m%d-%H%M%S')}"
     (home / "work").mkdir(parents=True)
@@ -81,6 +87,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", type=pathlib.Path, required=True)
     ap.add_argument("--sites", help="ask for every ad on these sites (coverage.md) instead of the five best offers")
     a = ap.parse_args()
+    clean(a.out.resolve())
     home, r = run(a.who, a.name, a.goods, a.program.resolve(), a.out.resolve(), EVERY.replace("{sites}", a.sites) if a.sites else ASK)
     print(home, json.dumps({k: v for k, v in r.items() if k != "answer"}, ensure_ascii=False), sep="\n")
     sys.exit(not r["finished"])

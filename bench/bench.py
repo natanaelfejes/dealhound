@@ -182,7 +182,7 @@ def rest(cat):
     from dealhound.providers import REGISTRY
     recording(http, DATA / cat / "rest.jsonl")
     settings = yaml.safe_load((live / "hunt.yaml").read_text(encoding="utf8"))
-    settings |= {"max_details": max(unread.values()), "max_requests": min(300, max(unread.values()) + 10)}  # a deleted ad costs two, a renamed one three; 300 is the most a run may have, repeat for more
+    settings |= {"max_details": max(unread.values()), "max_requests": min(300, max(unread.values()) + 10)}  # a deleted ad costs two, a renamed one three; at most 300 at once, repeat for more
     (live / "hunt.yaml").write_text(yaml.safe_dump(settings, allow_unicode=True), encoding="utf8")
     if not first.exists():  # a reading that was cut short goes on
         shutil.copytree(shown, first)
