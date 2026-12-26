@@ -1,0 +1,10 @@
+split: held_out
+markets: [sk, cz, at, dk]
+sites: [bazos_sk, bazos_cz, sbazar, willhaben, dba]
+window: [20, 60]  # EUR, for the program and for the person alike
+search: 90  # requests per site for the search; the pages per word are the settings' own
+details: 200  # texts read per site
+request: >-
+  I want a Fjällräven Kånken backpack for an adult, the classic size or the Laptop version, used or new, up to 60 €. Slovakia, Czechia, Austria, Denmark. Where it is does not matter, I will arrange the transport.
+rule: >-
+  A usable Fjällräven Kånken backpack in the classic size (16 l) or a Laptop version (13", 15", 17"), any colour and any edition such as Re-Kånken or No. 2. No Kånken Mini, Kids or Sling, no totes, hip packs, pouches or other Kånken bags that are not a backpack, no other Fjällräven backpack, no copies. No straps, seat pads or covers alone. Wear and stains are fine; torn or with a broken zip is not usable. Place and delivery do not matter. A Kånken backpack whose size the ad neither states nor hints at counts as the classic size.
