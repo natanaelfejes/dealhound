@@ -72,7 +72,7 @@ Without an agent you read the ads and record the verdicts yourself; `deals --hel
 
 ## Does it miss good ads?
 
-On six sites it brought back **1,090 of 1,107** matching ads, 98.5 %. On Kleinanzeigen it failed: 122 of 420.
+On six sites it brought back **1,090 of 1,107** matching ads, 98.5 %. On Kleinanzeigen it failed: 218 of 419.
 
 An AI agent went through the same sites in a browser on the same day and wrote down every ad that could fit, for ten kinds of goods the program was never tuned on. Two other models judged the ads without knowing who had found them.
 
@@ -84,11 +84,11 @@ An AI agent went through the same sites in a browser on the same day and wrote d
 | DBA | 112 | 111 |
 | Sbazar | 62 | 56 |
 | Facebook, Slovakia only | 35 | 35 |
-| **Kleinanzeigen** | **420** | **122** |
+| **Kleinanzeigen** | **419** | **218** |
 
 - **Kleinanzeigen:** most of the lost ads were found but never opened. A search for a Switch OLED left 1,375 ads to read, and the test allowed 120. At the default limit of 300 requests a day that takes five days, so narrow the price or the area on a site this big.
 - **Ads without a model name** are the blind spot. The program searches by name, so "Dyson vacuum cleaner" does not come up when you ask for a V11. Such ads are not in the numbers above, because nobody can tell whether they fit.
-- **Several readings:** some of these ads were only read in a second run. The newest version reads on by itself, but it has not been measured.
+- **Several readings:** some of these ads were only read in a second or third run. The newest version reads on by itself, but it has not been measured.
 - **Facts:** the price was copied correctly in all 1,863 ads we compared.
 
 No person judged the ads. [Method, every category and what the numbers do not say](bench/README.md)
