@@ -254,7 +254,7 @@ def refilter(con, hunt):
         source = r["warranty_source"] or (FROM_TEXT if months else "")
         r |= {"condition": guess, "warranty_months": months, "warranty_source": source}
         try:
-            found = None if r["id"] in slow else slow.guard(r["id"], lambda: filters.check(r, hunt, mid))
+            found = slow.guard(r["id"], lambda: filters.check(r, hunt, mid))
             bad, flags = found or filters.check(r, hunt | filters.UNREAD, mid)
             if not found:
                 flags.append(f"not checked, read it: {slow[r['id']]}")
@@ -454,10 +454,12 @@ def cmd_run(args, providers=None, rates=None):
             hits[name].add(item.id)
             if name in LEADS:
                 title = filters.norm(item.title)
+                told = item.id in slow
                 why = slow.guard(item.id, lambda: [f"title lacks: {q}" for q in hunt["require"] if not filters.user(q, title)]
                                  + [f"rejected word in the title: {q}" for q in hunt["reject"] if filters.user(q, title)])
                 if why is None:
-                    print(f"! {name}: shop offer not checked, open it yourself: {db.quote(item.title)} {db.one_line(item.url)} ({slow[item.id]})")
+                    if not told and not (item.price and item.price > hi * rates[item.currency]):
+                        print(f"! {name}: shop offer not checked, open it yourself: {db.quote(item.title)} {db.one_line(item.url)} ({slow[item.id]})")
                     if not db.get(con, item.id):
                         continue
                 if why and item.price and item.price <= hi * rates[item.currency]:
@@ -797,6 +799,7 @@ def cmd_seller(args):
     hunt = load(args.slug)
     _, con = opened(args.slug)
     rows, sites, blocked, asked = [existing(con, i) for i in args.ids], {}, set(), set()
+    slow = filters.Slow()
     for r in rows:
         key, site = r["seller_key"], r["platform"]
         s = db.seller(con, key)
@@ -830,7 +833,7 @@ def cmd_seller(args):
         if not s.get("ads_at"):
             print(f"{r['id']}: not found out, see the item of the same seller above")
             continue
-        ads, slow = s["other_ads"], filters.Slow()
+        ads = s["other_ads"]
         alike = slow.guard(key, lambda: filters.similar([a["title"] for a in ads], hunt))
         print(f"{r['id']}: the seller has {len(ads)}{' or more' if len(ads) == 50 else ''} ads, "
               f"similar: {f'not checked, {slow[key]}' if alike is None else alike}; `deals show` lists them")

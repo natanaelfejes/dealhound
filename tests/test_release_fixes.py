@@ -391,3 +391,33 @@ def test_parallel_settings_keep_every_version(tmp_path, monkeypatch):
         answers = list(pool.map(lambda t: mcp.settings("bike", t), texts[1:]))
     assert answers == texts[1:]
     assert sorted(f.read_text(encoding="utf8") for f in (tmp_path / "bike").glob("hunt.yaml*")) == sorted(texts)
+
+
+def test_one_seller_named_twice_costs_one_timeout_and_the_third_seller_refuses(world, monkeypatch, capsys):
+    _, run, con, d = world
+    run()
+    monkeypatch.setattr(filters, "SLOW", .05)
+    c = con()
+    c.execute("UPDATE listings SET seller_key='s0', title='aaa'")
+    sellers(c, SLOWED, SLOWED, SLOWED)
+    text = json.loads((d / "hunt.yaml").read_text(encoding="utf8"))
+    (d / "hunt.yaml").write_text(json.dumps(text | {"require": [EVIL]}), encoding="utf8")
+    looks, real = [], filters.similar
+    monkeypatch.setattr(filters, "similar", lambda *a: looks.append(1) or real(*a))
+    monkeypatch.setattr(cli, "refilter", lambda *a: None)
+    cli.cmd_seller(cli.argparse.Namespace(slug="h", ids=["bazos_sk:1", "bazos_sk:2"]))
+    assert len(looks) == 1 and capsys.readouterr().out.count("similar: not checked") == 2
+    for i in range(3):
+        c.execute("UPDATE listings SET seller_key=? WHERE id=?", (f"s{i}", f"bazos_sk:{i + 1}"))
+    c.commit()
+    with pytest.raises(filters.SlowPattern):
+        cli.cmd_seller(cli.argparse.Namespace(slug="h", ids=["bazos_sk:1", "bazos_sk:2", "bazos_sk:3"]))
+
+
+def test_an_unchecked_new_offer_is_named_once_and_only_within_the_price(slowed, monkeypatch, capsys):
+    p, run, *_ = slowed
+    monkeypatch.setattr(cli, "LEADS", {"bazos_sk"})
+    p.ads |= {"8": (SLOWED, 99_999, "EUR"), "9": (SLOWED, 500, "EUR")}
+    run()
+    out = capsys.readouterr().out
+    assert out.count("https://www.bazos.sk/9") == 1 and "https://www.bazos.sk/8" not in out

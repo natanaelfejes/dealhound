@@ -86,7 +86,9 @@ class Slow(dict):
         self.most = min(3, total)
 
     def guard(self, key, look):
-        """What look() finds, or None when a pattern was too slow; self[key] then says which."""
+        """What look() finds, or None when a pattern was too slow; self[key] then says which. The same key is not tried again."""
+        if key in self:
+            return None
         try:
             return look()
         except SlowPattern as e:
