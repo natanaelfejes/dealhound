@@ -120,7 +120,7 @@ Only per question and only against B: A has to win in all three requests, compar
 | E, Gemini chat | under 1 | not shown | not shown | 1, from a search snippet |
 | C, Gemini Deep Research | – | – | – | two attempts stayed at "Generating research plan" |
 
-Here dealhound was slower and dearer, and its first pick was the same ad as B's. Ten of the 15.5 minutes were the trial run, which asked every shop for every search word. That is fixed (`0967263`), so the counted runs use a newer version than the rehearsal. The links and facts of these answers were not scored.
+Here dealhound was slower and dearer, and its first pick was the same ad as B's. Ten of the 15.5 minutes were the trial run, which asked every shop for every search word. That is fixed (`1714ac6`), so the counted runs use a newer version than the rehearsal. The links and facts of these answers were not scored.
 
 ## What went wrong
 - **The plan was changed on the way.** To save usage it was cut from 18 runs to 4 when one B result was known, and put back to 18 after that same single result. D, planned for all three requests, ran for two.
