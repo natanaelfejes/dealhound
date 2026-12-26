@@ -220,7 +220,7 @@ class Log:
             # the one that has to grow old before there is room again
             row = self.ask("SELECT at FROM requests WHERE site=? AND at>? AND at<=? ORDER BY at DESC LIMIT 1 OFFSET ?", self.site, now - span, now, most - 1)
             if row:
-                e = CapReached(f"the limit of {most} requests {words} is used up, go on after {time.strftime('%d. %m. %H:%M', time.localtime(row[0] + span + 60))}; the user may change it with {name}")
+                e = CapReached(f"the limit of {most} request{'s' * (most != 1)} {words} is used up, go on after {time.strftime('%d. %m. %H:%M', time.localtime(row[0] + span + 60))}; the user may change it with {name}")
                 e.until = row[0] + span + 60
                 raise e
 

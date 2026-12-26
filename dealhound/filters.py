@@ -246,6 +246,7 @@ def shop(row, hunt):
 
 
 MUTE = "the title does not say what it is"
+UNCHECKED = "not checked, read it"
 
 
 def check(row, hunt, median=None):

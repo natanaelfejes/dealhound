@@ -266,7 +266,7 @@ def refilter(con, hunt):
             found = slow.guard(r["id"], lambda: filters.check(r, hunt, mid))
             bad, flags = found or filters.check(r, hunt | filters.UNREAD, mid)
             if not found:
-                flags.append(f"not checked, read it: {slow[r['id']]}")
+                flags.append(f"{filters.UNCHECKED}: {slow[r['id']]}")
         except filters.SlowPattern:
             raise
         except Exception as e:  # one ad nobody expected must not hide all the others
@@ -305,7 +305,7 @@ def refilter(con, hunt):
         found = slow_offers.guard(r["id"], lambda: filters.shop(r, hunt)) or filters.shop(r, hunt | filters.UNREAD)
         bad, flags = ([x for x in xs if not x.startswith(settled(r))] for xs in found)
         if r["id"] in slow_offers:
-            flags.append(f"not checked, read it: {slow_offers[r['id']]}")
+            flags.append(f"{filters.UNCHECKED}: {slow_offers[r['id']]}")
         db.update(con, r["id"], reasons=json.dumps(bad, ensure_ascii=False), flags=json.dumps(flags, ensure_ascii=False))
     # the cheapest copy stays: a repost at a lower price must not hide behind the first ad
     seen, copies, first, extra, group, same = [], {}, {}, {}, {}, {}
