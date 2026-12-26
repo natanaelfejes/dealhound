@@ -59,9 +59,24 @@ No offer was clearly wrong on either side. In the four cases that are missing ab
 **Not measured yet:** requests to the sites, and the second run three days later.
 
 ## Second round: a quick search
-Planned on 26 December 2026, after the results above and before its first run. The version tagged `quick-freeze` has `deals run --quick` (one page per query, the ten cheapest texts per site) and a short guide for requests like these, so this tests a change made because of the loss above. New goods, never used for tuning: **a used or new projector for films at home, Full HD, up to 250 euros**, and **a car roof box of at least 400 litres, up to 200 euros**. Same request text, model, effort and rules, by the corrected runner. Three runs of A and three of B for each, in the order A B B A A B. Paid by API credit, at most 15 USD a run.
+Run on 26 December 2026, after the loss above. An unreleased version had `deals run --quick` (one page per query, the ten cheapest texts per site) and a short guide for requests like these. The rules were written before the first run: two new requests, three runs of A and three of B for each, in the order A B B A A B, with the same request text, model, effort and corrected runner. dealhound would count as better only if it won the median of both requests in minutes, or of both in list price, without worse offers.
 
-Published: every run with minutes, tokens and list price, medians, and the same blind judging. dealhound counts as better only if it wins the median of both requests in minutes, or of both in list price, without worse offers. Otherwise the result is "no clear difference" or a loss.
+**Result: it lost, and the quick search was removed.** Request: a used or new projector for films at home, Full HD, up to 250 euros.
+
+| Run | Minutes | List price | Output tokens | Offers |
+|---|---|---|---|---|
+| A, with dealhound | 7.1 | 1.66 USD | 15,177 | 5 |
+| A | 8.9 | 1.71 USD | 12,828 | 5 |
+| A | 9.3 | 1.47 USD | 10,701 | 5 |
+| B, without | 3.7 | 1.56 USD | 23,188 | 5 |
+| B | 3.4 | 1.17 USD | 21,438 | 5 |
+| B | stopped after 32.2 | 0.80 USD until then | 15,342 | none |
+
+The median of A is 8.9 minutes and 1.66 USD. The median of B is 3.7 minutes and at most 1.56 USD, even when its unfinished run counts as the slowest and dearest.
+
+**What went wrong.** B's third run hung on one step in the browser, and then the API credit was used up. The second request, a car roof box of at least 400 litres up to 200 euros, was therefore never answered: all six runs ended at once with "Credit balance is too low". They were not repeated, because dealhound had to win both requests and had already lost the first.
+
+**Not checked:** the links and the quality of these offers. Nobody judged them, since they could no longer change the decision.
 
 **Question.** Does the same AI agent answer a purchase request better, faster or with fewer tokens when it has dealhound?
 
