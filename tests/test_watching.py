@@ -15,7 +15,7 @@ from dealhound import cli, db, filters, report
 def test_news_of_unattended_runs_wait_for_the_user(world, call, capsys):  # noqa: F811
     p, run, con, _ = world
     run(unattended=True)
-    assert "2 new, 0 cheaper, 0 dearer, 0 gone" in capsys.readouterr().out
+    assert "2 new, 0 cheaper, 0 dearer, 0 reserved or free again, 0 gone, 0 came and went" in capsys.readouterr().out
     p.ads["1"] = ("iPhone 16 Pro 256GB", 650, "EUR")
     run(unattended=True)
     assert "2 new" in capsys.readouterr().out  # still the same two: nobody has seen them
@@ -87,6 +87,110 @@ def test_an_old_ad_without_a_title_breaks_nothing(world, call):  # noqa: F811
     c.execute("UPDATE listings SET title=NULL WHERE id='bazos_sk:1'")
     c.commit()
     assert "NEW (" in call("news", "h")
+
+
+def test_a_favourite_that_gets_reserved_and_free_again_is_news(world, call):  # noqa: F811
+    p, run, con, _ = world
+    run()
+    c = con()
+    for state, word in (("reserved", "now reserved"), ("active", "free again")):
+        db.update(c, "bazos_sk:1", state=state)
+        c.commit()
+        out = call("news", "h")
+        assert "RESERVED OR FREE AGAIN (1)" in out and word in out
+        assert "RESERVED OR FREE AGAIN (0)" in call("news", "h")
+
+
+def shop(c, price=700, **kw):
+    row = dict(db.get(c, "bazos_sk:1")) | {"id": "alza_sk:9", "platform": "alza_sk", "ad_id": "9", "channel": "shop", "price": price,
+                                           "price_eur": price, "detail_at": None, "told_at": None, "url": "https://www.alza.sk/x-d9.htm"} | kw
+    c.execute(f"INSERT INTO listings({','.join(row)}) VALUES({','.join('?' * len(row))})", (*row.values(),))
+    c.commit()
+
+
+def test_a_shop_that_cuts_its_price_is_news(world, call):  # noqa: F811
+    _, run, con, _ = world
+    run()
+    c = con()
+    shop(c)
+    assert "CHEAPER (0)" in call("news", "h")  # the first look only remembers the price
+    db.update(c, "alza_sk:9", price=450, price_eur=450)
+    c.commit()
+    out = call("news", "h")
+    assert "CHEAPER (1)" in out and "alza_sk:9" in out and "(was 700 EUR)" in out
+    db.update(c, "alza_sk:9", price=460, price_eur=460)
+    c.commit()
+    assert "DEARER (0)" in call("news", "h")
+
+
+def test_what_came_and_went_between_two_looks_is_told_once(world, call):  # noqa: F811
+    p, run, _, _ = world
+    run(unattended=True)
+    p.hidden.add("1")
+    p.deleted.add("1")
+    run(unattended=True)
+    out = call("news", "h")
+    assert "CAME AND WENT (1)" in out and "bazos_sk:1" in out and "NEW (1)" in out
+    assert "CAME AND WENT (0)" in call("news", "h")
+
+
+def test_news_carry_the_link(world, call):  # noqa: F811
+    _, run, con, _ = world
+    run(unattended=True)
+    assert db.get(con(), "bazos_sk:1")["url"] in call("news", "h")
+
+
+def check(call, *args):
+    with pytest.raises(SystemExit) as e:
+        call("news", "h", *args)
+    return e.value.code
+
+
+def test_an_alert_only_for_ads_under_a_price(world, call):  # noqa: F811
+    _, run, _, _ = world
+    run(unattended=True)  # 700 EUR and about 600 EUR
+    assert check(call, "--below", "650") == 0 and check(call, "--below", "300") == 1
+
+
+def test_a_dearer_ad_is_no_alert(world, call):  # noqa: F811
+    p, run, _, _ = world
+    run()
+    p.ads["1"] = ("iPhone 16 Pro 256GB", 720, "EUR")
+    run(unattended=True)
+    assert check(call, "--check") == 1
+
+
+def test_silence_because_of_a_dead_timer_or_a_refusal_is_no_quiet_market(world, call, capsys):  # noqa: F811
+    p, run, con, _ = world
+    run()
+    c = con()
+    c.execute("UPDATE runs SET finished='2026-01-01T10:00:00+01:00'")
+    c.commit()
+    assert check(call, "--check") == 3 and "2026-01-01" in capsys.readouterr().out
+    p.block = True
+    run(unattended=True)
+    assert check(call, "--check") == 3 and "BLOCKED" in capsys.readouterr().out
+
+
+def test_the_timer_entry_is_printed_and_nothing_is_installed(world, call, monkeypatch):  # noqa: F811
+    _, _, _, d = world
+    monkeypatch.setattr(cli.shutil, "which", lambda x: "/opt/my tools/deals")
+    monkeypatch.setattr(cli.sys, "platform", "darwin")
+    out = call("schedule", "h")
+    assert "'/opt/my tools/deals' run h --unattended" in out and "crontab -e" in out and f"DEALS_HOME={d.parent}" in out
+    monkeypatch.setattr(cli.sys, "platform", "win32")
+    assert "schtasks /create" in call("schedule", "h")
+
+
+def test_a_finished_hunt_asks_the_sites_no_more(world, call, capsys):  # noqa: F811
+    p, run, con, _ = world
+    run()
+    call("done", "h")
+    p.search = None
+    assert not any((run(unattended=True) or {}).values()) and "done" in capsys.readouterr().out
+    assert con().execute("SELECT count(*) FROM runs").fetchone()[0] == 1 and "done" in call("hunts")
+    call("done", "h", "--undo")
+    assert "done" not in call("hunts")
 
 
 # --- worth the drive ---------------------------------------------------------

@@ -63,11 +63,12 @@ The program opened these ads minutes ago, so a second visit in a browser adds no
 
 ## D. Watching
 Watching pays when the user has days or weeks. Offer it once after the first audit.
-1. Ask how often to search (two to four times a day is enough) and when to report, usually once in the evening. Set it up only after a yes, and say how to stop it. Commands for each system: [watching.md](https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md). Schedule on the user's own computer: a cloud task has another address, which the sites often refuse, and it cannot see the hunt.
+1. Ask how often to search (two to four times a day is enough) and when to report, usually once in the evening. `deals schedule <slug>` prints the timer entry for this computer and installs nothing: add it only after a yes, and say how to stop it. Daily report: [watching.md](https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md). Schedule on the user's own computer: a cloud task has another address, which the sites often refuse, and it cannot see the hunt.
 2. The timer runs `deals run <slug> --unattended`. It needs no agent, and nothing it finds counts as shown.
-3. For the report: `deals news <slug> --check` only counts and ends with code 1 when there is nothing, so stop there. Otherwise `deals news <slug>` prints everything since the last look and marks it as shown. Judge NEW (B4 to B6), look at CHEAPER, then `deals report <slug>`.
+3. For the report: `deals news <slug> --check` only counts. Exit code 1 means nothing new, so stop there; 3 means the last run is old or a site refused, so tell the user instead of calling the market quiet. `--below 450` lets through only new or cheaper items up to that price. Otherwise `deals news <slug>` prints everything since the last look and marks it as shown. Judge NEW (B4 to B6), look at CHEAPER and RESERVED OR FREE AGAIN, then `deals report <slug>`.
 4. Tell the user only what changes their decision: a new item in the top three, a finalist that is gone or cheaper, an offer under WORTH THE DRIVE, a site that refused. If nothing does, one sentence.
-5. “Buy now or wait?”: `deals trend <slug>` counts how many ads come and go, where prices head and how likely an equally good one is within a week. Pass on its numbers with the days they rest on. When it says too early, say so and do not guess. It describes the past weeks and knows nothing about a coming sale or a new model.
+5. “Buy now or wait?”: `deals trend <slug>` gives only counts; the judgement is yours. Weigh how often something at least as good came, how fast those went, the price direction, and what the numbers cannot know: a coming sale, a new model, how urgently the user needs it. Give your advice as an opinion, with the counts and days behind it. No percentages of your own. When it says too early, say so.
+6. Bought? `deals done <slug>`: the timer then asks no site any more. Everything stays saved.
 
 WORTH THE DRIVE lists ads far outside the zones that are cheaper even after the drive there and back. Such a price is also what a scam looks like: check text, photos and seller before you mention it.
 

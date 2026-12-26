@@ -6,23 +6,15 @@ Your computer searches a few times a day, and your agent looks at the news once.
 
 `deals run <hunt> --unattended` searches, remembers what it found and prints only counts. It needs no AI agent, so it costs no tokens. Two to four runs a day are enough. The usual pauses and [request limits](install.md#request-limits) apply.
 
-Timers often don't know where `deals` is, so use the full path. `which deals` prints it, on Windows `where deals`.
-
-**macOS and Linux**, three times a day. Run `crontab -e` and add:
+`deals schedule my-hunt` prints the entry for your computer, with the right paths, and installs nothing. On macOS and Linux it is a line for `crontab -e`:
 
 ```
-17 8,13,19 * * * /full/path/to/deals run my-hunt --unattended >> $HOME/.dealhound/watch.log 2>&1
+17 8,13,19 * * * /full/path/to/deals run my-hunt --unattended >> /path/to/my-hunt/watch.log 2>&1
 ```
 
-Cron skips a run when the computer sleeps. The next run finds what is still online.
+On Windows it is a `schtasks` command. Cron skips a run when the computer sleeps; the next one finds what is still online.
 
-**Windows**, every six hours:
-
-```
-schtasks /create /tn "dealhound my-hunt" /sc hourly /mo 6 /tr "C:\full\path\to\deals.exe run my-hunt --unattended"
-```
-
-To stop, delete the line in `crontab -e`, or run `schtasks /delete /tn "dealhound my-hunt"`.
+When you have bought, `deals done my-hunt` stops the timer's runs from asking the sites. The hunt stays saved, and `--undo` goes on.
 
 ## 2. Let the agent report once a day
 
@@ -34,19 +26,28 @@ Press **Run now** once and allow the `deals` commands. Later runs would otherwis
 
 With another agent, ask it in the evening: "What's new in my hunt?"
 
+For your own alert, `deals news my-hunt --below 450` prints only counts and ends with one of three codes:
+
+| Exit code | Meaning |
+|---|---|
+| 0 | a new or cheaper item up to 450 € |
+| 1 | nothing |
+| 3 | nothing, but the last run is more than 36 hours old or a site refused |
+
+It marks nothing as seen. `deals news my-hunt` shows the items, with links: new, cheaper, dearer, reserved or free again, gone, and those that came and went since you last looked.
+
 ## 3. Buy now or wait?
 
-`deals trend <hunt>` answers from what the runs remembered. It asks no site.
+`deals trend <hunt>` counts what the runs remembered and asks no site. It gives no advice. Your agent weighs the numbers together with what you need.
 
 | It says | From |
 |---|---|
 | how many ads appear a day, and how many are gone | dates of the ads and of your runs |
-| how likely an equally good offer is within a week | how often one appeared so far |
-| how likely the best offer is gone within a week | how fast the other ads went |
-| whether prices fall or rise | new ads only, after 14 days and 20 ads, and only when chance is an unlikely reason |
+| how many others were at least as good as the best offer now, how many of those are gone and how fast | yearly cost, the same as in the report |
+| whether asking prices fall or rise | first price of new ads, after 14 days and 20 ads, and only when chance is an unlikely reason |
 | the lowest price a shop had | your own runs, not the shop's history before them |
 
-With less than three days between the first and the last run it says that it is too early. An ad that came and went between two runs is missing from the numbers. "Gone" means sold or withdrawn, because sites don't say which. The numbers describe the past and know nothing about a sale next week.
+With less than three days between the first and the last run it says that it is too early. An ad that came and went between two runs is missing from the numbers. "Gone" means sold, withdrawn or posted again, because sites don't say which.
 
 ## 4. Offers far away
 

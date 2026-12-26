@@ -1,4 +1,4 @@
-"""Wait or buy: rates and price trends from what the runs remembered. No network."""
+"""How the market moved while a hunt was watched. No network."""
 import datetime as dt
 import random
 
@@ -13,32 +13,6 @@ day = lambda n: (START + dt.timedelta(days=n)).isoformat()
 
 
 # --- the formulas, checked against simulated markets --------------------------
-
-def events(rnd, rate, days):
-    n, at = 0, rnd.expovariate(rate)
-    while at < days:
-        n, at = n + 1, at + rnd.expovariate(rate)
-    return n
-
-
-@pytest.mark.parametrize("price", [lambda r: r.gauss(600, 80), lambda r: 400 + r.expovariate(1 / 90)])
-@pytest.mark.parametrize("rank", [0, 1, 3])
-def test_the_chance_of_a_better_one_matches_simulated_markets(price, rank):
-    """The offer in hand is the best, second or fourth best of what came; how often does the next week match it?"""
-    rnd, said, happened = random.Random(1), 0, 0
-    for _ in range(4000):
-        rate, watched = rnd.uniform(1, 5), 14
-        seen = sorted(price(rnd) for _ in range(events(rnd, rate, watched)))
-        if len(seen) <= rank:
-            continue
-        said += trend.chance(rank, watched, 7)
-        happened += any(price(rnd) <= seen[rank] for _ in range(events(rnd, rate, 7)))
-    assert abs(said - happened) / 4000 < 0.03
-
-
-def test_nothing_seen_yet_is_not_a_zero_chance_and_longer_watching_lowers_it():
-    assert 0 < trend.chance(0, 60, 7) < trend.chance(0, 5, 7) < trend.chance(3, 5, 7) < 1
-
 
 def market(rnd, per_day, n=40, days=30):
     return [(x := rnd.uniform(0, days), 500 * (1 + per_day * x) * rnd.uniform(0.8, 1.2)) for _ in range(n)]
@@ -86,14 +60,60 @@ def watched(world):  # noqa: F811
     return fill, con, d
 
 
-def test_the_flow_of_ads_and_both_chances_are_told(watched, call):  # noqa: F811
+def test_the_flow_of_ads_is_told_in_counts(watched, call):  # noqa: F811
     fill, _, _ = watched
     fill(gone=[(f"bazos_sk:n{n}", n + 1) for n in range(1, 11)])
     out = call("trend", "h")
-    assert "watched for 20 days" in out and "1.0 new" in out and "a day" in out
-    assert "10 of" in out and "gone" in out
-    assert "at least as good" in out and "%" in out
-    assert "no clear trend" in out
+    assert "20 days" in out and "21 runs" in out and "New ads: 1.0 a day" in out
+    assert "Gone: 10 of 25" in out and "no clear trend" in out
+
+
+def test_good_ads_that_go_fast_are_counted_apart_from_the_dear_ones(watched, call):  # noqa: F811
+    """Pooled with the others they would look as if there were time."""
+    fill, con, _ = watched
+    fill(price=lambda n: 500 if n % 5 == 0 else 700, gone=[(f"bazos_sk:n{n}", n) for n in (5, 10, 15)])
+    c = con()
+    c.execute("UPDATE listings SET verdict='candidate', verdict_by='agent' WHERE id LIKE 'bazos_sk:n%'")
+    c.commit()
+    out = call("trend", "h")
+    assert "3 others at least as good" in out and "3 of them are gone, typically within 14 hours" in out
+
+
+def test_no_probability_and_no_advice(watched, call):  # noqa: F811
+    fill, _, _ = watched
+    fill()
+    out = call("trend", "h")
+    assert "%" not in out and "aiting" not in out
+
+
+def test_ads_nobody_judged_are_named_as_such(watched, call):  # noqa: F811
+    fill, con, _ = watched
+    fill(price=lambda n: 500 if n % 5 == 0 else 700)
+    c = con()
+    db.update(c, "bazos_sk:0", verdict="candidate", verdict_by="agent")
+    c.commit()
+    assert "4 of them nobody has judged" in call("trend", "h")
+
+
+def test_a_long_gap_between_runs_is_told(watched, call):  # noqa: F811
+    fill, con, _ = watched
+    fill()
+    c = con()
+    c.execute("DELETE FROM runs WHERE id NOT IN (SELECT min(id) FROM runs UNION SELECT max(id) FROM runs)")
+    c.commit()
+    out = call("trend", "h")
+    assert "2 runs" in out and "longest gap 20 days" in out
+
+
+def test_sellers_cutting_their_prices_do_not_fake_a_rising_market(watched, call):  # noqa: F811
+    fill, con, _ = watched
+    fill(price=lambda n: 700 - 7 * (20 - n))
+    c = con()
+    c.execute("DELETE FROM price_history")
+    for n in range(1, 21):
+        c.execute("INSERT INTO price_history VALUES(?,?,700,'EUR',700,1)", (f"bazos_sk:n{n}", day(n - .5)))
+    c.commit()
+    assert "no clear trend" in call("trend", "h")
 
 
 def test_falling_prices_are_told_per_week(watched, call):  # noqa: F811
@@ -114,33 +134,11 @@ def test_ads_that_were_there_before_do_not_make_a_trend(watched, call):  # noqa:
     assert "no clear trend" in call("trend", "h")
 
 
-def test_a_cheap_ad_with_open_questions_is_no_better_offer(watched, call):  # noqa: F811
-    fill, con, _ = watched
-    fill(price=lambda n: 700)
-    c = con()
-    db.update(c, "bazos_sk:n5", price=300, price_eur=300)
-    c.commit()
-    assert "(0 came" in call("trend", "h")
-
-
-def test_no_advice_rests_on_ads_nobody_judged(watched, call):  # noqa: F811
-    fill, con, _ = watched
-    fill(price=lambda n: 500 if n % 4 == 0 else 700)
-    c = con()
-    db.update(c, "bazos_sk:0", verdict="candidate", verdict_by="agent")
-    c.commit()
-    out = call("trend", "h")
-    assert "judge" in out and "5 " in out and "Waiting" not in out and "about 9" not in out
-    c.execute("UPDATE listings SET verdict='rejected', verdict_by='agent' WHERE price=500")
-    c.commit()
-    assert "at least as good within a week: about" in call("trend", "h")
-
-
 def test_too_little_history_gives_no_advice(watched, call):  # noqa: F811
     fill, _, _ = watched
     fill(days=1)
     out = call("trend", "h")
-    assert "too early" in out and "%" not in out
+    assert "Too early" in out and "%" not in out
 
 
 def test_a_hunt_without_a_run_says_so(watched, call):  # noqa: F811
