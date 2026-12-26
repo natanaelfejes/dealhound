@@ -8,10 +8,12 @@ Rules written on 26 December 2026 before the first of these runs. Whatever comes
 
 > List every ad for {goods} that is online right now on {sites}. Where it is does not matter. Give one line per ad: the direct link, the price with its currency. Leave out other models, accessories, wanted ads and broken items. Say which lists you did not read to the end.
 
-**Goods.** {goods} = "a working Google Pixel 8 (not the Pro, not the 8a), up to 330 euros"; {sites} = Bazoš.sk, Bazoš.cz, Willhaben and DBA.dk. Its settings were never used to tune the program. We already know that about 20 ads fit, so this is a small sample.
+**Goods.** {goods} = "a working Steam Deck (any version), up to 450 euros"; {sites} = Bazoš.sk, Bazoš.cz, Willhaben and DBA.dk. No test, example or setting of dealhound mentions it. We looked only at how many results the four sites give for its name: 249 together, accessories included.
 
-**Contestants.** A and B exactly as in compare.md: the same model, effort, browser and 60 minutes. A gets dealhound in the version tagged `coverage-freeze`, which is newer than the one in compare.md and has fixes found there. Two runs each, order A B B A.
+**Contestants.** A and B as in compare.md: the same model, effort, browser and 60 minutes. Each starts with an empty configuration and may read and write only its own folder; A may also read dealhound's guide and run `deals`. A run may cost 15 dollars at list price. A gets dealhound in the version tagged `coverage-freeze`, which is newer than the one in compare.md and has fixes found there. Two runs each, order A B B A.
 
-**The truth.** Every ad that either contestant lists, plus the ads of the hand search of the same evening, opened again after the last run. Two models that do not know who listed it decide by the rule whether it fits. An ad that is gone by then counts for nobody.
+**The truth.** Every ad that either contestant lists, plus those of a hand search by a third agent right after the last run, all opened again then. Two models that do not know who listed it decide by the rule whether it fits. An ad that is gone by then counts for nobody.
 
 **Published numbers.** Found of all that fit, wrong ads listed, minutes, tokens and list price. With two runs per side we publish each run and no average, and we claim no general rule.
+
+**Changed on 26 December 2026, before the first run.** The goods were a Google Pixel 8. A review pointed out that dealhound's guide uses "pixel 8" as an example of a good search word, so A would have had a hint. The same review found that contestants could read files outside their folder, which is closed now.

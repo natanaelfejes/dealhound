@@ -53,6 +53,8 @@ def deals(args: list[str]) -> str:
         raise ValueError("the first item must be the name of a command, e.g. list")
     if args[0] == "forget":
         raise ValueError("deleting has its own tool: delete_hunt")
+    if args[0] == "run" and any(a.startswith("--w") and "--wait".startswith(a) for a in args):  # one command at a time, so nothing else could run for an hour
+        raise ValueError("run it here without --wait, work with what is read, and repeat --details after the time the run names")
     return start(args)
 
 

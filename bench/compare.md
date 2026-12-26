@@ -15,12 +15,12 @@ Rules written on 26 December 2026, before the first run. No results yet. Whateve
 
 A against B is the real test, because only dealhound differs. C, D and E are other products with other models: they show what people would otherwise use, not why the result differs. D and E run once and are reported as single examples.
 
-All get the same request, word for word, in a new chat without memory, personal settings or follow-up questions; when one asks something, the answer is "Decide yourself." At most 60 minutes. All runs of one request fit into one day, in random order. No contestant sees another's answer. The whole answer is saved with the model's name and the start and end time. A run that fails counts as a failed run and is not repeated.
+All get the same request, word for word, in a new chat without memory, personal settings or follow-up questions; when one asks something, the answer is "Decide yourself." At most 60 minutes. All runs of one request fit into one day, in random order. No contestant is shown another's answer. The whole answer is saved with the model's name and the start and end time. A run that fails counts as a failed run and is not repeated.
 
 One request comes first as a rehearsal with every contestant. It shows the cost and the mistakes in these rules, and its results are not counted.
 
 How they are started:
-- **A and B** by `bench/compare.py`, which keeps the exact command. Neither sees the owner's settings, memory, skills or connectors; both get the same headless browser. The only differences are the dealhound plugin and the right to run `deals`. B may not run a shell; neither may A, apart from `deals`.
+- **A and B** by `bench/compare.py`, which keeps the exact command. Both get the same headless browser. Neither was meant to see the owner's settings, memory, skills or connectors; see "What went wrong" below. The only differences are the dealhound plugin and the right to run `deals`. B may not run a shell; neither may A, apart from `deals`.
 - **C and E in Gemini** in the owner's signed-in browser, the plain chat as a temporary one. The picker is set to Neon with the highest thinking level. After an answer it can show "Auto", so the model that really answered is not confirmed.
 - **D and E at Claude** in an incognito chat, Opus 5.6, effort High. The Firecrawl connector is switched off, because it is a paid scraping service. The other connectors stay on; none of them searches shops or classified ads.
 - An AI agent, the one that develops dealhound, starts the runs and saves the answers. It does not judge them.
@@ -60,3 +60,7 @@ Only per question and only against B: A has to win in all three requests, compar
 | C, Gemini Deep Research | – | – | – | two attempts stayed at "Generating research plan" |
 
 Here dealhound was slower and dearer, and its first pick was the same ad as B's. Ten of the 15.5 minutes were the trial run, which asked every shop for every search word. That is fixed (`0967263`), so the counted runs use a newer version than the rehearsal. The links and facts of these answers were not scored.
+
+## What went wrong
+- **The owner's instructions were present.** All runs of A and B in this series started with the owner's personal Claude Code instructions: how to phrase a reply, and files to read first. `--setting-sources project` does not keep them out. Both sides had them. One B run read 40 lines of an unrelated private file because of them. The runner now starts with an empty configuration.
+- **Files were not closed off.** Contestants could have read files outside their folder, earlier answers included. We searched the file paths in their tool calls and found none that opened an earlier answer. The runner now allows only their own folder.

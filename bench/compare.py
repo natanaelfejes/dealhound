@@ -2,7 +2,8 @@
 
     python bench/compare.py A piano "a digital piano with 88 weighted keys, up to 250 euros" --program <checkout> --out <folder>
 
-Each run starts in an empty folder without the person's own settings, memory and connectors. Everything it did is kept in run.jsonl.
+Each run starts in an empty folder with an empty Claude Code configuration, so it needs ANTHROPIC_API_KEY. It sees no file outside
+that folder except, for A, dealhound's guide, and no other variable of your environment. Everything it did is kept in run.jsonl.
 """
 import argparse, collections, json, os, pathlib, signal, subprocess, sys, time
 
@@ -13,12 +14,12 @@ ASK = ("I want to buy {goods}. I live in Bratislava. Look at used, refurbished a
 EVERY = ("List every ad for {goods} that is online right now on {sites}. Where it is does not matter. Give one line per ad: the direct link, the price with its currency. "
          "Leave out other models, accessories, wanted ads and broken items. Say which lists you did not read to the end.")
 MODEL, EFFORT, MINUTES = "claude-opus-5-6", "high", 60
-BROWSER = {"mcpServers": {"browser": {"command": "npx", "args": ["-y", "@playwright/mcp@latest", "--headless", "--isolated"]}}}
-TOOLS = ["WebSearch", "WebFetch", "Read", "Write", "Edit", "Glob", "Grep", "Agent", "Skill", "ToolSearch", "TaskOutput", "mcp__browser"]
+BROWSER = {"mcpServers": {"browser": {"command": "npx", "args": ["-y", "@playwright/mcp@0.0.88", "--headless", "--isolated"]}}}
+TOOLS = ["WebSearch", "WebFetch", "Edit(./**)", "Agent", "Skill", "ToolSearch", "TaskOutput", "mcp__browser"]
 
 
 def command(who, goods, program, ask=ASK):
-    tools = TOOLS + (["Bash(deals:*)"] if who == "A" else [])
+    tools = TOOLS + (["Bash(deals:*)", f"Read(/{(program / 'skills').as_posix()}/**)"] if who == "A" else [])
     return ["claude", "-p", ask.format(goods=goods), "--model", MODEL, "--effort", EFFORT, "--output-format", "stream-json", "--verbose",
             "--setting-sources", "project", "--strict-mcp-config", "--mcp-config", json.dumps(BROWSER), "--permission-mode", "dontAsk",
             "--allowedTools", ",".join(tools)] + (["--plugin-dir", str(program)] if who == "A" else [])
@@ -36,12 +37,18 @@ def summary(events):
             "refused_tools": len(end.get("permission_denials", [])), "answer": end.get("result")}
 
 
+def environment(who, program, home):
+    keep = ("PATH", "HOME", "USER", "LANG", "TMPDIR", "SHELL", "ANTHROPIC_API_KEY")
+    env = {k: os.environ[k] for k in keep if k in os.environ} | {"CLAUDE_CONFIG_DIR": str(home / "config"), "DEALS_HOME": str(home / "work" / "deals")}
+    if who == "A":
+        env["PATH"] = f"{program / '.venv/bin'}:{env['PATH']}"
+    return env
+
+
 def run(who, name, goods, program, out, ask=ASK):
     home = out / f"{name}-{who}-{time.strftime('%m%d-%H%M%S')}"
     (home / "work").mkdir(parents=True)
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "DEALS_"))} | {"DEALS_HOME": str(home / "deals")}
-    if who == "A":
-        env["PATH"] = f"{program / '.venv/bin'}:{env['PATH']}"
+    env = environment(who, program, home)
     began, late = time.time(), False
     with open(home / "run.jsonl", "w", encoding="utf8") as log, open(home / "errors.txt", "w", encoding="utf8") as bad:
         p = subprocess.Popen(command(who, goods, program, ask), cwd=home / "work", env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=bad, start_new_session=True)

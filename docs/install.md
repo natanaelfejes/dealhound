@@ -81,7 +81,7 @@ You don't need one on a home connection; we used none. If you want one, set `DEA
 
 ## Request limits
 
-Sites block addresses that ask too much. In our test Kleinanzeigen refused us after 306 requests in an hour. So each site gets at most 150 requests an hour and 300 a day, counted across all your hunts. Photos are not counted.
+Sites block addresses that ask too much. In our tests Kleinanzeigen refused us twice: after 306 requests in an hour, and after 152 in ten minutes. So each site gets at most 150 requests an hour and 300 a day, counted across all your hunts. Photos are not counted.
 
 A big search can need more than one hour's worth. `deals run <hunt> --details --wait` then reads the remaining ads by itself as soon as the hour is over.
 

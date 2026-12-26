@@ -11,7 +11,7 @@ def test_only_dealhound_differs_between_the_two_sides():
     a, b = (compare.command(who, "a lamp", Path("/program")) for who in "AB")
     assert a[-2:] == ["--plugin-dir", str(Path("/program"))]
     allowed = b.index("--allowedTools") + 1
-    assert a[allowed] == b[allowed] + ",Bash(deals:*)"
+    assert a[allowed] == b[allowed] + f",Bash(deals:*),Read(/{(Path('/program') / 'skills').as_posix()}/**)"
     assert a[:allowed] == b[:allowed]
     assert len(b) == allowed + 1 and "lamp" in b[2]
 

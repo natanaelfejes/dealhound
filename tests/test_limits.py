@@ -132,5 +132,5 @@ def test_a_higher_limit_brings_one_warning(monkeypatch):
 def test_a_damaged_log_is_told_and_not_ignored(tmp_path, monkeypatch):
     monkeypatch.setenv("DEALS_HOME", str(tmp_path))
     (tmp_path / ".requests.sqlite").write_bytes(b"not a database, long enough to be read as one" * 9)
-    with pytest.raises(ValueError, match="requests.sqlite"):
+    with pytest.raises(http.CapReached, match="requests.sqlite"):
         ask(1)

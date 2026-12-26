@@ -36,6 +36,7 @@ def unpack(v):
 
 class Kleinanzeigen(BaseProvider):
     own = set()
+    delay = (10.0, 15.0)  # refused us after 152 requests in ten minutes; 100 at 15 to 30 s passed
 
     def accepts(self, f):
         attributes = f.get("attributes", [])

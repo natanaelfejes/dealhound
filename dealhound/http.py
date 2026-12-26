@@ -21,7 +21,7 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36")
 MAX_BYTES = 20_000_000
 TRIES, HOUR, DAY = 4, 3600, 86400
-LIMITS = {"DEALS_PER_HOUR": (HOUR, 150, "an hour"), "DEALS_PER_DAY": (DAY, 300, "a day")}  # Kleinanzeigen refused us after 306 in an hour
+LIMITS = {"DEALS_PER_HOUR": (HOUR, 150, "an hour"), "DEALS_PER_DAY": (DAY, 300, "a day")}  # Kleinanzeigen refused us after 306 in an hour, and once after 152 in ten minutes
 PATIENCE = 60  # seconds a run is willing to wait when a site says for how long
 DEADLINE = 60  # seconds one answer may take
 PROXY = re.compile(r"(?i:https?)://([^\x00-\x20\x7f@/?#:\\]*(:[^\x00-\x20\x7f@/?#:\\]*)?@)?([\w-]+(\.[\w-]+)*\.?|\[[0-9A-Fa-f:]+\])(:(?P<port>[0-9]{1,5}))?/?", re.A)
@@ -204,7 +204,9 @@ class Log:
             with con:
                 return con.execute(sql, values).fetchone()
         except sqlite3.Error as e:
-            raise ValueError(f"{path}: {e}; if the file is damaged, delete it") from None
+            stop = CapReached(f"cannot count requests, {path}: {e}; if the file is damaged, delete it")
+            stop.until = math.inf  # waiting does not help
+            raise stop from None
         finally:
             if con:
                 con.close()
@@ -213,6 +215,7 @@ class Log:
         return (self.ask("SELECT max(at) FROM requests WHERE site=? AND at<=?", self.site, time.time()) or [None])[0]
 
     def check(self):
+        full = []
         for (name, most), (span, _, words) in zip(self.limits.items(), LIMITS.values()):
             if not most:
                 continue
@@ -222,7 +225,9 @@ class Log:
             if row:
                 e = CapReached(f"the limit of {most} request{'s' * (most != 1)} {words} is used up, go on after {time.strftime('%d. %m. %H:%M', time.localtime(row[0] + span + 60))}; the user may change it with {name}")
                 e.until = row[0] + span + 60
-                raise e
+                full.append(e)
+        if full:
+            raise max(full, key=lambda e: e.until)
 
     def add(self):
         now = time.time()
@@ -326,7 +331,7 @@ class Http:
     def get(self, url, params=None, headers=None, ok=(200,)):
         with self.pace.lock:
             if self.rests and (until := refusals().get(self.site, {"until": 0})["until"]) > time.time():
-                raise Resting(f"it refused us recently; {self._resting(until)} (DEALS_REST=off asks anyway)")
+                raise Resting(f"it refused us recently; {self._resting(until)} (the user may switch this off with DEALS_REST=off)")
             for attempt in range(TRIES):
                 try:
                     r = self._read(url, params, headers)

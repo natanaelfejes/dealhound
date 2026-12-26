@@ -20,7 +20,7 @@ from urllib.parse import urlsplit, urlunsplit
 import yaml
 
 from . import db, filters, fx, images, report, shops, value
-from .http import LIMITS, Blocked, CapReached, Gone, Hidden, Resting, allowed, limits, refusals
+from .http import LIMITS, Blocked, CapReached, Gone, Hidden, Resting, allowed, limits, pause, refusals, rests as resting, setting
 from .filters import FROM_TEXT
 from .hunt import CONDITIONS, MARKETS, checklist, checklists, hunt_dir, load, pages, pick, queries, sites_of, validate
 from .providers import LEADS, ORIGIN, PROBLEMS, REGISTRY, sites_folder
@@ -270,7 +270,7 @@ def refilter(con, hunt):
         except filters.SlowPattern:
             raise
         except Exception as e:  # one ad nobody expected must not hide all the others
-            bad, flags = [], [f"the program could not check this ad ({type(e).__name__}), read it"]
+            bad, flags = [], [f"{filters.UNCHECKED}: the program could not check this ad ({type(e).__name__})"]
         if r["verdict_by"] == "filter" and r["location"]:  # half of Willhaben names the town without coordinates
             flags += [b for b in bad if b.startswith("place unknown")]
             bad = [b for b in bad if not b.startswith("place unknown")]
@@ -411,9 +411,14 @@ def above_recommended(names):
         for (key, most), (_, advised, _) in zip(limits(n).items(), LIMITS.values()):
             if not most or most > advised:
                 raised[key] = most
+        name, v = setting("DEALS_PAUSE", n)
+        if pause(n) < 1:
+            raised[name] = v
+        if not resting(n):
+            raised[setting("DEALS_REST", n)[0]] = "off"
     if raised:
         advice = " and ".join(f"{most} {words}" for _, most, words in LIMITS.values())
-        return f"! {', '.join(f'{k}={v}' for k, v in raised.items())}: above the recommended {advice}, the site may block your address"
+        return f"! {', '.join(f'{k}={v}' for k, v in raised.items())}: less careful than recommended ({advice}, our pauses, rest after a refusal), the site may block your address"
 
 
 def cmd_run(args, providers=None, rates=None):
@@ -462,6 +467,7 @@ def cmd_run(args, providers=None, rates=None):
     slow = filters.Slow()
     for p in provs.values():
         if p.http:
+            p.http.wait = bool(getattr(args, "wait", None))
             p.http.cap = max(1, budget // 2, budget - (TEXTS if hunt["max_details"] is None else hunt["max_details"]))  # the rest is kept for details
     jobs = {n: search_job(p, scope, b["min"] * rates[p.currency], hi * rates[p.currency], 10 * rates[p.currency])
             for n, p in provs.items() if not only}
@@ -546,8 +552,7 @@ def cmd_run(args, providers=None, rates=None):
     for p in provs.values():
         if p.http:
             p.http.cap = hunt["max_requests"] or math.inf
-            p.http.wait = bool(getattr(args, "wait", None))
-    known, tried, unread = seen, set(), 0
+    known, tried, unread, advice = seen, set(), 0, {}
     jobs = {n: detail_job(provs[n], rows[:scope["max_details"]], known, not only) for n, rows in want.items() if rows and n not in stopped}
     for name, event in fetch(jobs):
         if event[0] in ("gone", "detail", "fail"):
@@ -570,6 +575,10 @@ def cmd_run(args, providers=None, rates=None):
         unread += new
         if new:
             note(name, ("note", f"{new} {report.UNREAD}"))
+            own = [k for k in ("max_details", "max_requests") if hunt[k] is not None]
+            advice["a site refused or failed: its status says why, run again later" if name in stopped else
+                   f"{' and '.join(own)} in hunt.yaml keeps runs short: run again, or remove it" if own else
+                   f"`deals run {args.slug} --details --wait` reads on by itself, also after the hourly limit"] = 1
         if len(rest) > new:
             note(name, ("note", f"{len(rest) - new} re-checks left for the next run"))
     refilter(con, hunt)
@@ -589,7 +598,7 @@ def cmd_run(args, providers=None, rates=None):
     con.commit()
     print_run(con, hunt, status, changes, outside, near, report.returned(con, scope), skipped.values())
     if unread and scope["max_details"] != 0:
-        print(f"\n! {unread} texts are still unread, so good ads may be missing. `deals run {args.slug} --details --wait` reads on by itself, also after the hourly limit.")
+        print(f"\n! {unread} texts are still unread, so good ads may be missing. {'. '.join(advice)}.")
     db.tell(con, *(i for ids in changes.values() for i in ids))
     con.commit()
     con.close()  # Windows deletes no file that is still open
