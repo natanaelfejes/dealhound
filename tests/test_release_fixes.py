@@ -165,7 +165,7 @@ def test_one_ad_that_makes_a_pattern_slow_does_not_stop_the_hunt(world, monkeypa
     first = c.execute("SELECT id FROM listings ORDER BY id").fetchone()[0]
 
     def check(r, *rest):
-        if r["id"] == first:
+        if r["id"] == first and (rest[0]["require"] or rest[0]["reject"]):
             raise filters.SlowPattern("pattern 'x' takes more than 2 s on one ad; simplify it")
         return real(r, *rest)
     monkeypatch.setattr(filters, "check", check)
@@ -216,3 +216,38 @@ def test_settings_do_not_follow_a_link_out_of_the_folder(tmp_path, monkeypatch):
         with pytest.raises(ValueError):
             mcp.settings("bike", text, "market_brief.md")
     assert (tmp_path / "secret").read_text(encoding="utf8") == "mine"
+
+
+def test_a_title_that_makes_a_pattern_slow_is_flagged_and_keeps_its_limits(world, monkeypatch):
+    p, run, con, d = world
+    run()
+    monkeypatch.setattr(filters, "SLOW", .05)
+    c = con()
+    ids = [r[0] for r in c.execute("SELECT id FROM listings WHERE price_eur IS NOT NULL ORDER BY id")]
+    assert len(ids) > 1
+    c.execute("UPDATE listings SET title=?, price_eur=99999, verdict='top', verdict_by='agent' WHERE id=?", ("a" * 300 + "b", ids[0]))
+    c.commit()
+    hunt = cli.load("h") | {"reject": ["(a|aa)+$"], "facts": {"x": "(a|aa)+$"}}
+    cli.refilter(c, hunt)
+    r = dict(c.execute("SELECT * FROM listings WHERE id=?", (ids[0],)).fetchone())
+    assert "not checked" in r["flags"] and "above the ceiling" in r["reasons"]
+    assert filters.facts(r, hunt) == {}
+
+
+@pytest.mark.skipif("sys.platform == 'win32'", reason="links need extra rights there")
+def test_a_backup_does_not_follow_a_link(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEALS_HOME", str(tmp_path / "home"))
+    folder = tmp_path / "home" / "bike"
+    folder.mkdir(parents=True)
+    text = "queries: [x]\nbudget_eur: {max: 5}\nmarkets: [sk]"
+    (folder / "hunt.yaml").write_text(text, encoding="utf8")
+    (folder / "hunt.yaml.bak").symlink_to(tmp_path / "outside")
+    mcp.settings("bike", text)
+    assert not (tmp_path / "outside").exists() and (folder / "hunt.yaml.bak2").exists()
+
+
+def test_a_settings_path_that_is_a_folder_is_one_sentence(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEALS_HOME", str(tmp_path))
+    (tmp_path / "a" / "hunt.yaml").mkdir(parents=True)
+    with pytest.raises(ValueError, match="hunt.yaml"):
+        hunt.load("a")
