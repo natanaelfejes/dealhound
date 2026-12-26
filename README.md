@@ -53,13 +53,15 @@ It does not work on claude.ai in the browser. Code there runs in a data centre, 
 
 ## What it reads
 
-| Country | Classifieds | Shops and price comparers |
-|---|---|---|
-| Slovakia | Bazoš, Facebook Marketplace | Alza, Heureka, Allegro |
-| Czechia | Bazoš, Sbazar, Facebook Marketplace | Alza, Heureka, Allegro, Zboží.cz |
-| Austria | Willhaben, Facebook Marketplace | Amazon, Amazon Resale, Geizhals |
-| Denmark | DBA, Facebook Marketplace | |
-| Germany | Kleinanzeigen, Facebook Marketplace | Amazon, Amazon Resale |
+| Country | Second-hand ads | Shops | Price comparison |
+|---|---|---|---|
+| Slovakia | Bazoš, Facebook Marketplace | Alza, Allegro | Heureka |
+| Czechia | Bazoš, Sbazar, Facebook Marketplace | Alza, Allegro | Heureka, Zboží.cz |
+| Austria | Willhaben, Facebook Marketplace | Amazon, Amazon Resale | Geizhals |
+| Denmark | DBA, Facebook Marketplace | | |
+| Germany | Kleinanzeigen, Facebook Marketplace | Amazon, Amazon Resale | |
+
+Facebook Marketplace is read only in towns of these five countries, and Amazon only at amazon.de. `deals check` tells you which sites work from your computer right now, and [docs/sites.md](docs/sites.md) says how each one behaves.
 
 ### Add your own site
 
@@ -74,6 +76,10 @@ A site is one Python file in `~/.dealhound/sites/`. You don't have to change or 
 Offers are ranked by **yearly cost**: price with delivery, plus the expected loss from scams and faults, plus repairs out of warranty, minus the resale price, divided by years of use. A new item with a two-year warranty can therefore rank above a cheaper used one. Lifetimes, repairs and risks are estimates. You can change lifetimes and repairs for a whole hunt, and the risk for a single ad.
 
 There are checklists for iPhones, laptops, washing machines, bicycles, camera lenses, strollers, cordless tools, stand mixers and sofas, and a general one for everything else.
+
+### Why not let the agent browse?
+
+It can, with a browser or a scraping service such as Firecrawl. Those fetch pages. In a hunt the agent would still have to go through every result page itself and remember what it saw last time. Here a program does that part: it goes through the result lists, keeps every ad and its price history, and hands the agent only the ads that passed the filter.
 
 ## Commands
 
