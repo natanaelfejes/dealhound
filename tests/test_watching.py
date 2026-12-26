@@ -324,6 +324,22 @@ def test_an_offer_the_report_hides_does_not_silence_a_new_one(world, call, sold_
     assert check(call, "--check") == 0 and "alza_sk:10" in call("news", "h")
 
 
+def test_a_run_in_one_country_leaves_the_others_news_alone(world, call):  # noqa: F811
+    p, run, con, d = world
+    say(d, markets=["sk", "cz"])
+    run()
+    c = con()
+    shop(c, 500, id="alza_cz:9", platform="alza_cz", market="cz")
+    c.execute("UPDATE listings SET told_state='returned' WHERE id='bazos_sk:1'")
+    c.commit()
+    run(markets="cz")
+    assert db.get(con(), "bazos_sk:1")["told_state"] == "returned"
+    c.execute("UPDATE listings SET told_at=NULL WHERE channel='shop'")
+    c.commit()
+    run(markets="sk")
+    assert not db.get(con(), "alza_cz:9")["told_at"] and "alza_cz:9" in call("news", "h")
+
+
 def test_an_expired_offer_is_not_announced(world, call):  # noqa: F811
     _, run, con, _ = world
     run()

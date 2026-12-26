@@ -45,6 +45,8 @@ def test_another_spelling_in_the_titles_is_offered_as_a_query():
     assert cli.spellings(["Garmin fēnix 7X", "Fēnix 7 Pro", "Fenix 7", "FÉNIX 7"], h) == ["fēnix 7", "fénix 7"]
     assert not cli.spellings(["Garmin fēnix 7X"], hunt(queries=["fenix 7", "fēnix 7"]))
     assert not cli.spellings(["Garmin Fenix 7X"], h)
+    assert cli.spellings(["Garmin fēnix 7X"], hunt(queries=["Fenix 7"])) == ["fēnix 7"]
+    assert cli.spellings(["Kávovár Bosch"], hunt(queries=["kávovar bosch"])) == ["kávovár bosch"]
 
 
 def test_the_run_tells_the_other_spelling(world, capsys):

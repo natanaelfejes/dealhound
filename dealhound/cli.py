@@ -411,11 +411,13 @@ def booked(r):
     return r["told_at"] and r["state"] != r["told_state"] and ("now reserved" if r["state"] == "reserved" else "free again" if r["told_state"] == "reserved" else "")
 
 
-def looked(con, changes, back):
+def looked(con, changes, back, scope):
     """The user has seen these; a shop's first price is remembered with them, so that a later cut shows."""
-    db.tell(con, *(i for ids in changes.values() for i in ids), *(r[0] for r in con.execute("SELECT id FROM listings WHERE channel='shop' AND told_at IS NULL").fetchall()), *back)
-    con.execute("UPDATE listings SET told_state=state WHERE told_state='returned'")
-    con.executemany("UPDATE listings SET told_state='returned' WHERE id=?", [(i,) for i in back])  # until it is judged it stays returned, but it is news only once
+    inside = [r for r in con.execute("SELECT * FROM listings").fetchall() if r["market"] in scope["markets"] and r["condition"] in scope["conditions"]]
+    db.tell(con, *(i for ids in changes.values() for i in ids), *(r["id"] for r in inside if r["channel"] == "shop" and not r["told_at"]), *back)
+    # until it is judged a copy stays returned, but it is news only once
+    con.executemany("UPDATE listings SET told_state=state WHERE id=?", [(r["id"],) for r in inside if r["told_state"] == "returned"])
+    con.executemany("UPDATE listings SET told_state='returned' WHERE id=?", [(i,) for i in back])
 
 
 def scoped(hunt, args):
@@ -650,7 +652,7 @@ def cmd_run(args, providers=None, rates=None):
     if missing := unreadable(con):
         print(f"! {missing}. The next run tries again.")
     if not silent:
-        looked(con, changes, report.returned(con, scope))
+        looked(con, changes, report.returned(con, scope), scope)
     con.commit()
     con.close()  # Windows deletes no file that is still open
     return changes
@@ -711,7 +713,7 @@ def cmd_news(args):
         raise SystemExit(0 if back or any(v for k, v in changes.items() if k != "rise") else 3 if unsure else 1)
     before = con.execute("SELECT 1 FROM listings WHERE told_at IS NOT NULL").fetchone()  # the first look is a list to work through, later ones are news
     print_run(con, hunt, json.loads(last[0]), changes, outside, near, back, most=None if before else 40)
-    looked(con, changes, back)
+    looked(con, changes, back, hunt)
     con.commit()
     con.close()
 
@@ -784,7 +786,7 @@ def spellings(titles, hunt):
     for w in (w for t in titles for w in re.findall(r"\w{4,}", t.lower())):
         if w not in used:
             seen.setdefault(filters.norm(w), {}).setdefault(w)
-    found = (re.sub(rf"\b{re.escape(w)}\b", other, q) for q in asked for w in filters.norm(q).split() for other in seen.get(w, ()))
+    found = (q.replace(w, other) for q in asked for w in q.split() for other in seen.get(filters.norm(w), ()))
     return [q for q in dict.fromkeys(found) if q not in asked]
 
 

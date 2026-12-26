@@ -55,6 +55,8 @@ def fits(ads, hunt):
         if r["market"] not in hunt["markets"] or r["condition"] not in hunt["conditions"]:
             continue
         found = r["state"] == "gone" and r["verdict_by"] == "filter" and slow.guard(r["id"], lambda: filters.check(r, hunt))
+        if found is None:  # a pattern too slow for this ad: nobody knows whether it fits
+            continue
         if not found or all(b.startswith("place unknown") for b in found[0]):
             yield r
 
