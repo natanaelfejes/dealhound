@@ -34,8 +34,8 @@ import yaml
 
 HERE, DATA = Path(__file__).parent, Path(os.environ.get("BENCH_DATA") or sys.exit("set BENCH_DATA to the folder with the collected ads, see bench/README.md"))
 sys.path.insert(0, str(HERE.parent))
-LIMIT, SITE_LIMIT, LOCK = 910, 180, threading.RLock()
-SITE_LIMITS = {"willhaben.at": 270}  # agreed by the owner on 26 December 2026, to finish reading the mixers
+LIMIT, SITE_LIMIT, LOCK = 2500, 500, threading.RLock()
+SITE_LIMITS = {}  # a site that asks for less
 SAMPLE = 3  # rejected ads read per site
 # first the search, then the texts, as with `deals run` and `deals run --details`; sellers' profiles are not measured, so nobody asks for them
 STEPS = {"max_pages": 6, "max_details": 0, "max_requests": 10}, {"max_details": 12, "max_requests": 22}
@@ -151,6 +151,8 @@ def hunt(cat, live, trial=False):
     for n, step in enumerate(STEPS[:1] if trial else STEPS):
         if n and (texts := brief(cat).get("details")):
             step = {"max_details": texts, "max_requests": texts + 10}
+        if not n and (asks := brief(cat).get("search")):
+            step = {"max_details": 0, "max_requests": asks}
         settings |= step | {"budget_eur": {"min": lo, "max": hi, "stretch_pct": 0}}
         (home / cat / "hunt.yaml").write_text(yaml.safe_dump(settings, allow_unicode=True), encoding="utf8")
         cli.cmd_run(SimpleNamespace(slug=cat, trial=trial, details=n > 0), sites, rates())

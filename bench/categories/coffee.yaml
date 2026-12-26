@@ -1,0 +1,10 @@
+split: held_out
+markets: [sk, cz, at]
+sites: [bazos_sk, bazos_cz, sbazar, willhaben, facebook_sk]
+window: [120, 250]  # EUR, for the program and for the person alike
+search: 60  # requests per site for the search; the pages per word are the settings' own
+details: 120  # texts read per site
+request: >-
+  I want a De'Longhi Magnifica automatic coffee machine (any Magnifica: S, Evo, Start, Plus), used or new, up to 300 €. Slovakia, Czechia, Austria. Where it is does not matter, I will arrange the transport.
+rule: >-
+  A working De'Longhi bean-to-cup machine of the Magnifica line, by name or by model number (ESAM 3000 to 4500, ECAM 21, 22, 23, 25, 29, 32 where it is a Magnifica). No Dinamica, Eletta, PrimaDonna, Perfecta, Autentica, Rivelia or Dedica, no other brand, no Nespresso. No parts or accessories alone. None described as faulty. Place and delivery do not matter. A De'Longhi machine without a stated line or model is "unclear".

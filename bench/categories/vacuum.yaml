@@ -1,0 +1,10 @@
+split: held_out
+markets: [sk, cz, at]
+sites: [bazos_sk, bazos_cz, sbazar, willhaben]
+window: [150, 300]  # EUR, for the program and for the person alike
+search: 60  # requests per site for the search; the pages per word are the settings' own
+details: 120  # texts read per site
+request: >-
+  I want a Dyson V11 or V15 cordless vacuum cleaner, used or new, up to 350 €. Slovakia, Czechia, Austria. Where it is does not matter, I will arrange the transport.
+rule: >-
+  A complete, working Dyson V11 or V15 (Detect, Absolute, Animal, Torque Drive, Outsize, Submarine and so on) with its battery. No V6, V7, V8, V10, V12, Gen5 or Micro. No accessories or spare parts alone (battery, head, filter, stand, charger). None described as faulty. Missing attachments are fine. Place and delivery do not matter. Without a stated model it is "unclear".

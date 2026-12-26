@@ -1,0 +1,10 @@
+split: held_out
+markets: [cz, at, de, dk]
+sites: [bazos_cz, sbazar, willhaben, kleinanzeigen, dba]
+window: [220, 350]  # EUR, for the program and for the person alike
+search: 60  # requests per site for the search; the pages per word are the settings' own
+details: 120  # texts read per site
+request: >-
+  I want a Garmin Fenix 7 watch, any size (7, 7S, 7X) and edition including Pro, used or new, up to 400 €. Czechia, Austria, Germany, Denmark. Where it is does not matter, I will arrange the transport.
+rule: >-
+  A working Garmin Fenix 7, 7S or 7X of any edition (Solar, Sapphire, Pro). No Fenix 5, 6, 8 or E, no Epix, Enduro, Tactix, Forerunner, Instinct or other series. No straps, chargers, glass or boxes alone. None described as faulty. Place and delivery do not matter. Without a stated generation it is "unclear".
