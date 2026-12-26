@@ -35,7 +35,6 @@ SEARCH, TEXTS = 90, 60  # of the 150 requests an hour: the search leaves room fo
 MAX_ERRORS = 5  # this many broken details in a row mean the site changed
 STALE = 36  # hours without a run after which silence says nothing
 DONE = "done"  # a file in the hunt's folder
-QUICK = 10  # texts per site in a quick run
 EXTRAS = 60  # read ads opened again only for the seller's profile, per site and run
 MAX_FAILS = 5  # an ad that failed this often is tried only every fifth run, or when its price changes
 
@@ -434,8 +433,6 @@ def scoped(hunt, args):
         s["price_split"] = True
     if getattr(args, "trial", None):
         s |= {"max_pages": 1, "max_details": 0, "price_split": False, "trial": True}
-    if getattr(args, "quick", None):
-        s |= {"max_pages": 1, "max_details": QUICK, "price_split": False, "trial": True}
     return s
 
 
@@ -588,8 +585,7 @@ def cmd_run(args, providers=None, rates=None):
         if given_up[name]:
             note(name, ("note", f"{given_up[name]} details failed repeatedly, they will be tried later"))
         want[name].sort(key=lambda r: (r["verdict"] not in ALIVE, not r["due"], r["fails"], not r["seed"], r["detail_at"] is not None and r["id"] not in dirty,
-                                       r["condition"] not in scope["conditions"], len(json.loads(r["flags"])),
-                                       (r["price_eur"] or math.inf) if scope["max_details"] == QUICK and scope.get("trial") else 0))
+                                       r["condition"] not in scope["conditions"], len(json.loads(r["flags"]))))
     con.commit()  # no lock while the first detail loads
     for p in provs.values():
         if p.http:
@@ -622,7 +618,6 @@ def cmd_run(args, providers=None, rates=None):
             advice["a site refused or failed: its status says why, run again later" if name in stopped else
                    "the request log cannot be read: the site's status says which file" if later == math.inf else
                    f"the daily limit is used up: run again after {time.strftime('%d. %m. %H:%M', time.localtime(later))}" if later > time.time() + 3660 else
-                   f"This was a quick look at the first page and the {QUICK} cheapest texts per site: `deals run {args.slug}` reads everything" if scope.get("trial") else
                    f"{' and '.join(own)} in hunt.yaml keeps runs short: run again, or remove it" if own and later <= time.time() else
                    f"`deals run {args.slug} --details --wait` reads on by itself, also after the hourly limit"] = 1
         if len(rest) > new:
@@ -1260,7 +1255,6 @@ def parser():
         one.add_argument("--details", action="store_true", help="do not search, only read missing details")
         s.add_argument("--wait", action="store_true", help="at the hourly limit wait for the next hour and go on; run it in the background")
         one.add_argument("--trial", action="store_true", help="try the words: one page per query, no details")
-        one.add_argument("--quick", action="store_true", help=f"an answer in minutes: one page per query and the {QUICK} cheapest texts per site")
         s.add_argument("--unattended", action="store_true", help="for a timer: print only counts and keep the news for `deals news`")
     s = add("news", cmd_news, "what the runs found since you last looked, asks no site")
     s.add_argument("--check", action="store_true", help="only count: exit code 0 when there is news, 1 when not, 3 when that is not sure: an old run, a site that refused, unread texts or an error")

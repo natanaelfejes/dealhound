@@ -21,20 +21,10 @@ The program `deals` searches, remembers, filters by title, price and place, and 
 - Do not judge `scam`, `rejected` or `duplicate` again, except your own rejected ad that returns under CHEAPER, and one marked “copy returned”: judge that one as new.
 
 ## Which way
-- The user wants a few good offers **now** ("find me five…", "what can I get for…"): **Quick answer**.
+- The user wants a few good offers **now** ("find me five…"): with web search or a browser of your own, use those; in our tests that was faster than a hunt and as good. Offer to watch for a better one. Without them: **A**, then **B**.
 - The user wants the whole market, a costly or risky purchase, or to keep watching: **A**, then **B**.
 - The hunt exists already: **C**.
 - The user can wait for a better offer, or asks to be told about new ones: **D**, after the first audit.
-
-## Quick answer
-1. Read “Queries” in [words.md](words.md), then `deals new …` as in A4 with two or three queries per country.
-2. `deals run <slug> --quick`: one page per query and the ten cheapest texts per site. This replaces the trial.
-3. Look at REJECTED BY YOUR WORDS. Only if good items are there, fix the word and repeat step 2 once.
-4. `deals read <slug>` once. Choose the finalists from the texts, one or two more than the user asked for.
-5. `deals images <slug> <id>…` for the finalists only, and look at each `sheet.jpg`. For shop offers, open the product page once.
-6. Answer: the offers with link, price, place, condition and reason; “seen X of Y” per site; and that this was a quick look, `deals run <slug>` reads the rest.
-
-The program opened these ads minutes ago, so a second visit in a browser adds nothing. Verdicts, `deals report` and `deals shops` belong to the first audit.
 
 ## A. New hunt
 1. Find out product, highest price, countries, condition (`new open_box refurb used`) and where the user can pick things up. Ask only for what is missing and changes the result.

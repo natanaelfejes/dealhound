@@ -128,36 +128,3 @@ def test_a_trial_gives_no_advice_about_texts(world, capsys):  # noqa: F811
     p, run, con, d = world
     run(trial=True)
     assert "still unread" not in capsys.readouterr().out
-
-
-# --- a quick answer ----------------------------------------------------------
-
-def test_a_quick_run_reads_one_page_and_the_cheapest_texts(world, capsys):  # noqa: F811
-    p, run, con, d = world
-    many(p, 30)
-    p.ads = dict(reversed(p.ads.items()))  # the site shows the dearest first
-    pages, search = [], p.search
-    p.search = lambda q, h, lo, hi, page, zone=None: pages.append(page) or search(q, h, lo, hi, page, zone)
-    p.page_size = 1
-    capsys.readouterr()
-    run(quick=True)
-    assert set(pages) == {0}
-    read = [r[0] for r in con().execute("SELECT price FROM listings WHERE detail_at IS NOT NULL ORDER BY price")]
-    assert read == [600 + i for i in range(cli.QUICK)]
-    out = capsys.readouterr().out
-    assert f"{30 - cli.QUICK} texts are still unread" in out and "`deals run h` reads everything" in out and "--details" not in out
-
-
-def test_after_a_quick_run_the_full_run_reads_the_rest(world):  # noqa: F811
-    p, run, con, d = world
-    many(p, 30)
-    run(quick=True)
-    run()
-    assert con().execute("SELECT count(*) FROM listings WHERE detail_at IS NULL").fetchone()[0] == 0
-
-
-@pytest.mark.parametrize("other", ["--trial", "--details"])
-def test_quick_excludes_the_other_short_runs(other):
-    with pytest.raises(SystemExit):
-        cli.parser().parse_args(["run", "h", "--quick", other])
-    assert cli.parser().parse_args(["run", "h", "--quick"]).quick
