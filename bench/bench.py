@@ -237,8 +237,8 @@ def by_hand(cat):
 
 
 def needed(cat):
-    """Everything found by hand, everything the tool kept, and the sample of what it threw away."""
-    return {*by_hand(cat)[0], *(i for i, r in stored(cat).items() if r["verdict"] != "rejected"), *(x["id"] for x in lines(DATA / cat / "samples.jsonl"))}
+    """Everything found by hand, everything the tool kept and read, and the sample of what it threw away. An unread ad that nobody found by hand enters no number."""
+    return {*by_hand(cat)[0], *(i for i, r in stored(cat).items() if r["verdict"] != "rejected" and fate(r) != "unread"), *(x["id"] for x in lines(DATA / cat / "samples.jsonl"))}
 
 
 def shown(cat, ids):
