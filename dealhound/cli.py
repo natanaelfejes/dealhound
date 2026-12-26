@@ -375,16 +375,14 @@ def looked_before(con):
     return con.execute("SELECT 1 FROM looks UNION SELECT 1 FROM listings WHERE told_at IS NOT NULL").fetchone()
 
 
-def news(con, scope, near=(), alert=False):
-    """({kind: [ids]} inside the scope, how many wait outside it), all since the user was last told.
-
-    The first look shows shop offers in their own list, so they are no news there; an alert has no list."""
+def news(con, scope, near=()):
+    """({kind: [ids]} inside the scope, how many wait outside it), all since the user was last told."""
     out, outside = {k: [] for k in KINDS}, 0
     # of the shop offers nobody was told about only the cheapest is news, and only when it beats the known ones
     offers = [r for r in con.execute("SELECT * FROM listings WHERE channel='shop' AND state!='gone' AND price_eur IS NOT NULL ORDER BY price_eur")
               if r["verdict"] in ALIVE and r["market"] in scope["markets"] and r["condition"] in scope["conditions"]
               and (report.lead(r, scope) if r["platform"] in LEADS else report.fresh(r)) and "rejected word in the title" not in r["flags"]]
-    if (alert or looked_before(con)) and offers and not offers[0]["told_at"] and all(r["price_eur"] > offers[0]["price_eur"] for r in offers[1:] if r["told_at"]):
+    if offers and not offers[0]["told_at"] and all(r["price_eur"] > offers[0]["price_eur"] for r in offers[1:] if r["told_at"]):
         out["new"].append(offers[0]["id"])
     for r in con.execute("SELECT * FROM listings WHERE channel='shop' OR detail_at IS NOT NULL ORDER BY first_seen DESC, rowid"):
         alive, kind = r["verdict"] in ALIVE or r["id"] in near, None
@@ -670,7 +668,6 @@ def cmd_trend(args):
     con.close()
 
 
-SEARCHED = "finished IS NOT NULL AND scope NOT LIKE '%\"details\"%' AND scope NOT LIKE '%\"trial\"%'"  # reading more texts is no search, and a trial reads one page
 
 
 def unreadable(con, hunt):
@@ -678,7 +675,7 @@ def unreadable(con, hunt):
     sites = sites_of(hunt, hunt["markets"])
     n = con.execute("SELECT COUNT(*) FROM listings l WHERE detail_at IS NULL AND fails>0 AND state!='gone' AND channel!='shop' AND verdict='new' "
                     f"AND platform IN ({','.join('?' * len(sites))}) AND last_seen>="
-                    f"(SELECT MAX(started) FROM runs, json_each(runs.status) s WHERE {SEARCHED} AND s.key=l.platform)", sites).fetchone()[0]
+                    f"(SELECT MAX(started) FROM runs, json_each(runs.status) s WHERE {trend.SEARCHED} AND s.key=l.platform)", sites).fetchone()[0]
     return f"{n} new ad{'s' * (n > 1)} could not be read, so nobody knows yet whether {'they fit' if n > 1 else 'it fits'}" if n else None
 
 
@@ -686,7 +683,7 @@ def doubts(con, hunt, done):
     """Why finding nothing would prove nothing. Each site is judged by its own last search: a later one may have asked only one country."""
     asked = {n for n in sites_of(hunt, hunt["markets"]) if n not in LEADS or set(REGISTRY[n](cap=1).conditions) & set(hunt["conditions"])}
     search, last = {}, {}
-    for table, which in ((search, SEARCHED), (last, "finished IS NOT NULL")):
+    for table, which in ((search, trend.SEARCHED), (last, "finished IS NOT NULL")):
         for r in con.execute(f"SELECT status, finished FROM runs WHERE {which} ORDER BY id DESC"):
             for n, s in json.loads(r["status"]).items():
                 if n in asked:
@@ -715,7 +712,7 @@ def cmd_news(args):
     if not last:
         raise ValueError(f"nothing was searched yet: deals run {args.slug}")
     near = close_by(con, hunt)
-    (changes, outside), back = news(con, hunt, near, args.check or args.below is not None), report.returned(con, hunt)
+    (changes, outside), back = news(con, hunt, near), report.returned(con, hunt)
     if args.check or args.below is not None:
         if args.below is not None:
             changes = {k: [i for i in changes[k] if (db.get(con, i)["price_eur"] or math.inf) <= args.below] if k in ("new", "drop") else [] for k in KINDS}

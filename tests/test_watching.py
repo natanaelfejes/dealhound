@@ -396,6 +396,8 @@ def test_an_alert_needs_no_earlier_look(world, call):  # noqa: F811
     shop(con_with_ad(con), 450)
     assert check(call, "--below", "460") == 0 and check(call, "--check") == 0
     assert check(call, "--below", "440") == 1
+    assert "alza_sk:9" in call("news", "h")  # what the alert counted is what the news then name
+    assert check(call, "--check") == 1
 
 
 def con_with_ad(con):

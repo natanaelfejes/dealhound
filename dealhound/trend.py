@@ -2,6 +2,7 @@
 import datetime as dt
 import json
 import math
+import re
 import statistics
 from collections import Counter
 
@@ -31,10 +32,14 @@ def days(a, b):
     return (b.astimezone() - a.astimezone()).total_seconds() / 86400
 
 
+# reading more texts is no search, and a trial reads one page
+SEARCHED = "finished IS NOT NULL AND coalesce(scope, '') NOT LIKE '%\"details\"%' AND coalesce(scope, '') NOT LIKE '%\"trial\"%'"
+
+
 def born(ad):
     """When it was published, or when we first saw it if the site gave no usable date."""
-    try:
-        return dt.datetime.fromisoformat(ad["published"]).astimezone().isoformat()
+    try:  # Kleinanzeigen writes 06.12.2026
+        return dt.datetime.fromisoformat(re.sub(r"^(\d\d)\.(\d\d)\.(\d{4})$", r"\3-\2-\1", ad["published"])).astimezone().isoformat()
     except (TypeError, ValueError):
         return ad["first_seen"]
 
@@ -64,7 +69,7 @@ def fits(ads, hunt):
 def lines(con, hunt):
     """What the runs saw, in counts. No probability and no advice: that would need more than these numbers hold."""
     every = [(r[0], json.loads(r[1]).values()) for r in con.execute(
-        "SELECT finished, status FROM runs WHERE finished IS NOT NULL AND coalesce(scope, '') NOT LIKE '%\"details\"%' ORDER BY finished")]
+        f"SELECT finished, status FROM runs WHERE {SEARCHED} ORDER BY finished")]
     runs = [at for at, sites in every if not sites or not all(s.startswith("0 results") and any(b in s for b in SILENT) for s in sites)]
     if not runs:
         yield f"Nothing to count: no site answered in {len(every)} runs."

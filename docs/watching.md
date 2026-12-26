@@ -32,7 +32,7 @@ For your own alert, `deals news my-hunt --below 450` prints only counts and ends
 |---|---|
 | 0 | a new or cheaper item up to 450 € |
 | 1 | nothing |
-| 3 | not sure: the last search is more than 36 hours old, a site refused, failed or was never searched, texts are still unread or would not load, or the command itself failed |
+| 3 | not sure: the last search is more than 36 hours old, a site refused, failed or was never searched, a request limit ended the search, texts are still unread or would not load, or the command itself failed |
 
 Two things don't count as "not sure": Facebook shows only part of its ads, and `max_pages` in `hunt.yaml` cuts long lists. A mistyped command ends with 2.
 

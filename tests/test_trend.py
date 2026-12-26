@@ -229,3 +229,20 @@ def test_an_ad_saved_as_gone_keeps_the_day_it_went(watched):
     c = con()
     db.save(c, Listing("bazos_sk", "0", "https://www.bazos.sk/0", None, market="sk", state="gone"), {"EUR": 1})
     assert db.get(c, "bazos_sk:0")["gone_at"] == day(5)
+
+
+def test_a_german_date_is_a_date():
+    """Kleinanzeigen writes 06.12.2026; read as no date, a 40 days old ad would seem to sell in two."""
+    ad = {"published": "06.12.2026", "first_seen": day(60)}
+    assert trend.born(ad).startswith("2026-12-06T00:00")
+    assert trend.born(ad | {"published": "31.02.2026"}) == day(60)
+
+
+def test_a_trial_is_no_day_of_watching(watched, call):  # noqa: F811
+    fill, con, _ = watched
+    fill()
+    c = con()
+    c.execute("INSERT INTO runs(started,finished,status,changes,scope) VALUES(?,?,'{}','{}','{\"trial\": true}')", (day(-10), day(-10)))
+    c.commit()
+    out = call("trend", "h")
+    assert "20 days" in out and "21 runs" in out
