@@ -114,19 +114,19 @@ def settings(hunt: str, text: str = "", file: str = "hunt.yaml") -> str:
     if not (folder / "hunt.yaml").exists():
         raise ValueError(f"no hunt {hunt}")
     path = folder / file
-    if path.is_symlink():
-        raise ValueError(f"{file} is a link, edit the file it points to")
     if len(text) > MOST:
         raise ValueError(f"at most {MOST} characters")
-    if text:
-        if file == "hunt.yaml":
-            validate(parse(text))
-        with changing:
+    if text and file == "hunt.yaml":
+        validate(parse(text))
+    with changing:
+        if folder.is_symlink() or path.is_symlink():
+            raise ValueError(f"{file} is behind a link, edit the file it points to")
+        if text:
             if path.exists():
                 names = (folder / f"{file}.bak{n}" for n in ("", *range(2, 10_000)))
                 shutil.copyfile(path, next(p for p in names if not p.exists() and not p.is_symlink()))
             path.write_text(text, encoding="utf8")
-    return cut(path.read_text(encoding="utf8")) if path.exists() else f"no {file} yet"
+        return cut(path.read_text(encoding="utf8")) if path.exists() else f"no {file} yet"
 
 
 def photos(hunt: str, ad: str, full: bool = False, skip: int = 0) -> list:

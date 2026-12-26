@@ -229,26 +229,19 @@ def refilter(con, hunt):
     con.commit()
     con.execute("BEGIN IMMEDIATE")  # before reading, so a verdict written meanwhile cannot be replaced by a stale one
     rows = [dict(r) for r in con.execute("SELECT * FROM listings WHERE state!='gone' AND channel!='shop'")]
-    slow = {}  # a stranger's text can slow down a pattern that is fine on all the others
-
-    def unless_slow(key, look):
-        try:
-            return look()
-        except filters.SlowPattern as e:
-            slow[key] = e
-            if len(slow) == 3 or len(slow) == len(rows):
-                raise
+    slow, slow_sellers, slow_offers = filters.Slow(len(rows)), filters.Slow(), filters.Slow()
 
     def typical(title):
         return (all(filters.user(p, title) for p in hunt["require"]) and not any(filters.user(p, title) for p in hunt["reject"])
                 and not ("accessories" in hunt["exclude_groups"] and filters.find("accessories", title)))
 
     prices = [r["price_eur"] for r in rows if r["price_eur"] and r["price_eur"] >= hunt["budget_eur"]["min"]
-              and unless_slow(r["id"], lambda: typical(filters.norm(r["title"])))]
+              and slow.guard(r["id"], lambda: typical(filters.norm(r["title"])))]
     mid = statistics.median(prices) if len(prices) >= 5 else None
     shared = images.shared(con)
-    stock = {r["key"]: unless_slow(r["key"], lambda: filters.similar([a["title"] for a in json.loads(r["data"])["other_ads"]], hunt)) or 0
-             for r in con.execute("SELECT * FROM sellers WHERE json_extract(data, '$.other_ads') IS NOT NULL")}
+    stock = {r["key"]: slow_sellers.guard(r["key"], lambda: filters.similar([a["title"] for a in json.loads(r["data"])["other_ads"]], hunt)) or 0
+             for r in con.execute("SELECT * FROM sellers WHERE json_extract(data, '$.other_ads') IS NOT NULL "
+                                "AND key IN (SELECT seller_key FROM listings WHERE state!='gone' AND channel='private')")}
     for r in rows:
         if r["warranty_source"] == FROM_TEXT and r["verdict_by"] == "filter":  # our own reading, so better rules may correct it
             r |= {"warranty_months": None, "warranty_source": ""}
@@ -264,8 +257,8 @@ def refilter(con, hunt):
         source = r["warranty_source"] or (FROM_TEXT if months else "")
         r |= {"condition": guess, "warranty_months": months, "warranty_source": source}
         try:
-            found = None if r["id"] in slow else unless_slow(r["id"], lambda: filters.check(r, hunt, mid))
-            bad, flags = found or filters.check(r, hunt | {"require": [], "reject": [], "expect": [], "ask": {}}, mid)  # price and place still count
+            found = slow.guard(r["id"], lambda: filters.check(r, hunt, mid))
+            bad, flags = found or filters.check(r, hunt | filters.UNREAD, mid)
             if not found:
                 flags.append(f"not checked, read it: {slow[r['id']]}")
         except filters.SlowPattern:
@@ -279,6 +272,8 @@ def refilter(con, hunt):
             flags.append("the ad does not open, it may be deleted")
         if r["channel"] == "private" and stock.get(r["seller_key"], 0) >= 3:
             flags.append(f"private seller offers {stock[r['seller_key']]} similar items, maybe a trader who gives no warranty")
+        if r["channel"] == "private" and r["seller_key"] in slow_sellers:
+            flags.append(f"the seller's other ads were not checked: {slow_sellers[r['seller_key']]}")
         new = {"condition": guess, "guessed": int(guessed), "warranty_months": months, "warranty_source": source,
                "flags": json.dumps(flags, ensure_ascii=False)}
         if r["verdict_by"] == "filter":
@@ -301,7 +296,10 @@ def refilter(con, hunt):
                 new["flags"] = json.dumps(flags + [f"link you gave, the filter would reject it: {b}" for b in bad], ensure_ascii=False)
         db.update(con, r["id"], **new)
     for r in con.execute("SELECT * FROM listings WHERE channel='shop'").fetchall():
-        bad, flags = ([x for x in xs if not x.startswith(settled(r))] for xs in filters.shop(r, hunt))
+        found = slow_offers.guard(r["id"], lambda: filters.shop(r, hunt)) or filters.shop(r, hunt | filters.UNREAD)
+        bad, flags = ([x for x in xs if not x.startswith(settled(r))] for xs in found)
+        if r["id"] in slow_offers:
+            flags.append(f"not checked, read it: {slow_offers[r['id']]}")
         db.update(con, r["id"], reasons=json.dumps(bad, ensure_ascii=False), flags=json.dumps(flags, ensure_ascii=False))
     # the cheapest copy stays: a repost at a lower price must not hide behind the first ad
     seen, copies, first, extra, group, same = [], {}, {}, {}, {}, {}
@@ -455,6 +453,7 @@ def cmd_run(args, providers=None, rates=None):
 
     # 1. search
     hits, covers, skipped, budget = {n: set() for n in provs}, [], {}, hunt["max_requests"]
+    slow = filters.Slow()
     for p in provs.values():
         if p.http:
             p.http.cap = max(1, budget // 2, budget - hunt["max_details"])  # the rest is kept for details
@@ -472,7 +471,14 @@ def cmd_run(args, providers=None, rates=None):
             hits[name].add(item.id)
             if name in LEADS:
                 title = filters.norm(item.title)
-                why = [f"title lacks: {q}" for q in hunt["require"] if not filters.user(q, title)] + [f"rejected word in the title: {q}" for q in hunt["reject"] if filters.user(q, title)]
+                told = item.id in slow
+                why = slow.guard(item.id, lambda: [f"title lacks: {q}" for q in hunt["require"] if not filters.user(q, title)]
+                                 + [f"rejected word in the title: {q}" for q in hunt["reject"] if filters.user(q, title)])
+                if why is None:
+                    if not told and not (item.price and item.price > hi * rates[item.currency]):
+                        print(f"! {name}: shop offer not checked, open it yourself: {db.quote(item.title)} {db.one_line(item.url)} ({slow[item.id]})")
+                    if not db.get(con, item.id):
+                        continue
                 if why and item.price and item.price <= hi * rates[item.currency]:
                     skipped[item.id] = item.title, why
                 if (why or not item.price
@@ -824,6 +830,7 @@ def cmd_seller(args):
     hunt = load(args.slug)
     _, con = opened(args.slug)
     rows, sites, blocked, asked = [existing(con, i) for i in args.ids], {}, set(), set()
+    slow = filters.Slow()
     for r in rows:
         key, site = r["seller_key"], r["platform"]
         s = db.seller(con, key)
@@ -858,8 +865,9 @@ def cmd_seller(args):
             print(f"{r['id']}: not found out, see the item of the same seller above")
             continue
         ads = s["other_ads"]
+        alike = slow.guard(key, lambda: filters.similar([a["title"] for a in ads], hunt))
         print(f"{r['id']}: the seller has {len(ads)}{' or more' if len(ads) == 50 else ''} ads, "
-              f"similar: {filters.similar([a['title'] for a in ads], hunt)}; `deals show` lists them")
+              f"similar: {f'not checked, {slow[key]}' if alike is None else alike}; `deals show` lists them")
     refilter(con, hunt)
 
 

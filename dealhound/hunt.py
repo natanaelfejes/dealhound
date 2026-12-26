@@ -200,7 +200,9 @@ def load(slug):
     if not f.exists():
         mine = sorted(p.parent.name for p in home().glob("*/hunt.yaml"))
         raise ValueError(f"hunt {slug} does not exist; start it with `deals new`" + (f"; your hunts: {', '.join(mine)}" if mine else ""))
+    if f.is_dir():  # Windows calls reading it a missing permission
+        raise ValueError("hunt.yaml: is a folder, not a file")
     try:
         return validate(parse(f.read_text(encoding="utf8")))
-    except (ValueError, IsADirectoryError) as e:
+    except (ValueError, OSError) as e:
         raise ValueError(str(e) if str(e).startswith("hunt.yaml") else f"hunt.yaml: {e}")

@@ -81,6 +81,26 @@ def scan(pattern, text):
         raise SlowPattern(f"pattern {pattern!r} takes more than {SLOW} s on one ad; simplify it") from None
 
 
+class Slow(dict):
+    """Lets the odd text of a stranger be too much for a pattern. The third one, or the last of all, refuses the pattern."""
+    def __init__(self, total=3):
+        self.most = min(3, total)
+
+    def guard(self, key, look):
+        """What look() finds, or None when a pattern was too slow; self[key] then says which. The same key is not tried again."""
+        if key in self:
+            return None
+        try:
+            return look()
+        except SlowPattern as e:
+            self[key] = e
+            if len(self) >= self.most:
+                raise
+
+
+UNREAD = {"require": [], "reject": [], "expect": [], "ask": {}}  # without the user's patterns price and place still count
+
+
 def user(pattern, text):
     return next(scan(pattern, text), None) or ("gb" in pattern.lower() and next(scan(pattern, TERMS["gb_typo"].sub(r"\1 gb", text)), None)) or None
 
@@ -167,6 +187,7 @@ def facts(row, hunt):
         try:
             m = next(scan(pattern, text), None)
         except SlowPattern:
+            out[name] = "pattern too slow"
             continue
         if m:
             out[name] = next((g for g in m.groups() if g), m[0])[:24]  # shown outside the untrusted block
