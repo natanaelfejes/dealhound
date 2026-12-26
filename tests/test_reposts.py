@@ -332,6 +332,16 @@ def test_only_a_category_or_the_front_page_means_a_removed_ad(to, what):
         p.detail(stub(p, "https://www.kleinanzeigen.de/s-anzeige/x/3000000001-173-1"))
 
 
+@pytest.mark.parametrize("query,what", [("?fromExpiredAdId=1234567", Gone), ("?fromExpiredAdId=7654321", Blocked), ("", Blocked)])
+def test_an_expired_willhaben_ad_that_leads_to_its_category_is_gone(query, what):
+    """One expired ad used to count as a refusal, and every other text of the site stayed unread."""
+    url = "https://www.willhaben.at/iad/kaufen-und-verkaufen/d/kavovar-1234567/"
+    category = '<script id="__NEXT_DATA__" type="application/json">{"props": {"pageProps": {"searchResult": {}}}}</script>'
+    p, _ = site("willhaben", httpx.Response(301, headers={"location": f"https://www.willhaben.at/iad/kaufen-und-verkaufen/marktplatz/kaffeevollautomaten-5645{query}"}), category)
+    with pytest.raises(what):
+        p.detail(stub(p, url))
+
+
 def kleinanzeigen(old, new):
     return site("kleinanzeigen", (FIX / "kleinanzeigen_search.html").read_text(encoding="utf8").replace(old, new))[0]
 

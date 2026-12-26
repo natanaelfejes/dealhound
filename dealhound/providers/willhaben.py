@@ -78,6 +78,8 @@ class Willhaben(BaseProvider):
         except Gone:  # a new title changes the long address, only the number stays
             r = None
         r = r or self.http.get(BASE + "object", {"adId": listing.ad_id})
+        if r.url.params.get("fromExpiredAdId") == listing.ad_id:  # an expired ad leads to its category
+            raise Gone(listing.url)
         ad = next_data(r.text).get("advertDetails")
         if not ad:  # a deleted ad answers 404
             raise Blocked("willhaben: detail without ad data (the site changed or checks visitors)")
