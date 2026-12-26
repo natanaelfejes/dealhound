@@ -1,0 +1,29 @@
+queries:
+  sk: [magnifica, ecam, esam, delonghi kávovar]
+  cz: [magnifica, ecam, esam, delonghi kávovar]
+  at: [magnifica, ecam, esam, delonghi kaffeevollautomat]
+markets: [sk, cz, at]
+skip: [facebook_cz, facebook_at]
+conditions: [new, open_box, refurb, used]
+budget_eur: {min: 40, max: 300, stretch_pct: 10}
+zones: []
+home: sk
+allow_shipping_private: true
+allow_shipping_shop: true
+max_pages: 5
+price_split: false
+require:
+- magn[ie][fv]i|ecam|esam|de\W{0,2}l?on?gh?i
+reject:
+- pakov|siebtrager|kapsl|kapsul|\bec\W?\d{3}
+# other De'Longhi lines and kinds of coffee maker
+- dinamica|eletta|prima\W?donna|perfecta|maestosa|rivelia|autentica|dedica|la specialista|nespresso|dolce\W?gusto|lattissima|vertuo|icona|stilosa
+- \becam\W?(3[5-9]|4\d|5\d|6\d)\d|\besam\W?(5|6)\d
+# parts and accessories sold alone
+- ^\W*((original\w*|nov\w*|neu\w*)\W+)?(de\W?longhi\W+)?(filt\w+|odvapn\w*|entkalk\w*|cistic\w*|nadobk\w*|nadrzk\w*|zasobnik\w*|behalter|wassertank|bruhgruppe|bruheinheit|sparovac\w*|spari\w*|varn\w+ (jednotk|skupin)\w*|hadick\w*|dyza|tryska|mriezk\w*|mrizk\w*|tacka|tacna|deckel|veko|viko|ersatz\w*)\b
+- na (nahradni |nahradne )?(dily|diely)|ersatzteil|bastler
+expect:
+- magnifica|ecam\W?2|esam
+exclude_groups: [accessories, broken, wanted]
+checklist: generic
+value: {horizon_years: 4, life_years: {new: 8, used: 5}}
