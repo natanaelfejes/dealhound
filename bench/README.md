@@ -45,7 +45,7 @@ Collected on 26 December 2026. Ten kinds of goods that were never used to tune t
 | Kleinanzeigen | 420 | 122 | **29 %** |
 | All seven | 1,527 | 1,212 | 79.4 % |
 
-**Kleinanzeigen failed.** 277 of its 298 lost ads were found by the program but not read: the test allowed 120 texts per site, and the site then refused us (HTTP 403 after 152 requests in ten minutes). The split into six sites and one was made after we saw the result, so read both lines.
+**Kleinanzeigen failed.** 277 of its 298 lost ads were found by the program but not read. The console search left 1,375 ads to read there and the test allowed 120, so all 193 right consoles were lost: 180 unread, 10 never seen, 3 rejected. During the second reading of the watches the site refused us (HTTP 403 after 152 requests in ten minutes). The split into six sites and one was made after we saw the result, so read both lines.
 
 | Goods | Reached the user | After the first reading | Lost |
 |---|---|---|---|
