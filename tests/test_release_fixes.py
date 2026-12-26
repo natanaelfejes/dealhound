@@ -250,7 +250,7 @@ def test_a_backup_does_not_follow_a_link(tmp_path, monkeypatch):
 def test_a_settings_path_that_is_a_folder_is_one_sentence(tmp_path, monkeypatch):
     monkeypatch.setenv("DEALS_HOME", str(tmp_path))
     (tmp_path / "a" / "hunt.yaml").mkdir(parents=True)
-    with pytest.raises(ValueError, match="hunt.yaml"):
+    with pytest.raises(ValueError, match="is a folder"):
         hunt.load("a")
 
 
