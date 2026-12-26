@@ -156,7 +156,7 @@ def test_a_republished_old_ad_is_not_a_new_one(watched, call):  # noqa: F811
     c = con()
     c.execute("UPDATE listings SET published=? WHERE id LIKE 'bazos_sk:n%'", (day(-3),))
     c.commit()
-    assert "0.0 new" in call("trend", "h")
+    assert "New ads: 0.0 a day" in call("trend", "h")
 
 
 def test_the_lowest_price_a_shop_had_is_remembered(watched, call):  # noqa: F811

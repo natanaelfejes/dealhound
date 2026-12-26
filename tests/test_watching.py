@@ -2,6 +2,8 @@
 import dataclasses
 import json
 
+import shlex
+
 import pytest
 from test_deals import hunt, row, world  # noqa: F401 (world is a fixture)
 from test_sources import call, say  # noqa: F401 (call is a fixture)
@@ -177,7 +179,7 @@ def test_the_timer_entry_is_printed_and_nothing_is_installed(world, call, monkey
     monkeypatch.setattr(cli.shutil, "which", lambda x: "/opt/my tools/deals")
     monkeypatch.setattr(cli.sys, "platform", "darwin")
     out = call("schedule", "h")
-    assert "'/opt/my tools/deals' run h --unattended" in out and "crontab -e" in out and f"DEALS_HOME={d.parent}" in out
+    assert "'/opt/my tools/deals' run h --unattended" in out and "crontab -e" in out and f"DEALS_HOME={shlex.quote(str(d.parent))}" in out
     monkeypatch.setattr(cli.sys, "platform", "win32")
     assert "schtasks /create" in call("schedule", "h")
 

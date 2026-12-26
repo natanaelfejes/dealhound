@@ -62,15 +62,13 @@ The program opened these ads minutes ago, so a second visit in a browser adds no
 `deals run <slug>`. Judge NEW (steps B4 to B6, photos by id, not `--top`) and CHEAPER; they count from what the user was last shown. Look whether anything of the top ten is under DELETED/SOLD or DEARER, renew the offers that `deals list <slug>` shows as CHECK, then `deals report <slug>`.
 
 ## D. Watching
-Watching pays when the user has days or weeks. Offer it once after the first audit.
-1. Ask how often to search (two to four times a day is enough) and when to report, usually once in the evening. `deals schedule <slug>` prints the timer entry for this computer and installs nothing: add it only after a yes, and say how to stop it. Daily report: [watching.md](https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md). Schedule on the user's own computer: a cloud task has another address, which the sites often refuse, and it cannot see the hunt.
-2. The timer runs `deals run <slug> --unattended`. It needs no agent, and nothing it finds counts as shown.
-3. For the report: `deals news <slug> --check` only counts. Exit code 1 means nothing new, so stop there; 3 means the last run is old or a site refused, so tell the user instead of calling the market quiet. `--below 450` lets through only new or cheaper items up to that price. Otherwise `deals news <slug>` prints everything since the last look and marks it as shown. Judge NEW (B4 to B6), look at CHEAPER and RESERVED OR FREE AGAIN, then `deals report <slug>`.
-4. Tell the user only what changes their decision: a new item in the top three, a finalist that is gone or cheaper, an offer under WORTH THE DRIVE, a site that refused. If nothing does, one sentence.
-5. “Buy now or wait?”: `deals trend <slug>` gives only counts; the judgement is yours. Weigh how often something at least as good came, how fast those went, the price direction, and what the numbers cannot know: a coming sale, a new model, how urgently the user needs it. Give your advice as an opinion, with the counts and days behind it. No percentages of your own. When it says too early, say so.
-6. Bought? `deals done <slug>`: the timer then asks no site any more. Everything stays saved.
-
-WORTH THE DRIVE lists ads far outside the zones that are cheaper even after the drive there and back. Such a price is also what a scam looks like: check text, photos and seller before you mention it.
+For a user who has days or weeks. Offer it once, after the first audit.
+1. Agree how often to search (two to four times a day is enough) and when to report. `deals schedule <slug>` prints the timer entry; add it only after a yes. Use the user's own computer: sites often refuse cloud addresses. Daily report: [watching.md](https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md).
+2. Report: `deals news <slug> --check`. Exit code 1 = nothing new, stop. 3 = the last run is old or a site refused, say so. 0 = `deals news <slug>`, judge NEW (B4 to B6), then `deals report <slug>`.
+3. Tell the user only what changes their decision. If nothing does, one sentence.
+4. WORTH THE DRIVE is far away but cheaper even after the drive. Scams look like that too: check text, photos and seller first.
+5. “Buy now or wait?”: `deals trend <slug>` gives counts, the judgement is yours. Name the counts and days behind it.
+6. Bought: `deals done <slug>` stops the searching and keeps everything.
 
 ## Reading the order
 Yearly cost = (price with delivery + expected loss + repairs out of warranty − resale) / years. Lifetime, repairs, risk and resale are estimates: when the first two are close, say that another estimate would swap them. A dealer's or a claimed warranty is not proof and hardly moves the order, so read for it and say it. Recommend an item above the budget only when the difference is explained.
