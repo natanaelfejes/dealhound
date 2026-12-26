@@ -64,7 +64,7 @@ The program opened these ads minutes ago, so a second visit in a browser adds no
 ## D. Watching
 For a user who has days or weeks. Offer it once, after the first audit.
 1. Agree how often to search (two to four times a day is enough) and when to report. `deals schedule <slug>` prints the timer entry; add it only after a yes. Use the user's own computer: sites often refuse cloud addresses. Daily report: [watching.md](https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md).
-2. Report: `deals news <slug> --check`. Exit code 1 = nothing new, stop. 3 = the last run is old or a site refused, say so. 0 = `deals news <slug>`, judge NEW (B4 to B6), then `deals report <slug>`.
+2. Report: `deals news <slug> --check`. Exit code 1 = nothing new, stop. 3 = not sure, say what it printed. 0 = `deals news <slug>`, judge NEW (B4 to B6), then `deals report <slug>`.
 3. Tell the user only what changes their decision. If nothing does, one sentence.
 4. WORTH THE DRIVE is far away but cheaper even after the drive. Scams look like that too: check text, photos and seller first.
 5. “Buy now or wait?”: `deals trend <slug>` gives counts, the judgement is yours. Name the counts and days behind it.

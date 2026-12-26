@@ -1,7 +1,7 @@
 """Runs nobody watches, and a bargain so good that a long drive pays off. No network."""
 import dataclasses
+import datetime as dt
 import json
-
 import shlex
 
 import pytest
@@ -195,6 +195,111 @@ def test_a_finished_hunt_asks_the_sites_no_more(world, call, capsys):  # noqa: F
     assert "done" not in call("hunts")
 
 
+class Down:
+    """A computer without network."""
+    def __call__(self, *a, **k):
+        raise ConnectionError("dns")
+
+
+def test_no_network_is_no_quiet_market(world, call, capsys, monkeypatch):  # noqa: F811
+    p, run, _, _ = world
+    run()
+    monkeypatch.setattr(p, "search", Down())
+    run(unattended=True)
+    assert check(call, "--check") == 3 and "ConnectionError" in capsys.readouterr().out
+
+
+def test_unread_texts_are_no_quiet_market(world, call, capsys):  # noqa: F811
+    p, run, con, _ = world
+    run()
+    c = con()
+    c.execute("UPDATE runs SET status=?", (json.dumps({"bazos_sk": f"3 results, ok, 1 {report.UNREAD}"}),))
+    c.commit()
+    assert check(call, "--below", "500") == 3 and report.UNREAD in capsys.readouterr().out
+
+
+def test_reading_details_does_not_hide_a_refused_search(world, call):  # noqa: F811
+    p, run, _, _ = world
+    run()
+    p.block = True
+    run(unattended=True)
+    p.block = False
+    run(unattended=True, details=True)
+    assert check(call, "--check") == 3
+
+
+def test_an_error_is_not_the_code_for_nothing_new(world, monkeypatch, capsys):  # noqa: F811
+    monkeypatch.setattr(cli.sys, "argv", ["deals", "news", "nohunt", "--check"])
+    with pytest.raises(SystemExit) as e:
+        cli.command()
+    assert e.value.code == 3 and "error:" in capsys.readouterr().err
+
+
+def test_a_finished_hunt_does_not_nag(world, call, capsys):  # noqa: F811
+    _, run, con, _ = world
+    run()
+    c = con()
+    c.execute("UPDATE runs SET finished='2026-01-01T10:00:00+01:00'")
+    c.commit()
+    call("done", "h")
+    assert check(call, "--check") == 1 and "timer" not in capsys.readouterr().out
+
+
+def test_a_reservation_only_the_ad_itself_shows_is_noticed_within_a_day(world, call, monkeypatch):  # noqa: F811
+    p, run, con, _ = world
+    run()
+    c = con()
+    old = (dt.datetime.now().astimezone() - dt.timedelta(days=2)).isoformat()
+    db.update(c, "bazos_sk:1", verdict="candidate", verdict_by="agent", detail_at=old)
+    c.execute("UPDATE price_history SET at=?", (old,))
+    c.commit()
+    make = p.make
+    monkeypatch.setattr(p, "make", lambda i, full=True: dataclasses.replace(make(i, full), state="reserved" if full else None))
+    run(unattended=True)
+    assert "RESERVED OR FREE AGAIN (1)" in call("news", "h")
+
+
+@pytest.mark.parametrize("price,kind", [(650, "CHEAPER (1)"), (720, "RESERVED OR FREE AGAIN (1)")])
+def test_a_reservation_is_told_with_a_new_price(world, call, price, kind):  # noqa: F811
+    _, run, con, _ = world
+    run()
+    c = con()
+    db.update(c, "bazos_sk:1", state="reserved", price=price, price_eur=price)
+    c.commit()
+    out = call("news", "h")
+    assert kind in out and "now reserved" in out and "was 700 EUR" in out
+
+
+def test_a_new_shop_offer_is_news_when_it_beats_the_known_ones(world, call):  # noqa: F811
+    _, run, con, _ = world
+    run()
+    c = con()
+    shop(c)
+    call("news", "h")
+    shop(c, 720, id="alza_sk:10", ad_id="10")
+    assert check(call, "--check") == 1
+    call("news", "h")
+    shop(c, 450, id="alza_sk:11", ad_id="11")
+    assert check(call, "--below", "500") == 0 and "alza_sk:11" in call("news", "h")
+    assert check(call, "--check") == 1
+
+
+def test_a_copy_that_got_cheaper_counts(world, call):  # noqa: F811
+    p, run, con, _ = world
+    p.ads["5"] = ("iPhone 16 Pro 256GB", 720, "EUR")
+    run()
+    call("verdict", "h", "bazos_sk:5", "duplicate", "--of", "bazos_sk:1")
+    p.ads["5"] = ("iPhone 16 Pro 256GB", 500, "EUR")
+    run(unattended=True)
+    assert check(call, "--below", "550") == 0
+
+
+def test_the_timer_entry_names_settings_it_does_not_carry(world, call, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("DEALS_PROXY", "http://user:secret@example.test:1")
+    out = call("schedule", "h")
+    assert "DEALS_PROXY" in out and "secret" not in out
+
+
 # --- worth the drive ---------------------------------------------------------
 
 FAR = 390  # km from the centre of the big zone, 300 past its edge
@@ -262,3 +367,13 @@ def test_a_far_bargain_the_agent_refused_does_not_return(market, call):  # noqa:
     far(300)
     call("verdict", "h", "bazos_sk:far", "scam", "--note", "x")
     assert not run()["new"] and not report.build(con(), cli.load("h"))["near"]
+
+
+def test_a_far_bargain_the_user_knows_about_is_followed_when_prices_fall(market):
+    far, p, run, _ = market
+    far(300)
+    for n in range(6):  # now the drive no longer pays off
+        p.ads[str(n)] = (f"iPhone 16 Pro 256GB {n}", 600 + n, "EUR")
+    p.hidden.add("far")
+    p.deleted.add("far")
+    assert run()["gone"] == ["bazos_sk:far"]

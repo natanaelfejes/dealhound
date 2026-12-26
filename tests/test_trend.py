@@ -7,6 +7,7 @@ from test_deals import world  # noqa: F401 (world is a fixture)
 from test_sources import call, say  # noqa: F401 (call is a fixture)
 
 from dealhound import db, trend
+from dealhound.providers.base import Listing
 
 START = dt.datetime(2026, 11, 1, 12, tzinfo=dt.timezone.utc)
 day = lambda n: (START + dt.timedelta(days=n)).isoformat()
@@ -183,3 +184,42 @@ def test_the_program_remembers_when_an_ad_went(world):  # noqa: F811
     p.deleted.clear()
     run()
     assert db.get(con(), "bazos_sk:1")["gone_at"] is None
+
+
+def test_ads_the_hunt_no_longer_wants_do_not_count(watched, call):  # noqa: F811
+    fill, con, d = watched
+    fill(gone=[("bazos_sk:n3", 9), ("bazos_sk:n4", 9)])
+    c = con()
+    db.update(c, "bazos_sk:n3", title="iPhone 14 128GB")
+    db.update(c, "bazos_sk:n5", market="cz")
+    c.commit()
+    out = call("trend", "h")
+    assert "23 fitting ads seen" in out and "Gone: 1 of 23" in out
+
+
+def test_refused_runs_are_not_watching(watched, call):  # noqa: F811
+    fill, con, _ = watched
+    fill()
+    c = con()
+    c.execute("UPDATE runs SET status='{\"bazos_sk\": \"0 results, BLOCKED: 403\"}' WHERE id NOT IN (SELECT id FROM runs ORDER BY id LIMIT 2)")
+    c.commit()
+    out = call("trend", "h")
+    assert "2 runs" in out and "19 more runs" in out and "Too early" in out
+    c.execute("UPDATE runs SET status='{\"bazos_sk\": \"0 results, ERROR: ConnectionError\"}'")
+    c.commit()
+    assert "no site answered" in call("trend", "h")
+
+
+def test_a_rise_of_nothing_is_no_trend(watched, call):  # noqa: F811
+    fill, _, _ = watched
+    fill(price=lambda n: 500 if n < 10 else 500.5)
+    out = call("trend", "h")
+    assert "about 0 €" not in out and "within your budget: no clear trend" in out
+
+
+def test_an_ad_saved_as_gone_keeps_the_day_it_went(watched):
+    fill, con, _ = watched
+    fill(gone=[("bazos_sk:0", 5)])
+    c = con()
+    db.save(c, Listing("bazos_sk", "0", "https://www.bazos.sk/0", None, market="sk", state="gone"), {"EUR": 1})
+    assert db.get(c, "bazos_sk:0")["gone_at"] == day(5)

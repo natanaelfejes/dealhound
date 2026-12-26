@@ -32,9 +32,9 @@ For your own alert, `deals news my-hunt --below 450` prints only counts and ends
 |---|---|
 | 0 | a new or cheaper item up to 450 € |
 | 1 | nothing |
-| 3 | nothing, but the last run is more than 36 hours old or a site refused |
+| 3 | not sure: the last search is more than 36 hours old, a site refused or failed, texts are still unread, or the command itself failed |
 
-It marks nothing as seen. `deals news my-hunt` shows the items, with links: new, cheaper, dearer, reserved or free again, gone, and those that came and went since you last looked.
+It marks nothing as seen. `deals news my-hunt` shows the items, with links: new, cheaper, dearer, reserved or free again, gone, and those that came and went since you last looked. Of new shop offers it names the cheapest, when it beats those you know. Some sites say "reserved" only in the ad itself, so for ads your agent picked the program reads the text again once a day.
 
 ## 3. Buy now or wait?
 
@@ -44,7 +44,7 @@ It marks nothing as seen. `deals news my-hunt` shows the items, with links: new,
 |---|---|
 | how many ads appear a day, and how many are gone | dates of the ads and of your runs |
 | how many others were at least as good as the best offer now, how many of those are gone and how fast | yearly cost, the same as in the report |
-| whether asking prices fall or rise | first price of new ads, after 14 days and 20 ads, and only when chance is an unlikely reason |
+| whether asking prices fall or rise | first price of new ads within your budget, after 14 days and 20 ads, and only when chance is an unlikely reason. Ads above your budget are left out, so a rising market is easy to miss |
 | the lowest price a shop had | your own runs, not the shop's history before them |
 
 With less than three days between the first and the last run it says that it is too early. An ad that came and went between two runs is missing from the numbers. "Gone" means sold, withdrawn or posted again, because sites don't say which.

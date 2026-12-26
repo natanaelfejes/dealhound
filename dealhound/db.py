@@ -172,7 +172,8 @@ def save(con, item, rates, *, detailed=False, seed=False):
                 vals.pop(k, None)
     if not old or old["state"] == "gone":
         vals["state"] = item.state or "active"
-    vals["gone_at"] = None
+    if vals.get("state") != "gone":
+        vals["gone_at"] = None
     vals |= {"price_eur": eur, "fx": fx, "last_seen": t}
     if seed:
         vals["seed"] = 1
