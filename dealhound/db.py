@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS listings(
   location TEXT, lat REAL, lon REAL, ships INTEGER, protected_payment INTEGER, shipping_eur REAL,
   published TEXT, seller_key TEXT, warranty_months INTEGER, warranty_source TEXT, return_days INTEGER,
   broken INTEGER DEFAULT 0, seed INTEGER DEFAULT 0,
-  first_seen TEXT, last_seen TEXT, detail_at TEXT, verified_at TEXT,
+  first_seen TEXT, last_seen TEXT, gone_at TEXT, detail_at TEXT, verified_at TEXT,
   verdict TEXT DEFAULT 'new', verdict_by TEXT DEFAULT 'filter', fails INTEGER DEFAULT 0, guessed INTEGER DEFAULT 0, told_at TEXT, told_state TEXT, told_price REAL, told_currency TEXT, told_eur REAL,
   reasons TEXT DEFAULT '[]', flags TEXT DEFAULT '[]', note TEXT DEFAULT '', estimates TEXT DEFAULT '{}');
 CREATE TABLE IF NOT EXISTS price_history(id TEXT, at TEXT, price REAL, currency TEXT, price_eur REAL, fx REAL);
@@ -95,6 +95,8 @@ def connect(path):
     known = {r["name"] for r in con.execute("PRAGMA table_info(listings)")}
     for name in {"fails", "guessed"} - known:  # created by an older version; guessed = the condition is our reading, the site named none
         con.execute(f"ALTER TABLE listings ADD COLUMN {name} INTEGER DEFAULT 0")
+    if "gone_at" not in known:
+        con.execute("ALTER TABLE listings ADD COLUMN gone_at TEXT")
     if con.execute("PRAGMA user_version").fetchone()[0] < 1:  # offers kept their text only in the note
         con.execute("UPDATE listings SET description=note WHERE platform IN ('shop','manual') AND description=''")
         con.execute("PRAGMA user_version=1")
@@ -170,6 +172,7 @@ def save(con, item, rates, *, detailed=False, seed=False):
                 vals.pop(k, None)
     if not old or old["state"] == "gone":
         vals["state"] = item.state or "active"
+    vals["gone_at"] = None
     vals |= {"price_eur": eur, "fx": fx, "last_seen": t}
     if seed:
         vals["seed"] = 1

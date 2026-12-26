@@ -19,7 +19,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 import yaml
 
-from . import db, filters, fx, images, report, shops, value
+from . import db, filters, fx, images, report, shops, trend, value
 from .http import LIMITS, Blocked, CapReached, Gone, Hidden, Resting, allowed, limits, pause, refusals, rests as resting, setting
 from .filters import FROM_TEXT
 from .hunt import CONDITIONS, MARKETS, checklist, checklists, hunt_dir, load, pages, pick, queries, sites_of, validate
@@ -569,7 +569,7 @@ def cmd_run(args, providers=None, rates=None):
         if event[0] in ("gone", "detail", "fail"):
             tried.add(event[1].id if event[0] == "detail" else event[1])
         if event[0] == "gone":
-            db.update(con, event[1], state="gone")
+            db.update(con, event[1], state="gone", gone_at=db.now())
         elif event[0] == "detail":
             if not store(event[1], detailed=True):
                 con.execute("UPDATE listings SET fails=fails+1 WHERE id=?", (event[1].id,))
@@ -623,6 +623,16 @@ def cmd_run(args, providers=None, rates=None):
     con.commit()
     con.close()  # Windows deletes no file that is still open
     return changes
+
+
+def cmd_trend(args):
+    """Wait or buy. No request."""
+    hunt, (_, con) = load(args.slug), opened(args.slug)
+    m = trend.measure(con, hunt)
+    con.close()
+    if not m:
+        raise ValueError(f"nothing was searched yet: deals run {args.slug}")
+    print(*trend.lines(m), sep="\n")
 
 
 def cmd_news(args):
@@ -686,7 +696,7 @@ def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=()
     left += sum(r["state"] != "gone" and not r["detail_at"] for r in (db.get(con, i) for i in near))
     print("Funnel:", ", ".join(f"{k} {v}" for k, v in counts.items()), f"| without details {left}")
     print_thrown(con, hunt, offers)
-    if other := spellings([r[0] for r in con.execute("SELECT title FROM listings WHERE channel!='shop' ORDER BY rowid")], hunt):
+    if other := spellings([r[0] for r in con.execute("SELECT title FROM listings WHERE channel!='shop' AND title IS NOT NULL ORDER BY rowid")], hunt):
         print(f"Sellers also write {', '.join(map(db.quote, other[:5]))}. Some sites take that for another word: add it to `queries` and run again.")
     if offers:
         print(f"Shop offers rejected by your words: {len(offers)}")
@@ -1144,6 +1154,7 @@ def parser():
         s.add_argument("--unattended", action="store_true", help="for a timer: print only counts and keep the news for `deals news`")
     s = add("news", cmd_news, "what the runs found since you last looked, asks no site")
     s.add_argument("--check", action="store_true", help="only count: exit code 0 when there is news, 1 when not")
+    add("trend", cmd_trend, "wait or buy: how fast ads come and go and where prices head, asks no site")
     s = add("list", cmd_list, "ranked candidates", scope=True)
     s.add_argument("--limit", type=int, default=25)
     s.add_argument("--rejected", action="store_true", help="random sample of rejected ads with the reason")

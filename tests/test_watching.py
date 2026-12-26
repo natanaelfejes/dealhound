@@ -68,6 +68,15 @@ def test_check_answers_a_script_and_keeps_the_news(world, call, capsys):  # noqa
     assert e.value.code == 1
 
 
+def test_an_old_ad_without_a_title_breaks_nothing(world, call):  # noqa: F811
+    _, run, con, _ = world
+    run(unattended=True)
+    c = con()
+    c.execute("UPDATE listings SET title=NULL WHERE id='bazos_sk:1'")
+    c.commit()
+    assert "NEW (" in call("news", "h")
+
+
 # --- worth the drive ---------------------------------------------------------
 
 FAR = 390  # km from the centre of the big zone, 300 past its edge
