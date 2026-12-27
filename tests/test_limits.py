@@ -27,7 +27,8 @@ def test_the_hourly_limit_counts_every_run(monkeypatch):
         c.get("https://a.sk/")
     told = str(e.value)
     assert "3 requests an hour" in told and "DEALS_PER_HOUR" in told
-    assert time.strftime("%H:", time.localtime(time.time() + 3600)) in told
+    # The message rounds up to the minute, which in the last minute of an hour is the next hour.
+    assert any(time.strftime("%H:", time.localtime(time.time() + s)) in told for s in (3600, 3660))
 
 
 def test_the_limit_ends_when_the_hour_does(monkeypatch):
