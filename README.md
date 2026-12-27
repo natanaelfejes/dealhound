@@ -4,14 +4,14 @@
 
 # dealhound
 
-**Stop refreshing the classifieds.**
+**Stop checking for deals every day.**
 
 [![tests](https://github.com/natanaelfejes/dealhound/actions/workflows/tests.yml/badge.svg)](https://github.com/natanaelfejes/dealhound/actions/workflows/tests.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-14684a)](LICENSE)
 
 </div>
 
-dealhound keeps searching second-hand sites and shops for the thing you want. It remembers every ad and price, and tells you what is new, cheaper or gone. Your AI agent reads the ads, checks the photos and sellers, and says which offer is worth buying.
+Tell your AI agent what you want to buy. dealhound keeps searching Facebook Marketplace, Amazon, Willhaben, Alza and other second-hand sites and shops for it. It remembers every ad and price, and tells you what is new, cheaper or gone. Your agent reads the ads, checks the best ones and says which offer is worth buying.
 
 Free, and it runs on your computer. [See the website](https://dealhound.nfejes.me/)
 
@@ -48,6 +48,8 @@ Now ask: *"Find me a used washing machine under 300 €, I live in Bratislava."*
 
 ## Keep it searching
 
+Each search is saved as a "hunt" with a name; `deals hunts` lists them.
+
 ```
 deals schedule my-hunt   # prints a timer entry for you to add
 deals news my-hunt       # what is new, cheaper, reserved or gone since you last looked
@@ -55,7 +57,7 @@ deals news my-hunt       # what is new, cheaper, reserved or gone since you last
 
 The timed search uses no AI and no tokens. If a site refuses, it says so instead of reporting "nothing new". [Get a daily report](docs/watching.md)
 
-## What it reads
+## Sites it searches
 
 | Country | Second-hand ads | Shops | Price comparison |
 |---|---|---|---|
@@ -71,11 +73,11 @@ Facebook is searched only around larger towns, and Amazon means amazon.de. [How 
 
 Give your agent the address and say "add this site". It writes one Python file, [following the guide](skills/dealhound/adding-a-site.md), and tests it. No fork needed.
 
-## Does it work?
+## What it finds and what it misses
 
-- **It finds almost everything on six sites:** 1,090 of the 1,107 matching ads that an AI agent found there by searching in a browser. Facebook was tested in Slovakia only.
-- **It fails on Kleinanzeigen:** 218 of 419, mostly because there were more ads than it was allowed to open. Narrow the price or the area there.
-- **It searches by name.** An ad that says only "Dyson vacuum cleaner" won't come up when you ask for a V11.
+- **It finds almost everything on six sites:** 1,090 of the 1,107 matching ads that an AI agent found there by searching in a browser. Some were read only in a second or third run. The newest version reads on by itself, but has not been measured. Facebook was tested in Slovakia only.
+- **It fails on Kleinanzeigen:** 218 of 419, mostly because there were more ads than it was allowed to open. Narrow the price or the area there: by default it makes at most [300 requests a day](docs/install.md#request-limits) to one site.
+- **It searches by name.** An ad that says only "Dyson vacuum cleaner" won't come up when you ask for a V11. Such ads are not in the numbers above; if all of them fitted, 98.5 % would be 86 %.
 - **For one quick search you probably don't need it.** Claude Opus 5.6 [found equally good offers alone](bench/compare.md), faster and cheaper. dealhound is for a purchase you can wait for, and we have not yet measured how much the waiting helps.
 
 AI models judged the ads, no person did. [Method and all results](bench/README.md)

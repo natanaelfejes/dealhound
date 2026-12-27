@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "dealhound",
   "version": "0.2.0",
-  "description": "Watches classifieds and shops for days or weeks: remembers every ad and price, reports what is new, cheaper or gone, and compares used with new by yearly cost.",
+  "description": "Watches second-hand sites and shops for days or weeks: remembers every ad and price, reports what is new, cheaper or gone, and compares used with new by yearly cost.",
   "author": {
     "name": "Natanael Feješ",
     "url": "https://github.com/natanaelfejes"

@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>dealhound: watches classifieds and shops until the right offer turns up</title>
-<meta name="description" content="Free command line tool, Agent Skill and MCP server. It watches classifieds and shops in five countries, remembers every ad and price, and ranks used and new offers by yearly cost.">
+<title>dealhound: stop checking for deals every day</title>
+<meta name="description" content="Free command line tool, Agent Skill and MCP server. It watches second-hand sites and shops in five countries, remembers every ad and price, and ranks used and new offers by yearly cost.">
 <link rel="canonical" href="https://dealhound.nfejes.me/">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="llms.txt" title="For AI agents">
-<meta property="og:title" content="dealhound: stop refreshing the classifieds">
+<meta property="og:title" content="dealhound: stop checking for deals every day">
 <meta property="og:description" content="Keeps searching second-hand sites and shops, and tells you what is new, cheaper or gone. Free, works with your AI agent.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dealhound.nfejes.me/">
 <meta property="og:image" content="https://dealhound.nfejes.me/assets/social.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"dealhound","applicationCategory":"ShoppingApplication","operatingSystem":"macOS, Linux, Windows","description":"Command line tool, Agent Skill and MCP server that let an AI agent search classifieds and shops, remember every ad and rank used and new offers by yearly cost.","url":"https://dealhound.nfejes.me/","codeRepository":"https://github.com/natanaelfejes/dealhound","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"dealhound","applicationCategory":"ShoppingApplication","operatingSystem":"macOS, Linux, Windows","description":"Command line tool, Agent Skill and MCP server that let an AI agent search second-hand sites and shops, remember every ad and rank used and new offers by yearly cost.","url":"https://dealhound.nfejes.me/","codeRepository":"https://github.com/natanaelfejes/dealhound","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
 <style>
 @font-face{font-family:Gabarito;src:url(assets/gabarito-latin.woff2) format("woff2");font-weight:400 900;font-display:swap}
@@ -54,9 +54,9 @@ small{display:block;font-size:1rem;font-weight:400;color:var(--soft)}
 [data-by=price] .price,[data-by=year] .year{font-weight:700}
 .note{color:var(--soft);font-size:1rem}
 .install{display:flex;background:var(--code);border-radius:.5rem;overflow:hidden}
-.install code{flex:1;min-width:0;padding:.9rem 1rem;overflow-x:auto;white-space:nowrap}
+.install code{flex:1;min-width:0;padding:.9rem .7rem;overflow-x:auto;white-space:nowrap}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.95rem;overflow-wrap:anywhere}
-button{font:inherit;font-weight:600;border:0;background:var(--pine);color:var(--on);min-width:6.5rem;cursor:pointer}
+button{font:inherit;font-weight:600;border:0;background:var(--pine);color:var(--on);min-width:7.4rem;padding:0 .4rem;cursor:pointer}
 .sites th,.agents th{white-space:nowrap;padding-right:1.5rem}
 footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 @media(max-width:34rem){.agents th,.agents td{display:block}.agents td{border:0;padding-top:0}.agents th{padding-bottom:.1rem}}
@@ -66,8 +66,8 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 <div class="wrap">
 <nav><img src="assets/icon.svg" alt=""><span>dealhound</span><a href="https://github.com/natanaelfejes/dealhound">GitHub</a></nav>
 <main>
-<h1>Stop refreshing the classifieds</h1>
-<p class="lead">Tell your AI agent what you want to buy. dealhound keeps searching second-hand sites and shops, and tells you what is new, cheaper or gone.</p>
+<h1>Stop checking for deals every day</h1>
+<p class="lead">Tell your AI agent what you want to buy. dealhound keeps searching Facebook Marketplace, Amazon, Willhaben, Alza and other sites in five countries, and your agent checks the best offers.</p>
 <ul class="news">
 <li class="best"><b>Cheaper since yesterday<small>used coffee machine, with receipt</small></b><span><s>260</s> 225 €</span></li>
 <li><b>New this morning<small>refurbished, 24 months of warranty</small></b><span>349 €</span></li>
@@ -76,7 +76,7 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 <p class="note">Invented offers.</p>
 <h2 id="install">Install</h2>
 <p>dealhound is free and runs on your computer. You bring the AI agent. You also need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://git-scm.com/downloads">git</a>.</p>
-<div class="install"><code id="cmd">uv tool install git+https://github.com/natanaelfejes/dealhound</code><button type="button" id="copy">Copy</button></div>
+<div class="install"><code id="cmd">uv tool install git+https://github.com/natanaelfejes/dealhound</code><button type="button" id="copy">Copy command</button></div>
 <p>Then connect your agent:</p>
 <table class="agents">
 <tr><th scope="row">Claude Code</th><td><code>/plugin install dealhound --marketplace natanaelfejes/dealhound</code></td></tr>
@@ -85,7 +85,7 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 </table>
 <p>Now ask: “Find me a used washing machine under 300 €, I live in Bratislava.”</p>
 <h2>Let it run while you wait</h2>
-<p>Put the search on a timer. It uses no AI and no tokens; your agent looks only when something changed. <a href="https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md">Set it up</a></p>
+<p>A search on a timer uses no AI and no tokens; your agent looks only when something changed. <a href="https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md">Set up the timer</a></p>
 <h2>The cheapest offer isn’t always the best buy</h2>
 <div class="demo" data-by="year">
 <fieldset><legend>Sort by</legend>
@@ -103,10 +103,10 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 </table>
 <p class="note">Invented offers. Yearly cost is an estimate: price, repairs and the risk of losing your money, minus what you can resell it for, divided by the years you use it.</p>
 </div>
-<h2>Does it work?</h2>
-<p>On six sites it brought back 1,090 of the 1,107 matching ads that an AI agent found by searching in a browser. On Kleinanzeigen it failed, with 218 of 419. <a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/README.md">How we measured it</a></p>
+<h2>What it finds and what it misses</h2>
+<p>On six sites it brought back 1,090 of the 1,107 matching ads that an AI agent found by searching in a browser, some only in a second or third run. Ads that don’t name the model are not counted. On Kleinanzeigen it failed, with 218 of 419. <a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/README.md">How we measured it</a></p>
 <p>For one quick search you probably don’t need it. Claude Opus <a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/compare.md">found equally good offers alone</a>, and faster.</p>
-<h2>What it reads</h2>
+<h2>Sites it searches</h2>
 <table class="sites">
 <tr><th scope="row">Slovakia</th><td>Bazoš, Facebook Marketplace, Alza, Allegro, Heureka</td></tr>
 <tr><th scope="row">Czechia</th><td>Bazoš, Sbazar, Facebook Marketplace, Alza, Allegro, Heureka, Zboží.cz</td></tr>
@@ -114,7 +114,7 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 <tr><th scope="row">Germany</th><td>Kleinanzeigen, Facebook Marketplace, Amazon, Amazon Resale</td></tr>
 <tr><th scope="row">Denmark</th><td>DBA, Facebook Marketplace</td></tr>
 </table>
-<p>Missing one? Give your agent the address and say “add this site”.</p>
+<p>To add another, give your agent the address and say “add this site”.</p>
 <p>Some of these sites forbid automated reading in their terms. See <a href="https://github.com/natanaelfejes/dealhound#before-you-use-it">what to know before you use it</a>.</p>
 </main>
 <footer><a href="https://github.com/natanaelfejes/dealhound">Source code</a><a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/README.md">Benchmark</a><a href="llms.txt">For AI agents</a></footer>
@@ -131,7 +131,7 @@ const copy=document.getElementById("copy");
 copy.addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(document.getElementById("cmd").textContent);copy.textContent="Copied"}
   catch{getSelection().selectAllChildren(document.getElementById("cmd"));copy.textContent="Selected"}
-  setTimeout(()=>copy.textContent="Copy",2000);
+  setTimeout(()=>copy.textContent="Copy command",2000);
 });
 </script>
 </body>
