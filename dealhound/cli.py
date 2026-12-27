@@ -493,6 +493,8 @@ def cmd_run(args, providers=None, rates=None):
         status[name] = x if status[name] == "ok" else f"{status[name]}; {x}"
 
     def store(item, **kw):
+        if not con.in_transaction:  # SQLite waits for the other writer only here, not when a read turns into a write
+            con.execute("BEGIN IMMEDIATE")
         con.execute("SAVEPOINT item")
         try:
             if db.save(con, item, rates, **kw):
@@ -607,7 +609,7 @@ def cmd_run(args, providers=None, rates=None):
             p.http.cap = hunt["max_requests"] or math.inf
     known, tried, unread, advice = seen, set(), 0, {}
     jobs = {n: detail_job(provs[n], rows[:scope["max_details"]], known, not only) for n, rows in want.items() if rows and n not in stopped}
-    if not getattr(args, "unattended", None):
+    if not getattr(args, "unattended", None) and not scope.get("trial"):
         many = sum(len(rows[:scope["max_details"]]) for n, rows in want.items() if n in jobs)
         print("Search done, " + (f"reading {many} ad texts, the most promising first" if many else "no new ad texts to read") + f". `deals read {args.slug}` works from now on.", flush=True)
     for name, event in fetch(jobs, q, running):
@@ -736,7 +738,9 @@ def cmd_news(args):
         print(", ".join(f"{len(changes[k])} {word}" for k, word in KINDS.items()) + (f", {len(back)} copies returned" if back else ""))
         if args.below is not None and (found := [db.get(con, i) for k in ("new", "drop") for i in changes[k]] + back):
             print(FOREIGN)
-            print(*(f"{line(r, placed(r, near))}\n{'':25}{report.link(r)}" for r in found), sep="\n")
+            print(*(f"{line(r, placed(r, near))}\n{'':25}{report.link(r)}" for r in found[:NEW]), sep="\n")
+            if len(found) > NEW:
+                print(f"… and {len(found) - NEW} more, `deals news {args.slug}` shows them")
         for x in unsure:
             print("!", x)
         # an ad nobody picked may be reserved or disappear without waking anyone
@@ -1041,7 +1045,7 @@ def cmd_read(args):
     _, con = opened(args.slug)
     data = report.build(con, hunt, scoped(hunt, args))
     rows = sorted([i["row"] for i in data["pending"]] + data["near"] + [r for r in data["unpriced"] if r["verdict"] == "new" or r["id"] in data["back"]], key=lambda r: (r["detail_at"] or "", r["id"]))
-    # the best looking ads are downloaded first, and new texts join at the end, so --skip stays right while a run goes on
+    # the best looking ads are downloaded first, and new texts join at the end, so --skip mostly stays right while a run goes on
     bare = sum(not r["detail_at"] for r in rows)
     rows, near = [r for r in rows if r["detail_at"]], {r["id"] for r in data["near"]}
     yearly = {i["row"]["id"]: f", {i['value']['annual']:.0f} €/year" for i in data["pending"]}

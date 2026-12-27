@@ -1,4 +1,7 @@
 """What the tool is for: the agent's work is kept, and only what changes the user's decision counts as news. No network."""
+import sqlite3
+import threading
+
 import pytest
 from test_deals import con_set, hunt, world  # noqa: F401 (world is a fixture)
 from test_sources import call  # noqa: F401 (call is a fixture)
@@ -258,3 +261,35 @@ def test_a_search_without_a_new_text_also_says_that_it_is_done(world, capsys):
     capsys.readouterr()
     run()
     assert "Search done, no new ad texts" in capsys.readouterr().out
+
+
+def test_a_text_is_saved_although_the_agent_is_writing_at_that_moment(world):
+    p, run, con, _ = world
+    make, held = p.make, []
+
+    def busy(ad, full=True):
+        if full and not held:
+            other = sqlite3.connect(con().execute("PRAGMA database_list").fetchone()[2], check_same_thread=False, isolation_level=None)
+            other.execute("BEGIN IMMEDIATE")
+            held.append(threading.Timer(0.5, other.close))
+            held[0].start()
+        return make(ad, full)
+    p.make = busy
+    run()
+    held[0].join()
+    assert all(r["detail_at"] and not r["fails"] for r in (db.get(con(), f"bazos_sk:{i}") for i in (1, 2)))
+
+
+def test_a_trial_does_not_promise_texts(world, capsys):
+    _, run, _, _ = world
+    run(trial=True)
+    assert "Search done" not in capsys.readouterr().out
+
+
+def test_the_cheap_ads_of_a_daily_check_have_a_limit(call, world, capsys):
+    p, run, con, _ = world
+    p.ads = crowd(61)
+    run(unattended=True)
+    capsys.readouterr()
+    code(call, "--below", "2000")
+    assert "21 more" in capsys.readouterr().out
