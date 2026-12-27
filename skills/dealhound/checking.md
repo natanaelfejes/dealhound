@@ -22,7 +22,7 @@ Close one with `--confirm` once it is settled: `variant`, `place`, `ask`, `copy`
 An ad with an open question never pushes out one without it, but may stand higher: name the question with it.
 
 ## Shops
-`deals shops <slug>` lists what is checked within 48 hours and what is not.
+`deals shops <slug>` lists what is checked within 48 hours and what is not. Open at most three product pages in one audit, or six when the user wants no used goods; the rest are links for the user.
 - “an agent may try it”: find the product page with a web search and open it. If the page does not load for you, or a captcha appears, stop there and give the user the link. “open it by hand”: give the user the link.
 - Prices the program read itself are leads from the first page of results, listed as CHECK. Find the live offer and save it. For a common word (“washing machine”) comparers give no offers: pick two or three models and look for those. Look also for a newer or cheaper model that is the better buy.
 - Save an offer:
