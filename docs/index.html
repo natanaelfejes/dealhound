@@ -8,8 +8,8 @@
 <link rel="canonical" href="https://dealhound.nfejes.me/">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="llms.txt" title="For AI agents">
-<meta property="og:title" content="dealhound">
-<meta property="og:description" content="Watches classifieds and shops until the right offer turns up.">
+<meta property="og:title" content="dealhound: stop refreshing the classifieds">
+<meta property="og:description" content="Keeps searching second-hand sites and shops, and tells you what is new, cheaper or gone. Free, works with your AI agent.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dealhound.nfejes.me/">
 <meta property="og:image" content="https://dealhound.nfejes.me/assets/social.png">
@@ -43,6 +43,13 @@ th,td{text-align:left;vertical-align:top;padding:.7rem 0;border-top:1px solid va
 thead th{border:0;padding:.3rem 0;color:var(--soft);font-size:1rem}
 tbody th{font-weight:600}
 .offers td,.offers thead th+th{text-align:right;padding-left:1.2rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.news{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.news li{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem 1.8rem .9rem 1.2rem;border-radius:.6rem 3rem 3rem .6rem;background:var(--code)}
+.news b{font-weight:600;line-height:1.35}
+.news span{font-size:1.5rem;font-weight:700;white-space:nowrap}
+.news s{font-weight:400;color:var(--soft)}
+.news .best{background:#c9f56b;color:#10281f}
+.news .best small,.news .best s{color:#2f4a1c}
 small{display:block;font-size:1rem;font-weight:400;color:var(--soft)}
 [data-by=price] .price,[data-by=year] .year{font-weight:700}
 .note{color:var(--soft);font-size:1rem}
@@ -59,8 +66,27 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 <div class="wrap">
 <nav><img src="assets/icon.svg" alt=""><span>dealhound</span><a href="https://github.com/natanaelfejes/dealhound">GitHub</a></nav>
 <main>
-<h1>It watches the classifieds until the right offer turns up</h1>
-<p class="lead">Tell your AI agent what you want to buy. dealhound searches classifieds and shops in five countries, for days if you like, and remembers every ad and price. You hear about what is new, cheaper or gone, and which offer is worth buying.</p>
+<h1>Stop refreshing the classifieds</h1>
+<p class="lead">Tell your AI agent what you want to buy. dealhound keeps searching second-hand sites and shops, and tells you what is new, cheaper or gone.</p>
+<ul class="news">
+<li class="best"><b>Cheaper since yesterday<small>used coffee machine, with receipt</small></b><span><s>260</s> 225 €</span></li>
+<li><b>New this morning<small>refurbished, 24 months of warranty</small></b><span>349 €</span></li>
+<li><b>Gone<small>used, cracked drip tray</small></b><span><s>190 €</s></span></li>
+</ul>
+<p class="note">Invented offers.</p>
+<h2 id="install">Install</h2>
+<p>dealhound is free and runs on your computer. You bring the AI agent. You also need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://git-scm.com/downloads">git</a>.</p>
+<div class="install"><code id="cmd">uv tool install git+https://github.com/natanaelfejes/dealhound</code><button type="button" id="copy">Copy</button></div>
+<p>Then connect your agent:</p>
+<table class="agents">
+<tr><th scope="row">Claude Code</th><td><code>/plugin install dealhound --marketplace natanaelfejes/dealhound</code></td></tr>
+<tr><th scope="row">Claude Desktop</th><td>open <a href="https://github.com/natanaelfejes/dealhound/releases/latest/download/dealhound.mcpb">dealhound.mcpb</a></td></tr>
+<tr><th scope="row">Codex and others</th><td><a href="https://github.com/natanaelfejes/dealhound#install">commands on GitHub</a></td></tr>
+</table>
+<p>Now ask: “Find me a used washing machine under 300 €, I live in Bratislava.”</p>
+<h2>Let it run while you wait</h2>
+<p>Put the search on a timer. It uses no AI and no tokens; your agent looks only when something changed. <a href="https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md">Set it up</a></p>
+<h2>The cheapest offer isn’t always the best buy</h2>
 <div class="demo" data-by="year">
 <fieldset><legend>Sort by</legend>
 <label><input type="radio" name="by" value="price">price</label>
@@ -77,21 +103,9 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 </table>
 <p class="note">Invented offers. Yearly cost is an estimate: price, repairs and the risk of losing your money, minus what you can resell it for, divided by the years you use it.</p>
 </div>
-<h2 id="install">Install</h2>
-<p>dealhound is free and runs on your computer. You bring the AI agent. You also need <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> and <a href="https://git-scm.com/downloads">git</a>.</p>
-<div class="install"><code id="cmd">uv tool install git+https://github.com/natanaelfejes/dealhound</code><button type="button" id="copy">Copy</button></div>
-<p>Then connect your agent:</p>
-<table class="agents">
-<tr><th scope="row">Claude Code</th><td><code>/plugin install dealhound --marketplace natanaelfejes/dealhound</code></td></tr>
-<tr><th scope="row">Claude Desktop</th><td>open <a href="https://github.com/natanaelfejes/dealhound/releases/latest/download/dealhound.mcpb">dealhound.mcpb</a></td></tr>
-<tr><th scope="row">Codex and others</th><td><a href="https://github.com/natanaelfejes/dealhound#install">commands on GitHub</a></td></tr>
-</table>
-<p>Now ask: “Find me a used washing machine under 300 €, I live in Bratislava.”</p>
-<h2>Watch for a better offer</h2>
-<p>Put a hunt on a timer. The timed search uses no AI and no tokens; your agent looks only when something changed. It also names a bargain that is worth a longer drive. <a href="https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md">How to set it up</a></p>
-<p>For one quick search you probably don’t need it: in <a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/compare.md">our test</a> Claude Opus found equally good offers without it, and faster.</p>
-<h2>Does it miss good ads?</h2>
-<p>We had an AI agent search the same sites in a browser and write down every ad that fits. On six sites dealhound brought back 1,090 of 1,107. On Kleinanzeigen it failed, with 218 of 419. <a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/README.md">How we measured it, and what went wrong</a></p>
+<h2>Does it work?</h2>
+<p>On six sites it brought back 1,090 of the 1,107 matching ads that an AI agent found by searching in a browser. On Kleinanzeigen it failed, with 218 of 419. <a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/README.md">How we measured it</a></p>
+<p>For one quick search you probably don’t need it. Claude Opus <a href="https://github.com/natanaelfejes/dealhound/blob/main/bench/compare.md">found equally good offers alone</a>, and faster.</p>
 <h2>What it reads</h2>
 <table class="sites">
 <tr><th scope="row">Slovakia</th><td>Bazoš, Facebook Marketplace, Alza, Allegro, Heureka</td></tr>

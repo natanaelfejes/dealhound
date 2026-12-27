@@ -4,12 +4,18 @@
 
 # dealhound
 
-**Watches classifieds and shops until the right offer turns up.**
+**Stop refreshing the classifieds.**
 
 [![tests](https://github.com/natanaelfejes/dealhound/actions/workflows/tests.yml/badge.svg)](https://github.com/natanaelfejes/dealhound/actions/workflows/tests.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-14684a)](LICENSE)
 
-[Website](https://dealhound.nfejes.me/) · [Install](#install) · [Sites](#what-it-reads) · [Watching](#watch-for-a-better-offer) · [Benchmark](#does-it-miss-good-ads) · [Add a site](#add-your-own-site)
+</div>
+
+dealhound keeps searching second-hand sites and shops for the thing you want. It remembers every ad and price, and tells you what is new, cheaper or gone. Your AI agent reads the ads, checks the photos and sellers, and says which offer is worth buying.
+
+Free, and it runs on your computer. [See the website](https://dealhound.nfejes.me/)
+
+<div align="center">
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/report-dark.png">
@@ -19,10 +25,6 @@
 <sub>The table at the top of a report. The offers in it are invented.</sub>
 
 </div>
-
-Tell your agent what you want: "a used KitchenAid under 400 €, Austria or Czechia, no hurry". dealhound searches the classifieds and shops there, several times a day if you like, and remembers every ad and every price. The agent reads the ads that fit and ranks them with reasons, links and questions for the sellers. After that you hear about what is new, cheaper, reserved or gone.
-
-dealhound is free and runs on your computer. You bring the AI agent: Claude Code, Codex, Claude Desktop or another one.
 
 ## Install
 
@@ -44,29 +46,14 @@ Then connect your agent:
 
 Now ask: *"Find me a used washing machine under 300 €, I live in Bratislava."*
 
-## Watch for a better offer
-
-Used goods come and go within hours or days, and a price that is fair today may be beaten next week. Put the hunt on a timer:
+## Keep it searching
 
 ```
-deals schedule my-hunt       # prints a timer entry for your computer, for you to add
-deals news my-hunt           # new, cheaper, reserved, gone and back since you last looked
-deals news my-hunt --check   # for scripts: exit code 0 news, 1 nothing, 3 not sure
-deals trend my-hunt          # how many ads come and go, and which way prices move
+deals schedule my-hunt   # prints a timer entry for you to add
+deals news my-hunt       # what is new, cheaper, reserved or gone since you last looked
 ```
 
-- The timed search uses no AI and no tokens. Your agent looks only when something changed.
-- When a site refuses or your connection is down, it says so and does not report "nothing new".
-- An ad outside your area is named when it is cheaper even after the drive.
-- `trend` counts what your own runs saw. It does not predict prices.
-
-[How to get a daily report](docs/watching.md)
-
-## Do you need it?
-
-**For one quick search, probably not.** We gave Claude Opus 5.6 the same requests with and without dealhound. It found equally good offers without it, faster and cheaper: [five best offers](bench/compare.md), [every ad on four sites](bench/coverage.md).
-
-**For a purchase you can wait for, that is what it is built for.** It keeps every ad, every price and your verdicts between chats. We have not yet measured how much that helps.
+The timed search uses no AI and no tokens. If a site refuses, it says so instead of reporting "nothing new". [Get a daily report](docs/watching.md)
 
 ## What it reads
 
@@ -78,55 +65,35 @@ deals trend my-hunt          # how many ads come and go, and which way prices mo
 | Denmark | DBA, Facebook Marketplace | | |
 | Germany | Kleinanzeigen, Facebook Marketplace | Amazon, Amazon Resale | |
 
-Facebook is searched only around larger towns, at most 24 ads per town and search word. Amazon means amazon.de. Run `deals check` to see which sites work from your computer today. [docs/sites.md](docs/sites.md) describes each one.
+Facebook is searched only around larger towns, and Amazon means amazon.de. [How each site behaves](docs/sites.md)
 
 ### Add your own site
 
-A site is one Python file in `~/.dealhound/sites/`, no fork needed. Give your agent the address and say "add this site". It follows [the guide](skills/dealhound/adding-a-site.md) and tests the result.
+Give your agent the address and say "add this site". It writes one Python file, [following the guide](skills/dealhound/adding-a-site.md), and tests it. No fork needed.
 
-## How it works
+## Does it work?
 
-1. The agent picks the search words for each country, the price range and the pickup area.
-2. The program reads the result lists, drops what doesn't fit, merges reposts and remembers every price. It also says how much it saw, for example "seen 118 of 122".
-3. The agent reads the ads that are left, looks at the photos of the promising ones and checks the sellers of the best ones.
+- **It finds almost everything on six sites:** 1,090 of the 1,107 matching ads that an AI agent found there by searching in a browser. Facebook was tested in Slovakia only.
+- **It fails on Kleinanzeigen:** 218 of 419, mostly because there were more ads than it was allowed to open. Narrow the price or the area there.
+- **It searches by name.** An ad that says only "Dyson vacuum cleaner" won't come up when you ask for a V11.
+- **For one quick search you probably don't need it.** Claude Opus 5.6 [found equally good offers alone](bench/compare.md), faster and cheaper. dealhound is for a purchase you can wait for, and we have not yet measured how much the waiting helps.
 
-Offers are ranked by **yearly cost**: the price with delivery, plus expected repairs and the risk of losing your money, minus what you can resell it for, divided by the years you will use it (3 unless you say otherwise). That is how a refurbished machine with a warranty can beat a cheaper used one. Lifetime, repairs, risk and resale price are estimates, and you can change them.
+AI models judged the ads, no person did. [Method and all results](bench/README.md)
 
-Without an agent you read the ads and record the verdicts yourself; `deals --help` lists the commands.
+## Why the cheapest offer may not come first
 
-## Does it miss good ads?
-
-On six sites it brought back **1,090 of 1,107** matching ads, 98.5 %. On Kleinanzeigen it failed: 218 of 419.
-
-An AI agent went through the same sites in a browser on the same day and wrote down every ad that could fit, for ten kinds of goods the program was never tuned on. Two other models judged the ads without knowing who had found them.
-
-| Site | Found in the browser | Reached the user |
-|---|---|---|
-| Willhaben | 565 | 561 |
-| Bazoš.cz | 188 | 183 |
-| Bazoš.sk | 145 | 144 |
-| DBA | 112 | 111 |
-| Sbazar | 62 | 56 |
-| Facebook, Slovakia only | 35 | 35 |
-| **Kleinanzeigen** | **419** | **218** |
-
-- **Kleinanzeigen:** most of the lost ads were found but never opened. A search for a Switch OLED left 1,375 ads to read, and the test allowed 120. At the default limit of 300 requests a day that takes five days, so narrow the price or the area on a site this big.
-- **Ads without a model name** are the blind spot. The program searches by name, so "Dyson vacuum cleaner" does not come up when you ask for a V11. Such ads are not in the numbers above, because nobody can tell whether they fit.
-- **Several readings:** some of these ads were only read in a second or third run. The newest version reads on by itself, but it has not been measured.
-- **Facts:** the price was copied correctly in all 1,863 ads we compared.
-
-No person judged the ads. [Method, every category and what the numbers do not say](bench/README.md)
+Offers are ranked by yearly cost: price and delivery, plus expected repairs and risk, minus what you can resell it for, divided by the years you will use it. A refurbished machine with a warranty can beat a cheaper used one. These are estimates, and you can change them.
 
 ## Before you use it
 
-- **Site terms.** Willhaben, DBA and Kleinanzeigen forbid automated reading, and Bazoš allows its API only with consent. We have not read the terms of the others. Whether you use a site this way is your decision; `--skip SITE` leaves one out.
-- **Blocking.** The program pauses between requests and stops when a site refuses, but a site can still block your address. It never logs in or solves captchas. It does identify itself as a common browser.
-- **Other people's data.** Each search is saved as a "hunt" in `~/.dealhound`, including sellers' texts and photos, until you run `deals forget <hunt> --yes`. Your agent reads them, so they also reach the company that runs its model.
+- **Site terms.** Willhaben, DBA and Kleinanzeigen forbid automated reading, and Bazoš allows its API only with consent. We have not read the terms of the others. The decision is yours; `--skip SITE` leaves one out.
+- **Blocking.** It pauses between requests and stops when a site refuses, but a site can still block your address. It never logs in or solves captchas. It does identify itself as a common browser.
+- **Other people's data.** Ads, sellers' texts and photos stay in `~/.dealhound` until you run `deals forget <hunt> --yes`. Your agent reads them, so they also reach the company that runs its model.
 
-dealhound can't message sellers or pay.
+It can't message sellers or pay.
 
 ## Contributing
 
-New sites, repairs and checklists are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md). For Facebook alerts that run all the time, see [ai-marketplace-monitor](https://github.com/BoPeng/ai-marketplace-monitor).
+New sites, repairs and checklists are welcome: [CONTRIBUTING.md](CONTRIBUTING.md). Vulnerabilities: [SECURITY.md](SECURITY.md). For Facebook alerts that run all the time, see [ai-marketplace-monitor](https://github.com/BoPeng/ai-marketplace-monitor).
 
 [MIT licence](LICENSE)
