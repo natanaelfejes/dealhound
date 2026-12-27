@@ -57,6 +57,8 @@ A local MCP server runs the same program for apps without a terminal. The agent 
 }
 ```
 
+Searching on a timer needs the program installed for good, with the `uv tool install` command at the top.
+
 If the app cannot find `uvx`, use its full path (`which uvx`, or `where uvx` on Windows).
 
 ## Any other agent that can run commands

@@ -76,13 +76,14 @@ def test_every_waiting_text_can_be_read_in_batches(call, world):
     assert "=== bazos_sk:1" not in call("read", "h")
 
 
-def test_an_ad_without_its_text_is_marked_when_read(call, world):
+def test_an_ad_without_its_text_is_counted_when_read(call, world):
     _, run, con, _ = world
     run()
     c = con()
     c.execute("UPDATE listings SET detail_at=NULL WHERE id='bazos_sk:1'")
     c.commit()
-    assert "text not downloaded yet" in call("read", "h").split("=== bazos_sk:2")[0]
+    out = call("read", "h")
+    assert "=== bazos_sk:1" not in out and "1 more have no text yet" in out
 
 
 # --- words chosen for each country -------------------------------------------

@@ -33,7 +33,7 @@ def waiting(con, **scope):
 
 def verdict(id, what, **kw):
     a = dict.fromkeys(("life", "risk", "repair", "grade", "warranty", "warranty_source", "confirm", "note", "of"))
-    cli.cmd_verdict(Namespace(**a | {"slug": "h", "id": f"bazos_sk:{id}", "verdict": what} | kw))
+    cli.cmd_verdict(Namespace(**a | {"slug": "h", "ids": [f"bazos_sk:{id}"], "verdict": what} | kw))
 
 
 # --- copies -------------------------------------------------------------------

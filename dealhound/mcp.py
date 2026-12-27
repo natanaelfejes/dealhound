@@ -36,7 +36,8 @@ threading.Thread(target=lambda: (os.read(0, 1), os._exit(1)), daemon=True).start
 from dealhound.cli import main
 main()"""
 previews = {}  # what the user could see before agreeing to a deletion
-job = None  # (process, its output); one at a time, the database allows no more
+BESIDE = ("list", "read", "show", "verdict", "checklist")  # what the agent does while a search goes on
+job = None  # (process, its output so far, the thread that collects it); one long command at a time
 changing = threading.Lock()
 
 
@@ -55,7 +56,24 @@ def deals(args: list[str]) -> str:
         raise ValueError("deleting has its own tool: delete_hunt")
     if any(a.startswith("--w") and "--wait".startswith(a) for a in args):  # one command at a time, so nothing else could run for an hour
         raise ValueError("run it here without --wait, work with what is read, and repeat --details after the time the run names; stop keeps what a long run has saved")
-    return start(args)
+    return beside(args) if job and args[0] in BESIDE else start(args)
+
+
+def child(args, out):
+    # -P: a file called json.py in the folder the app was started in must not run in place of Python's own
+    return subprocess.Popen([sys.executable, "-P", "-c", CHILD, *args], stdin=subprocess.PIPE, stdout=out, stderr=subprocess.STDOUT)
+
+
+def beside(args):
+    """Reading and judging what a search has saved so far must not wait until it ends."""
+    with tempfile.TemporaryFile() as out, child(args, out) as process:
+        try:
+            process.wait(WAIT)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            raise ValueError("the search is saving just now, try again") from None
+        out.seek(0)
+        return cut(out.read().decode("utf8", "replace"))
 
 
 def start(args):
@@ -63,20 +81,24 @@ def start(args):
     with changing:
         if job:
             raise ValueError("the previous command has not been read to its end, call wait or stop")
-        out = tempfile.TemporaryFile()
-        # -P: a file called json.py in the folder the app was started in must not run in place of Python's own
-        job = subprocess.Popen([sys.executable, "-P", "-c", CHILD, *args], stdin=subprocess.PIPE, stdout=out, stderr=subprocess.STDOUT), out
+        process, out = child(args, subprocess.PIPE), bytearray()
+        reader = threading.Thread(target=lambda: [out.extend(x) for x in iter(lambda: process.stdout.read1(65536), b"")], daemon=True)
+        reader.start()
+        job = process, out, reader
     return wait()
 
 
 def wait() -> str:
-    """The output of a command that was still running."""
+    """What a running command has printed since the last answer."""
     if not (mine := job):
         return "nothing is running"
     try:
         code = mine[0].wait(WAIT)
     except subprocess.TimeoutExpired:
-        return "still running, call wait again, or stop to end it"
+        with changing:
+            new = mine[1][:mine[1].rfind(b"\n", 0, MOST) + 1]  # whole lines, each of them once; the next wait returns what does not fit
+            del mine[1][:len(new)]
+        return "still running, call wait again, or stop to end it\n" + new.decode("utf8", "replace")
     text = finish(mine)
     return cut(text) + (f"\n(ended with code {code})" if code else "")
 
@@ -95,17 +117,17 @@ def stop() -> str:
 
 
 def finish(mine):
-    """The whole output, once; whoever asks second gets nothing."""
+    """The rest of the output, once; whoever asks second gets nothing."""
     global job
     with changing:
         if job is not mine:
             return ""
         job = None
-    process, out = mine
+    process, out, reader = mine
     process.stdin.close()
-    with out:
-        out.seek(0)
-        return out.read().decode("utf8", "replace")
+    reader.join()
+    process.stdout.close()
+    return out.decode("utf8", "replace")
 
 
 def settings(hunt: str, text: str = "", file: str = "hunt.yaml") -> str:

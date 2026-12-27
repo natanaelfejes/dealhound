@@ -44,7 +44,7 @@ Then connect your agent:
 | Cursor and other tools with skills | `npx skills add natanaelfejes/dealhound` |
 | Antigravity and the rest | see [docs/install.md](docs/install.md) |
 
-Now ask: *"Find me a used washing machine under 300 €, I live in Bratislava."*
+Now ask: *"Watch for a used washing machine under 300 € around Bratislava and tell me when a good one turns up."*
 
 ## Keep it searching
 
@@ -78,7 +78,7 @@ Give your agent the address and say "add this site". It writes one Python file, 
 - **It finds almost everything on six sites:** 1,090 of the 1,107 matching ads (98.5 %) that an AI agent found there by searching in a browser. Some were read only in a second or third run. The newest version reads on by itself, but has not been measured. Facebook was tested in Slovakia only.
 - **It fails on Kleinanzeigen:** 218 of 419, mostly because there were more ads than it was allowed to open. Narrow the price or the area there: by default it makes at most [300 requests a day](docs/install.md#request-limits) to one site.
 - **It searches by name.** An ad that says only "Dyson vacuum cleaner" won't come up when you ask for a V11. Such ads are not in the numbers above; if all of them fitted, 98.5 % would be 86 %.
-- **For one quick search you probably don't need it.** Claude Opus 5.6 [found equally good offers alone](bench/compare.md), faster and cheaper. dealhound is for a purchase you can wait for, and we have not yet measured how much the waiting helps.
+- **For one quick search you probably don't need it.** Claude Opus 5.6 [found equally good offers alone](bench/compare.md), faster and cheaper. On a small market it also [found all 47 matching ads](bench/coverage.md) with and without dealhound. dealhound is for a purchase you can wait for, and we have not yet measured how much the waiting helps.
 
 AI models judged the ads, no person did. [Method and all results](bench/README.md)
 

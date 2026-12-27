@@ -467,7 +467,7 @@ def test_news_survives_an_interrupted_run(world, monkeypatch):
     run()
     p.ads["1"], p.ads["5"] = ("iPhone 16 Pro 256GB", 500, "EUR"), ("iPhone 16 Pro black", 600, "EUR")
     with monkeypatch.context() as m:
-        m.setattr(cli, "print_run", lambda *a: (_ for _ in ()).throw(KeyboardInterrupt()))
+        m.setattr(cli, "print_run", lambda *a, **kw: (_ for _ in ()).throw(KeyboardInterrupt()))
         with pytest.raises(KeyboardInterrupt):
             run()
     ch = run()
@@ -707,7 +707,7 @@ def test_report_and_reused_photos(world, capsys):
     assert len(done) == 2 and not problems and all(x.exists() for x in done.values())
     cli.refilter(c, cli.load("h"))
     assert "same photos" in db.get(c, "bazos_sk:1")["flags"]
-    cli.cmd_verdict(Namespace(slug="h", id="bazos_sk:1", verdict="top", note="ok", life=None, risk=None, repair=None,
+    cli.cmd_verdict(Namespace(slug="h", ids=["bazos_sk:1"], verdict="top", note="ok", life=None, risk=None, repair=None,
                               grade=4, warranty=None, warranty_source=None, confirm=None))
     md, page, data = report.write(con(), cli.load("h"), "h", d)
     assert len(data["ranked"]) == 1 and "<script>" not in page.read_text(encoding="utf8") and "thumb/01-" in page.read_text(encoding="utf8")
@@ -811,7 +811,7 @@ def test_redirect_bodies_are_not_downloaded():
 
 
 def verdict(id, verdict="candidate", **kw):
-    return Namespace(**{"slug": "h", "id": id, "verdict": verdict, "note": None, "life": None, "risk": None, "repair": None,
+    return Namespace(**{"slug": "h", "ids": [id], "verdict": verdict, "note": None, "life": None, "risk": None, "repair": None,
                         "grade": None, "warranty": None, "warranty_source": None, "confirm": None} | kw)
 
 
