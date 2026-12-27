@@ -15,5 +15,5 @@ body:
     validations: {required: true}
   - type: input
     id: version
-    attributes: {label: Output of `deals --version` and your system, placeholder: "0.2.0, Windows 11"}
+    attributes: {label: Output of `deals --version` and your system, placeholder: "0.2.1, Windows 11"}
     validations: {required: true}

@@ -295,7 +295,7 @@ def test_price_lists_run_only_for_the_conditions_they_sell(world, monkeypatch): 
     (d / "hunt.yaml").write_text(json.dumps(y | {"markets": ["at"], "conditions": ["used"]}), encoding="utf8")
     monkeypatch.setattr(cli.fx, "rates", lambda *a: RATES)
     made = []
-    monkeypatch.setattr(cli, "fetch", lambda jobs: made.extend(jobs) or [])
+    monkeypatch.setattr(cli, "fetch", lambda jobs, *a, **kw: made.extend(jobs) or [])
     args = cli.parser().parse_args(["run", "h"])
     args.fn(args)
     assert "resale_at" in made and "willhaben" in made and not {"geizhals", "amazon_at"} & set(made)

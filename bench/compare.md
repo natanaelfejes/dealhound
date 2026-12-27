@@ -23,6 +23,8 @@ No offer was clearly wrong on either side. In the four cases that are missing ab
 
 **Why it was slower.** The trial search, meant to check the search words, asked Facebook for a separate list for every town: 34 to 150 requests, 2 to 11 minutes. Every other site was done within about a minute. A later version tries one town only; it is not measured here. After the trial the agent opened many offers in a browser again, although the program had just read them. Between 82 and 97 % of the tokens were spent after the browser was first opened. Part of that is our doing: the request told both sides to leave out anything they had not opened themselves, and our guide did not say that the program's reading is enough. The guide now says so.
 
+**Did the new guide help?** Not on the first day. On 27 December we repeated the monitor search once with the new guide: 16.0 minutes, 3.8 million tokens, 2.81 USD at list price, about the same as before. The program had held back every ad text until the slowest shop was finished, more than five minutes, and the agent opened pages itself in the meantime. The program no longer waits for that shop: in a check without an agent the first text was there after 102 seconds. We have not repeated the full search since.
+
 <details><summary>Every run</summary>
 
 | Run | Minutes | USD | Tokens: input / output / cache read / cache write |

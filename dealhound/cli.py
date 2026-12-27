@@ -41,9 +41,10 @@ EXTRAS = 60  # read ads opened again only for the seller's profile, per site and
 MAX_FAILS = 5  # an ad that failed this often is tried only every fifth run, or when its price changes
 
 
-def fetch(jobs):
-    """Runs {platform: generator} in parallel, one thread per site; yields (platform, event) on the main thread."""
-    q = queue.Queue()
+def fetch(jobs, q=None, running=None, until=None):
+    """Runs {platform: generator} in parallel, one thread per site; yields (platform, event) on the main thread.
+    q, running: shared by the calls of one run. until: stop once these sites are done; the next call yields what the others still bring."""
+    q, running = q or queue.Queue(), [] if running is None else running
 
     def work(name, gen):
         try:
@@ -59,11 +60,11 @@ def fetch(jobs):
 
     for name, gen in jobs.items():
         threading.Thread(target=work, args=(name, gen), daemon=True).start()
-    left = len(jobs)
-    while left:
+    running.extend(jobs)
+    while running if until is None else until.intersection(running):
         name, event = q.get()
         if event is None:
-            left -= 1
+            running.remove(name)
         else:
             yield name, event
 
@@ -513,14 +514,15 @@ def cmd_run(args, providers=None, rates=None):
             p.http.cap = max(1, budget // 2, budget - (TEXTS if hunt["max_details"] is None else hunt["max_details"]))  # the rest is kept for details
     jobs = {n: search_job(p, scope, b["min"] * rates[p.currency], hi * rates[p.currency], 10 * rates[p.currency])
             for n, p in provs.items() if not only}
-    for name, event in fetch(jobs):
+
+    def found(name, event):
         if event[0] == "cover":
             if name not in LEADS:  # they read one page of prices, never a whole list
                 covers.append((name, event[1]))
-            continue
+            return
         if event[0] != "found":
             note(name, event)
-            continue
+            return
         for item in event[1]:
             hits[name].add(item.id)
             if name in LEADS:
@@ -540,6 +542,11 @@ def cmd_run(args, providers=None, rates=None):
                     continue
             store(item)
         con.commit()  # reading commands must not wait for the whole search
+
+    # nobody waits for a slow shop: its prices keep coming while the ad texts are read
+    q, running = queue.Queue(), []
+    for name, event in fetch(jobs, q, running, until=jobs.keys() - LEADS):
+        found(name, event)
     # 2. hand-picked links
     seeds = d / "seed_links.txt"
     lines = seeds.read_text(encoding="utf8").splitlines() if seeds.exists() else []
@@ -600,7 +607,12 @@ def cmd_run(args, providers=None, rates=None):
             p.http.cap = hunt["max_requests"] or math.inf
     known, tried, unread, advice = seen, set(), 0, {}
     jobs = {n: detail_job(provs[n], rows[:scope["max_details"]], known, not only) for n, rows in want.items() if rows and n not in stopped}
-    for name, event in fetch(jobs):
+    if jobs:
+        print(f"Search done, reading {sum(len(rows[:scope['max_details']]) for n, rows in want.items() if n in jobs)} ad texts, the most promising first. `deals read {args.slug}` works from now on.", flush=True)
+    for name, event in fetch(jobs, q, running):
+        if event[0] in ("found", "cover"):  # a shop still searching
+            found(name, event)
+            continue
         if event[0] in ("gone", "detail", "fail"):
             tried.add(event[1].id if event[0] == "detail" else event[1])
         if event[0] == "gone":
