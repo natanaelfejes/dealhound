@@ -11,7 +11,7 @@
 
 </div>
 
-Tell your AI agent what you want to buy. dealhound keeps searching Facebook Marketplace, Amazon, Willhaben, Alza and other second-hand sites and shops for it. Put it on a timer, then ask what changed: which second-hand ads are new, cheaper or gone, and whether a shop has a better price. Your agent reads the ads, checks the best ones and says which offer is worth buying.
+Tell your AI agent what you want to buy. dealhound searches Facebook Marketplace, Amazon and local second-hand sites and shops in five European countries. Put it on a timer, then ask what changed: which second-hand ads are new, cheaper or gone, and whether a shop has a better price. Your agent reads the ads, checks the best ones and says which offer is worth buying.
 
 Free, and it runs on your computer. [See the website](https://dealhound.nfejes.me/)
 
