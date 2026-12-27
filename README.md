@@ -11,7 +11,7 @@
 
 </div>
 
-Tell your AI agent what you want to buy. dealhound keeps searching Facebook Marketplace, Amazon, Willhaben, Alza and other second-hand sites and shops for it. It remembers every ad and price, and tells you what is new, cheaper or gone. Your agent reads the ads, checks the best ones and says which offer is worth buying.
+Tell your AI agent what you want to buy. dealhound keeps searching Facebook Marketplace, Amazon, Willhaben, Alza and other second-hand sites and shops for it. On a timer, it tells you which second-hand ads are new, cheaper or gone, and when a shop drops a price or beats the offers you know. Your agent reads the ads, checks the best ones and says which offer is worth buying.
 
 Free, and it runs on your computer. [See the website](https://dealhound.nfejes.me/)
 
@@ -75,7 +75,7 @@ Give your agent the address and say "add this site". It writes one Python file, 
 
 ## What it finds and what it misses
 
-- **It finds almost everything on six sites:** 1,090 of the 1,107 matching ads that an AI agent found there by searching in a browser. Some were read only in a second or third run. The newest version reads on by itself, but has not been measured. Facebook was tested in Slovakia only.
+- **It finds almost everything on six sites:** 1,090 of the 1,107 matching ads (98.5 %) that an AI agent found there by searching in a browser. Some were read only in a second or third run. The newest version reads on by itself, but has not been measured. Facebook was tested in Slovakia only.
 - **It fails on Kleinanzeigen:** 218 of 419, mostly because there were more ads than it was allowed to open. Narrow the price or the area there: by default it makes at most [300 requests a day](docs/install.md#request-limits) to one site.
 - **It searches by name.** An ad that says only "Dyson vacuum cleaner" won't come up when you ask for a V11. Such ads are not in the numbers above; if all of them fitted, 98.5 % would be 86 %.
 - **For one quick search you probably don't need it.** Claude Opus 5.6 [found equally good offers alone](bench/compare.md), faster and cheaper. dealhound is for a purchase you can wait for, and we have not yet measured how much the waiting helps.

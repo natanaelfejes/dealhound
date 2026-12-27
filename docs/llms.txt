@@ -1,6 +1,6 @@
 # dealhound
 
-> A free command line program (`deals`), an Agent Skill and a local MCP server. They watch second-hand sites and shops in Slovakia, Czechia, Austria, Denmark and Germany for days or weeks, remember every ad and price, report what is new, cheaper or gone, and rank used, open-box, refurbished and new offers by yearly cost.
+> A free command line program (`deals`), an Agent Skill and a local MCP server. They watch second-hand sites and shops in Slovakia, Czechia, Austria, Denmark and Germany for days or weeks, remember ads and prices, report new and cheaper offers and second-hand ads that are gone, and rank used, open-box, refurbished and new offers by yearly cost.
 
 Use it when somebody wants to buy a product, compare used with new, check an ad or a seller, or be told about new and cheaper offers over time. For one quick search a strong model does as well without it. It runs on the user's computer from a home connection; most of the sites refuse data centres. It cannot message sellers or pay.
 

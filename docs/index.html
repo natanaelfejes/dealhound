@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>dealhound: stop checking for deals every day</title>
-<meta name="description" content="Free command line tool, Agent Skill and MCP server. It watches second-hand sites and shops in five countries, remembers every ad and price, and ranks used and new offers by yearly cost.">
+<meta name="description" content="Free command line tool, Agent Skill and MCP server. It watches second-hand sites and shops in five countries, remembers ads and prices, and ranks used and new offers by yearly cost.">
 <link rel="canonical" href="https://dealhound.nfejes.me/">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="alternate" type="text/plain" href="llms.txt" title="For AI agents">
 <meta property="og:title" content="dealhound: stop checking for deals every day">
-<meta property="og:description" content="Keeps searching second-hand sites and shops, and tells you what is new, cheaper or gone. Free, works with your AI agent.">
+<meta property="og:description" content="Keeps searching second-hand sites and shops, and tells you about new and cheaper offers. Free, works with your AI agent.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dealhound.nfejes.me/">
 <meta property="og:image" content="https://dealhound.nfejes.me/assets/social.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"dealhound","applicationCategory":"ShoppingApplication","operatingSystem":"macOS, Linux, Windows","description":"Command line tool, Agent Skill and MCP server that let an AI agent search second-hand sites and shops, remember every ad and rank used and new offers by yearly cost.","url":"https://dealhound.nfejes.me/","codeRepository":"https://github.com/natanaelfejes/dealhound","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"dealhound","applicationCategory":"ShoppingApplication","operatingSystem":"macOS, Linux, Windows","description":"Command line tool, Agent Skill and MCP server that let an AI agent search second-hand sites and shops, remember ads and rank used and new offers by yearly cost.","url":"https://dealhound.nfejes.me/","codeRepository":"https://github.com/natanaelfejes/dealhound","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
 </script>
 <style>
 @font-face{font-family:Gabarito;src:url(assets/gabarito-latin.woff2) format("woff2");font-weight:400 900;font-display:swap}
@@ -48,6 +48,7 @@ tbody th{font-weight:600}
 .news b{font-weight:600;line-height:1.35}
 .news span{font-size:1.5rem;font-weight:700;white-space:nowrap}
 .news s{font-weight:400;color:var(--soft)}
+.news i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .news .best{background:#c9f56b;color:#10281f}
 .news .best small,.news .best s{color:#2f4a1c}
 small{display:block;font-size:1rem;font-weight:400;color:var(--soft)}
@@ -67,11 +68,11 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 <nav><img src="assets/icon.svg" alt=""><span>dealhound</span><a href="https://github.com/natanaelfejes/dealhound">GitHub</a></nav>
 <main>
 <h1>Stop checking for deals every day</h1>
-<p class="lead">Tell your AI agent what you want to buy. dealhound keeps searching Facebook Marketplace, Amazon, Willhaben, Alza and other sites in five countries, and your agent checks the best offers.</p>
+<p class="lead">Tell your AI agent what you want to buy. On a timer, dealhound keeps searching Facebook Marketplace, Amazon, Willhaben, Alza and other sites in five countries, and your agent checks the best offers.</p>
 <ul class="news">
-<li class="best"><b>Cheaper since yesterday<small>used coffee machine, with receipt</small></b><span><s>260</s> 225 €</span></li>
+<li class="best"><b>Cheaper since yesterday<small>used coffee machine, with receipt</small></b><span><s><i>was </i>260</s> <i>now </i>225 €</span></li>
 <li><b>New this morning<small>refurbished, 24 months of warranty</small></b><span>349 €</span></li>
-<li><b>Gone<small>used, cracked drip tray</small></b><span><s>190 €</s></span></li>
+<li><b>Gone<small>used, cracked drip tray</small></b><span><s><i>was </i>190 €</s></span></li>
 </ul>
 <p class="note">Invented offers.</p>
 <h2 id="install">Install</h2>
@@ -85,7 +86,7 @@ footer{margin:4rem 0 3rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
 </table>
 <p>Now ask: “Find me a used washing machine under 300 €, I live in Bratislava.”</p>
 <h2>Let it run while you wait</h2>
-<p>A search on a timer uses no AI and no tokens; your agent looks only when something changed. <a href="https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md">Set up the timer</a></p>
+<p>A search on a timer uses no AI and no tokens. Your agent can check once a day and stop if nothing changed. <a href="https://github.com/natanaelfejes/dealhound/blob/main/docs/watching.md">Set up the timer</a></p>
 <h2>The cheapest offer isn’t always the best buy</h2>
 <div class="demo" data-by="year">
 <fieldset><legend>Sort by</legend>
