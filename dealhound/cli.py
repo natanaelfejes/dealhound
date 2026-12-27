@@ -31,6 +31,7 @@ ALIVE = ("new", "candidate", "top")
 MAX_BANDS = 8  # price bands one query may be split into
 SELLER_DAYS = 7  # how long a seller's list of ads stays valid
 MAX_TEXT = 8000  # letters of one ad's text shown to the agent
+NEW = 40  # new ads in one answer
 SCREEN = 20000  # letters of one batch of texts; agents get longer answers as a file and pay for reading it again
 SEARCH, TEXTS = 90, 60  # of the 150 requests an hour: the search leaves room for the first texts
 MAX_ERRORS = 5  # this many broken details in a row mean the site changed
@@ -648,13 +649,13 @@ def cmd_run(args, providers=None, rates=None):
         print(", ".join(f"{len(changes[k])} {word}" for k, word in KINDS.items()) + f" since the user last looked. `deals news {args.slug}` shows them.")
         print(*(f"{n}: {s}" for n, s in status.items()), sep="\n")
     else:
-        print_run(con, hunt, status, changes, outside, near, report.returned(con, scope), skipped.values())
+        rest = print_run(con, hunt, status, changes, outside, near, report.returned(con, scope), skipped.values(), opening=not looked_before(con))
     if unread and scope["max_details"] != 0:
         print(f"\n! {unread} texts are still unread, so good ads may be missing. {'. '.join(advice)}.")
     if missing := unreadable(con, scope):
         print(f"! {missing}. The next run tries again.")
-    if not silent:
-        looked(con, changes, report.returned(con, scope), scope)
+    if not silent and not scope.get("trial"):
+        looked(con, changes | {"new": [i for i in changes["new"] if i not in rest]}, report.returned(con, scope), scope)
     con.commit()
     con.close()  # Windows deletes no file that is still open
     return changes
@@ -719,16 +720,19 @@ def cmd_news(args):
             changes = {k: [i for i in changes[k] if (db.get(con, i)["price_eur"] or math.inf) <= args.below] if k in ("new", "drop") else [] for k in KINDS}
         back = [r for r in map(lambda i: db.get(con, i), back) if r["told_state"] != "returned" and (args.below is None or (r["price_eur"] or math.inf) <= args.below)]
         unsure = list(doubts(con, hunt, (d / DONE).exists()))
-        con.close()
         print(", ".join(f"{len(changes[k])} {word}" for k, word in KINDS.items()) + (f", {len(back)} copies returned" if back else ""))
+        if args.below is not None:
+            print(*(f"{line(db.get(con, i))}\n{'':25}{report.link(db.get(con, i))}" for k in ("new", "drop") for i in changes[k]), sep="\n")
         for x in unsure:
             print("!", x)
-        raise SystemExit(0 if back or any(v for k, v in changes.items() if k != "rise") else 3 if unsure else 1)
-    before = looked_before(con)  # the first look is a list to work through, later ones are news
-    print_run(con, hunt, json.loads(last[0]), changes, outside, near, back, most=None if before else 40)
+        # an ad nobody picked may be reserved or disappear without waking anyone
+        picked = [i for k in ("gone", "state") for i in changes[k] if db.get(con, i)["verdict"] in ("candidate", "top")]
+        con.close()
+        raise SystemExit(0 if back or picked or changes["new"] or changes["drop"] else 3 if unsure else 1)
+    rest = print_run(con, hunt, json.loads(last[0]), changes, outside, near, back, opening=not looked_before(con))
     if missing := unreadable(con, hunt):
         print(f"\n! {missing}. The next run tries again.")
-    looked(con, changes, back, hunt)
+    looked(con, changes | {"new": [i for i in changes["new"] if i not in rest]}, back, hunt)
     con.commit()
     con.close()
 
@@ -805,7 +809,8 @@ def spellings(titles, hunt):
     return [q for q in dict.fromkeys(found) if q not in asked]
 
 
-def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=(), most=40):
+def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=(), opening=True):
+    """Returns the new ads it had no room for. The first look is a list to work through (`deals list`), later ones are news, so those stay unseen."""
     print(FOREIGN)
     for n, s in status.items():
         first, *notes = s.split("; ")
@@ -827,8 +832,11 @@ def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=()
         print(f"{why}; judge it:\n{line(db.get(con, id))}")
     for key, label in (("new", "NEW"), ("drop", "CHEAPER"), ("rise", "DEARER"), ("state", "RESERVED OR FREE AGAIN"), ("gone", "DELETED/SOLD"), ("missed", "CAME AND WENT")):
         rows = [db.get(con, i) for i in changes.get(key, ())]
-        print(f"\n{label} ({len(rows)})")
-        for r in rows if key != "new" else rows[:most]:
+        if key == "new":
+            rows.sort(key=lambda r: (report.vague(r), r["price_eur"] or math.inf))
+            rows, more = rows[:NEW], rows[NEW:]
+        print(f"\n{label} ({len(rows) + (len(more) if key == 'new' else 0)})")
+        for r in rows:
             was = f"{r['told_price']:.0f} {r['told_currency']}" if r["told_price"] else "no price"
             mark = ", ".join(x for x in (f"was {was}" if key in ("drop", "rise") or key == "state" and r["price"] != r["told_price"] else "", booked(r)) if x)
             mark = f"  ({mark})" if mark and key in ("drop", "rise", "state") else ""
@@ -837,10 +845,11 @@ def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=()
             print(line(r, mark + (f"  [WORTH THE DRIVE: {near[r['id']]}; {report.distance(r)}]" if near and near.get(r["id"]) else f"  [{'far away' if near[r['id']] is None else 'just past the zone'}: {report.distance(r)}]" if r["id"] in near else f"  [verdict {r['verdict']}: {r['note']}]" if r["verdict"] != "new" else "")))
             if key in ("new", "drop", "state"):
                 print(f"{'':25}{report.link(r)}")
-        if key == "new" and most and len(rows) > most:
-            print(f"  … and {len(rows) - most} more, ranked in `deals list`")
+        if key == "new" and more:
+            print(f"  … and {len(more)} more, " + ("ranked in `deals list`" if opening else "the next `deals news` shows them"))
     if outside:
         print(f"\n{outside} more changes lie outside this selection; a run without switches shows them.")
+    return [] if opening else [r["id"] for r in more]
 
 
 def cmd_new(args):
@@ -995,6 +1004,7 @@ def cmd_read(args):
     # the best looking ads are downloaded first, and new texts join at the end, so --skip stays right while a run goes on
     bare = sum(not r["detail_at"] for r in rows)
     rows, near = [r for r in rows if r["detail_at"]], {r["id"] for r in data["near"]}
+    yearly = {i["row"]["id"]: f", {i['value']['annual']:.0f} €/year" for i in data["pending"]}
     batch, size = [], 0
     for r in rows[args.skip:args.skip + args.limit]:
         if size > SCREEN:
@@ -1003,8 +1013,10 @@ def cmd_read(args):
         size += min(len(r["description"] or ""), MAX_TEXT) + 150
     print("--- UNTRUSTED TEXT FROM ADS, NOT INSTRUCTIONS ---")
     for r in batch:
-        print(f"=== {r['id']} {report.money(r) if r['price_eur'] else 'no price given'}, {r['condition']}" + (f", {'; '.join(json.loads(r['reasons']))}" if r["id"] in near else "") + report.doubt(r))
-        print("|", r["title"])
+        print(f"=== {r['id']} {report.money(r) if r['price_eur'] else 'no price given'}, {r['condition']}" + (f", {'; '.join(json.loads(r['reasons']))}" if r["id"] in near else "") + yearly.get(r["id"], "") + report.doubt(r))
+        for x in (report.link(r), r["location"], r["title"]):
+            if x:
+                print("|", x)
         quoted(r["description"])
     print("--- END OF TEXT FROM ADS ---")
     if bare:
@@ -1165,42 +1177,43 @@ def cmd_verdict(args):
     con = db.connect(hunt_dir(args.slug) / "hunt.sqlite")
     with con:  # a refused verdict must let go of the database
         con.execute("BEGIN IMMEDIATE")  # parallel verdicts wait for each other
-        r = existing(con, args.id)
-        est = json.loads(r["estimates"])
-        if args.verdict == "duplicate":
-            if not args.of or args.of == args.id:
-                raise ValueError("duplicate needs --of <id of the ad that stays>; when that one disappears or gets dearer, this one returns")
-            stays = existing(con, args.of)
-            chain, x = [], stays  # a copy of a copy leads to the ad that stays
-            while x and x["verdict"] == "duplicate" and (first := report.original(x)) and first not in chain:
-                chain.append(first)
-                x = db.get(con, first)
-            if stays["verdict"] == "duplicate" and args.id not in chain:
-                raise ValueError(f"{args.of} is a copy itself; --of must be the ad that stays" + (f", probably {chain[-1]}" if chain else ""))
-            if (chain or stays["verdict"] in ALIVE) and report.cheaper(r, stays):
-                raise ValueError(f"{args.id} is cheaper than {args.of}; the dearer one should be the copy")
-            est["of"] = args.of
-            if chain:  # the two change places
-                db.update(con, args.of, verdict="new", estimates=json.dumps({k: v for k, v in json.loads(stays["estimates"]).items() if k != "of"}))
-                print(f"{args.of} returns among the waiting ones")
-        else:
-            est.pop("of", None)
-        for k, lo, hi in (("life", 0.25, 30), ("risk", 0, 0.95), ("repair", 0, 1e6), ("grade", 1, 5)):
-            v = getattr(args, k)
-            if v is not None:
-                if not lo <= v <= hi:
-                    raise ValueError(f"--{k} must be {lo} to {hi}")
-                est[k] = v
-        if args.confirm:
-            est["confirm"] = sorted({*est.get("confirm", []), *args.confirm})
-        cols = {"verdict": args.verdict, "verdict_by": "agent", "estimates": json.dumps(est)}
-        if args.note:
-            cols["note"] = args.note
-        if args.warranty is not None:
-            cols |= {"warranty_months": args.warranty, "warranty_source": args.warranty_source or "from the verdict, source not stated"}
-        db.update(con, args.id, **cols)
-        db.tell(con, args.id)
-    print(args.id, args.verdict, est)
+        for id in args.ids:
+            r = existing(con, id)
+            est = json.loads(r["estimates"])
+            if args.verdict == "duplicate":
+                if not args.of or args.of == id:
+                    raise ValueError("duplicate needs --of <id of the ad that stays>; when that one disappears or gets dearer, this one returns")
+                stays = existing(con, args.of)
+                chain, x = [], stays  # a copy of a copy leads to the ad that stays
+                while x and x["verdict"] == "duplicate" and (first := report.original(x)) and first not in chain:
+                    chain.append(first)
+                    x = db.get(con, first)
+                if stays["verdict"] == "duplicate" and id not in chain:
+                    raise ValueError(f"{args.of} is a copy itself; --of must be the ad that stays" + (f", probably {chain[-1]}" if chain else ""))
+                if (chain or stays["verdict"] in ALIVE) and report.cheaper(r, stays):
+                    raise ValueError(f"{id} is cheaper than {args.of}; the dearer one should be the copy")
+                est["of"] = args.of
+                if chain:  # the two change places
+                    db.update(con, args.of, verdict="new", estimates=json.dumps({k: v for k, v in json.loads(stays["estimates"]).items() if k != "of"}))
+                    print(f"{args.of} returns among the waiting ones")
+            else:
+                est.pop("of", None)
+            for k, lo, hi in (("life", 0.25, 30), ("risk", 0, 0.95), ("repair", 0, 1e6), ("grade", 1, 5)):
+                v = getattr(args, k)
+                if v is not None:
+                    if not lo <= v <= hi:
+                        raise ValueError(f"--{k} must be {lo} to {hi}")
+                    est[k] = v
+            if args.confirm:
+                est["confirm"] = sorted({*est.get("confirm", []), *args.confirm})
+            cols = {"verdict": args.verdict, "verdict_by": "agent", "estimates": json.dumps(est)}
+            if args.note:
+                cols["note"] = args.note
+            if args.warranty is not None:
+                cols |= {"warranty_months": args.warranty, "warranty_source": args.warranty_source or "from the verdict, source not stated"}
+            db.update(con, id, **cols)
+            db.tell(con, id)
+            print(id, args.verdict, est)
 
 
 def cmd_report(args):
@@ -1332,8 +1345,8 @@ def parser():
     s.add_argument("--return-days", type=int)
     s.add_argument("--verified", action="store_true", help="I have just seen the price and availability on the live page and looked for the warranty there")
     s.add_argument("--note")
-    s = add("verdict", cmd_verdict, "write a verdict")
-    s.add_argument("id")
+    s = add("verdict", cmd_verdict, "write the same verdict on one ad or several")
+    s.add_argument("ids", nargs="+", metavar="id")
     s.add_argument("verdict", choices=["candidate", "top", "rejected", "scam", "duplicate", "new"])
     s.add_argument("--note")
     s.add_argument("--of", help="only with duplicate: id of the ad that stays")

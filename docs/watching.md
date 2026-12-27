@@ -26,11 +26,11 @@ Press **Run now** once and allow the `deals` commands. Later runs would otherwis
 
 With another agent, ask it in the evening: "What's new in my hunt?"
 
-For your own alert, `deals news my-hunt --below 450` prints only counts and ends with one of three codes:
+For your own alert, `deals news my-hunt --below 450` prints the new and cheaper items with their links and ends with one of three codes, which your own script can turn into a message. dealhound itself sends none:
 
 | Exit code | Meaning |
 |---|---|
-| 0 | a new or cheaper item up to 450 € |
+| 0 | a new or cheaper item up to 450 €; with `--check`, any new or cheaper item, or one you picked was reserved or is gone |
 | 1 | nothing |
 | 3 | not sure: the last search is more than 36 hours old, a site refused, failed or was never searched, a request limit ended the search, texts are still unread or would not load, or the command itself failed |
 

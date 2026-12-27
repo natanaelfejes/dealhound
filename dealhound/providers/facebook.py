@@ -51,7 +51,7 @@ class Facebook(BaseProvider):
 
     def places(self, hunt):
         towns = [t for t in TOWNS if t["market"] == self.market]
-        if hunt["allow_shipping_private"] or not hunt["zones"]:
+        if not hunt["zones"]:  # with zones only the towns around them: of 3,300 ads six offered delivery, and every town costs a request per word
             return towns
         out = []
         for z in hunt["zones"]:

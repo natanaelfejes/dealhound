@@ -32,16 +32,16 @@ Both get the full text of their own first answer from the day before. A also has
 ## Results, 26 December 2026
 **No difference in what was found, and dealhound was slower.** 61 different ads were listed by anyone. Two models, Opus 5.6 and Sonnet 5.6, judged them without knowing who had listed them and agreed on 59. 47 ads fit by both verdicts. The hand search noted 197 ads and had none that fits and that Opus had missed.
 
-| Run | Found of 47 | Other ads listed | Minutes | Turns | List price |
-|---|---|---|---|---|---|
-| Opus with dealhound | 47 | 5 | 7.4 | 23 | 0.96 USD |
-| Opus without | 47 | 5 | 3.0 | 19 | 0.86 USD |
-| Opus without | 47 | 5 | 2.4 | 30 | 0.84 USD |
-| Opus with dealhound | 47 | 5 | 10.9 | 36 | 1.68 USD |
-| Haiku with dealhound installed | 23 | 3 | 6.8 | 90 | 0.43 USD |
-| Haiku without | 40 | 4 | 4.9 | 66 | 0.24 USD |
-| Haiku without | 38 | 2 | 7.3 | 78 | 0.56 USD |
-| Haiku with dealhound installed | 24 | 1 | 5.0 | 28 | 0.15 USD |
+| Run | Found of 47 | Other ads listed | Minutes | Turns | Tokens in thousands | List price |
+|---|---|---|---|---|---|---|
+| Opus with dealhound | 47 | 5 | 7.4 | 23 | 611 | 0.96 USD |
+| Opus without | 47 | 5 | 3.0 | 19 | 711 | 0.86 USD |
+| Opus without | 47 | 5 | 2.4 | 30 | 617 | 0.84 USD |
+| Opus with dealhound | 47 | 5 | 10.9 | 36 | 2,026 | 1.68 USD |
+| Haiku with dealhound installed | 23 | 3 | 6.8 | 90 | 5,887 | 0.43 USD |
+| Haiku without | 40 | 4 | 4.9 | 66 | 3,508 | 0.24 USD |
+| Haiku without | 38 | 2 | 7.3 | 78 | 7,146 | 0.56 USD |
+| Haiku with dealhound installed | 24 | 1 | 5.0 | 28 | 1,353 | 0.15 USD |
 
 - The five other ads are the same in all four Opus runs: two cost 453 euros after conversion, one names a broken shoulder button, and on two the judges disagreed because the page shows no price.
 - **The small model never ran dealhound.** It opened the guide, and then one run assumed the program still had to be installed and that this needed permission. The other tried it in a combined command that the runner refuses, and gave up. Both went on by hand and stopped early. So these two runs show a fault in our guide and say nothing about the program. The guide now tells the agent to try `deals --version` first; we have not repeated the runs.

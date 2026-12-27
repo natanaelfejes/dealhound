@@ -218,7 +218,8 @@ def test_facebook_goes_where_the_zones_are():
     assert names("facebook_sk", zones=[BA], allow_shipping_private=False) == ["Bratislava"]
     assert names("facebook_at", zones=[BA], allow_shipping_private=False) == ["Vienna"]          # 55 km away, its circle reaches the zone
     assert names("facebook_de", zones=[BA], allow_shipping_private=False) == []
-    assert len(names("facebook_cz", zones=[BA])) > 4                                             # posting allowed: the whole country
+    assert names("facebook_at", zones=[BA]) == ["Vienna"]                                        # hardly any ad there is posted
+    assert len(names("facebook_cz", zones=[])) > 4
 
 
 def detail(**kw):

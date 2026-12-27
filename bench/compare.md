@@ -21,7 +21,7 @@ No offer was clearly wrong on either side. In the four cases that are missing ab
 
 **Different offers found in three runs,** with dealhound / without it / found by both: monitor 9 / 8 / 5, trailer 11 / 9 / 6, dehumidifier 9 / 9 / 6.
 
-**Why it was slower.** The trial search, meant to check the search words, asked Facebook for a separate list for every town: 34 to 150 requests, 2 to 11 minutes. Every other site was done within about a minute. A later version tries one town only; it is not measured here. After the trial the agent opened many offers in a browser again, although the program had just read them.
+**Why it was slower.** The trial search, meant to check the search words, asked Facebook for a separate list for every town: 34 to 150 requests, 2 to 11 minutes. Every other site was done within about a minute. A later version tries one town only; it is not measured here. After the trial the agent opened many offers in a browser again, although the program had just read them. Between 82 and 97 % of the tokens were spent after the browser was first opened. Part of that is our doing: the request told both sides to leave out anything they had not opened themselves, and our guide did not say that the program's reading is enough. The guide now says so.
 
 <details><summary>Every run</summary>
 

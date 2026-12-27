@@ -479,7 +479,9 @@ def test_news_after_weeks_leave_nothing_out(world, call):  # noqa: F811
     p.ads |= {str(n): (f"iPhone 16 Pro 256GB n{n}", 500 + n, "EUR") for n in range(100, 145)}
     run(unattended=True)
     out = call("news", "h")
-    assert "NEW (45)" in out and all(f"bazos_sk:{n}" in out for n in range(100, 145))
+    assert "NEW (45)" in out and "5 more" in out
+    out += call("news", "h")  # what had no room is still news
+    assert "NEW (5)" in out and all(f"bazos_sk:{n}" in out for n in range(100, 145))
 
 
 @pytest.mark.parametrize("found", [None, "/Users/x/.cache/uv/archive-v0/Ab1/bin/deals"])
