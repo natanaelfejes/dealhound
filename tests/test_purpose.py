@@ -229,3 +229,32 @@ def test_an_app_loses_no_line_of_a_long_output(monkeypatch, tmp_path):
         assert all(f"line {i}." in out for i in range(300))
     finally:
         mcp.stop()
+
+
+def test_a_mark_for_a_far_ad_does_not_depend_on_its_verdict(world, capsys):
+    _, run, con, _ = world
+    run()
+    ad = "bazos_sk:1"
+    cli.print_run(con(), cli.load("h"), {}, {"new": [ad]}, 0, {ad: "saves 146 €"})
+    assert "WORTH THE DRIVE: saves 146 €" in capsys.readouterr().out
+
+
+def test_the_ads_that_came_and_went_have_a_limit_too(world, capsys):
+    p, run, con, _ = world
+    p.ads = crowd(61)
+    run()
+    c = con()
+    c.execute("UPDATE listings SET state='gone', gone_at=last_seen")
+    c.commit()
+    capsys.readouterr()
+    cli.print_run(c, cli.load("h"), {}, {"missed": [f"bazos_sk:{i}" for i in range(1, 62)]}, 0)
+    out = capsys.readouterr().out
+    assert "CAME AND WENT (61)" in out and "21 more that nobody picked" in out
+
+
+def test_a_search_without_a_new_text_also_says_that_it_is_done(world, capsys):
+    _, run, _, _ = world
+    run()
+    capsys.readouterr()
+    run()
+    assert "Search done, no new ad texts" in capsys.readouterr().out

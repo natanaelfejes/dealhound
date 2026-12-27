@@ -607,8 +607,9 @@ def cmd_run(args, providers=None, rates=None):
             p.http.cap = hunt["max_requests"] or math.inf
     known, tried, unread, advice = seen, set(), 0, {}
     jobs = {n: detail_job(provs[n], rows[:scope["max_details"]], known, not only) for n, rows in want.items() if rows and n not in stopped}
-    if any(want[n] for n in jobs) and scope["max_details"] != 0 and not getattr(args, "unattended", None):
-        print(f"Search done, reading {sum(len(rows[:scope['max_details']]) for n, rows in want.items() if n in jobs)} ad texts, the most promising first. `deals read {args.slug}` works from now on.", flush=True)
+    if not getattr(args, "unattended", None):
+        many = sum(len(rows[:scope["max_details"]]) for n, rows in want.items() if n in jobs)
+        print("Search done, " + (f"reading {many} ad texts, the most promising first" if many else "no new ad texts to read") + f". `deals read {args.slug}` works from now on.", flush=True)
     for name, event in fetch(jobs, q, running):
         if event[0] in ("found", "cover"):  # a shop still searching
             found(name, event)
@@ -861,7 +862,7 @@ def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=()
         if key == "new":
             rows, more = rows[:NEW], rows[NEW:]
             later = [r["id"] for r in more if not old(r)]
-        if key == "gone":
+        if key in ("gone", "missed"):
             rows.sort(key=lambda r: r["verdict"] not in ("candidate", "top"))
             named = max(NEW, sum(r["verdict"] in ("candidate", "top") for r in rows))
             rows, more = rows[:named], rows[named:]
@@ -871,10 +872,10 @@ def print_run(con, hunt, status, changes, outside, near=(), back=None, offers=()
             mark = f"  ({mark})" if mark and key in ("drop", "rise", "state") else ""
             if key == "missed":
                 mark = f"  (gone {trend.span(trend.went([r]))} after it was posted)"
-            print(line(r, mark + (placed(r, near) or f"  [verdict {r['verdict']}: {r['note']}]" if r["verdict"] != "new" else "")))
+            print(line(r, mark + (placed(r, near) or (f"  [verdict {r['verdict']}: {r['note']}]" if r["verdict"] != "new" else ""))))
             if key in ("new", "drop", "state"):
                 print(f"{'':25}{report.link(r)}")
-        if key == "gone" and more:
+        if key in ("gone", "missed") and more:
             print(f"  … and {len(more)} more that nobody picked")
         if key == "new" and len(more) > len(later):
             print(f"  … and {len(more) - len(later)} more from the first search, ranked in `deals list`")

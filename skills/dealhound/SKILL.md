@@ -30,7 +30,7 @@ The program `deals` searches, remembers, filters by title, price and place, and 
 ## A. New hunt
 1. Find out product, highest price, countries, condition (`new open_box refurb used`) and where the user can pick things up. Ask only for what is missing and changes the result.
 2. Read [words.md](words.md): bad search words lose good ads in silence.
-3. `deals hunts; deals checklist` in one call: what exists already, and which product checklist fits; otherwise `generic` applies.
+3. `deals hunts` shows what exists already, `deals checklist` which product checklist fits; otherwise `generic` applies.
 4. All switches you need are here:
    ```
    deals new <slug> --query '…' --max 500 --markets sk,at [--min 100] [--home sk] [--conditions used,refurb]
@@ -51,7 +51,7 @@ The program `deals` searches, remembers, filters by title, price and place, and 
 8. Answer the user in this order: the recommendation in one sentence; the best three with price, warranty, risk and reason; “seen X of Y” per site; unchecked shops with links; questions for the sellers; what could not be verified; the path of the HTML report. While the report says PRELIMINARY, call the answer preliminary and give its number.
 
 ## C. A few days later
-1. `deals news <slug>` shows what changed since the user was last told, and when each site was last searched. Only if that is more than a day ago: `deals run <slug>`, which ends with what changed since that list. Judge both. While a list says “… and N more, the next `deals news` shows them”, repeat `deals news <slug>`.
+1. `deals news <slug>` shows what changed since the user was last told, and when each site was last searched. Only if that is more than a day ago: `deals run <slug>`, which ends with what changed since that list. Judge both. While a list says “… and N more, the next `deals news` shows them”, repeat `deals news <slug>`; for “more from the first search” use `deals list <slug>`.
 2. Read NEW and CHEAPER with `deals show <slug> <id> <id>…`, not with `deals read`: that one starts again with the old pile. Judge them (steps B3 to B5, photos by id, not `--top`).
 3. Look whether anything you recommended is under DELETED/SOLD or DEARER.
 4. Of the shop offers under CHECK renew only those you saved yourself that stand in the top three.
