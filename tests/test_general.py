@@ -83,7 +83,7 @@ def test_an_ad_without_its_text_is_counted_when_read(call, world):
     c.execute("UPDATE listings SET detail_at=NULL WHERE id='bazos_sk:1'")
     c.commit()
     out = call("read", "h")
-    assert "=== bazos_sk:1" not in out and "1 more have no text yet: deals run h --details" in out
+    assert "=== bazos_sk:1" not in out and "1 more have no text yet" in out
 
 
 # --- words chosen for each country -------------------------------------------

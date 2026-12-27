@@ -1,6 +1,6 @@
 [project]
 name = "dealhound"
-version = "0.2.1"
+version = "0.3.0"
 description = "Watches second-hand sites and shops for days or weeks: remembers ads and prices, reports new and cheaper offers, and compares used with new by yearly cost"
 readme = "README.md"
 license = "MIT"

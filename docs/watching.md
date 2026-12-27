@@ -53,4 +53,4 @@ With less than three days between the first and the last run it says that it is 
 
 ## 4. Offers far away
 
-An ad outside your pickup area is listed under **WORTH THE DRIVE** when it stays at least 20 % below the usual price after the drive there and back. The drive is estimated from the straight-line distance plus 30 %, at 0.25 € per kilometre; change it with `value: {drive_eur_km: 0.4}` in `hunt.yaml`. A price that low can also be a scam, so check the ad and the seller before you go.
+An ad outside your pickup area is listed under **WORTH THE DRIVE** when it stays at least 20 % below the usual price after the drive there and back. The drive is estimated from the straight-line distance plus 30 %, at 0.25 € per kilometre; change it with `value: {drive_eur_km: 0.4}` in `hunt.yaml`. On Facebook the search stays around your zones, so offers farther away come from the other sites. A price that low can also be a scam, so check the ad and the seller before you go.

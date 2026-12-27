@@ -2,7 +2,7 @@
 import pytest
 from test_deals import con_set, hunt, world  # noqa: F401 (world is a fixture)
 from test_sources import call  # noqa: F401 (call is a fixture)
-from test_watching import only_bazos  # noqa: F401 (every test here searches one site)
+from test_watching import only_bazos, shop  # noqa: F401 (every test here searches one site)
 
 from dealhound import cli, db, mcp
 from dealhound.providers import REGISTRY
@@ -48,11 +48,24 @@ def test_the_first_pile_is_a_list_to_work_through_not_news(call, world):
     assert "NEW (0)" in call("news", "h")
 
 
+def test_judging_during_the_first_run_does_not_turn_the_rest_into_news(call, world):
+    p, run, con, _ = world
+    p.ads = crowd(61)
+    run()
+    # as the first run leaves it when the agent judged one ad while the others were still being read
+    con_set(con, "bazos_sk:1", verdict="rejected", verdict_by="agent")
+    c = con()
+    c.execute("UPDATE listings SET told_at=NULL, told_state=NULL WHERE id!='bazos_sk:1'")
+    c.commit()
+    assert "ranked in `deals list`" in call("news", "h") and "NEW (0)" in call("news", "h")
+
+
 def test_a_trial_is_not_the_first_look(call, world):
     p, run, con, _ = world
     p.ads = crowd(61)
     run(trial=True)
-    assert not cli.looked_before(con())
+    run()
+    assert "NEW (0)" in call("news", "h")
 
 
 def test_ads_nobody_judged_may_disappear_without_waking_the_agent(call, world):
@@ -99,5 +112,75 @@ def test_an_app_can_read_while_a_search_goes_on(monkeypatch, tmp_path):
         assert "WAITING TO BE JUDGED" in mcp.deals(["list", "bike"])
         with pytest.raises(ValueError):
             mcp.deals(["run", "bike"])
+    finally:
+        mcp.stop()
+
+
+def test_a_shop_offer_that_is_news_is_always_printed(call, world):
+    p, run, con, _ = world
+    run()
+    p.ads |= crowd(61, 100)
+    run(unattended=True)
+    c = con()
+    shop(c, 745)
+    assert "alza_sk:9" in call("news", "h").split("NEW (")[1].split("CHEAPER")[0]
+
+
+def test_a_refused_batch_does_not_look_saved(call, world, capsys):
+    _, run, con, _ = world
+    run()
+    capsys.readouterr()
+    with pytest.raises(ValueError, match="nothing was saved"):
+        call("verdict", "h", "bazos_sk:1", "bazos_sk:99", "rejected")
+    assert "bazos_sk:1 rejected" not in capsys.readouterr().out
+
+
+def test_read_does_not_send_the_agent_into_a_second_run(call, world):
+    _, run, con, _ = world
+    run(max_pages=1)
+    con_set(con, "bazos_sk:1", detail_at=None)
+    assert "still running" in call("read", "h")
+
+
+def test_a_site_that_was_not_searched_loses_no_ads(world, monkeypatch):
+    p, run, con, _ = world
+    run()
+    before = p.details
+    monkeypatch.setattr(cli, "search_job", lambda *a, **kw: iter([("note", "no town near your zones")]))
+    run()
+    assert p.details == before
+
+
+def test_show_stops_before_the_answer_gets_too_long(call, world):
+    p, run, con, _ = world
+    p.ads = crowd(12)
+    run()
+    for i in range(1, 13):
+        con_set(con, f"bazos_sk:{i}", description="x" * 3900)
+    out = call("show", "h", *(f"bazos_sk:{i}" for i in range(1, 13)))
+    assert len(out) < 40_000 and "bazos_sk:12" in out.split("not shown yet")[1]
+
+
+def test_an_alert_warns_about_titles_and_lists_returned_copies(call, world, capsys):
+    p, run, con, _ = world
+    run()
+    p.ads["3"] = ("iPhone 16 Pro 256GB lacno", 500, "EUR")
+    run(unattended=True)
+    capsys.readouterr()
+    code(call, "--below", "550")
+    assert cli.FOREIGN in capsys.readouterr().out
+
+
+def test_an_app_judges_and_sees_progress_while_a_search_goes_on(monkeypatch, tmp_path):
+    monkeypatch.setenv("DEALS_HOME", str(tmp_path))
+    mcp.deals(["new", "bike", "--query", "bike", "--max", "300", "--markets", "sk"])
+    monkeypatch.setattr(mcp, "CHILD", "import sys, time; print('Search done', flush=True); time.sleep(60)")
+    monkeypatch.setattr(mcp, "WAIT", 3)
+    try:
+        assert "Search done" in mcp.deals(["run", "bike"])
+        assert "Search done" not in mcp.wait()  # each line once
+        monkeypatch.undo()
+        monkeypatch.setenv("DEALS_HOME", str(tmp_path))
+        assert "unknown ID x:1" in mcp.deals(["verdict", "bike", "x:1", "rejected"])
     finally:
         mcp.stop()

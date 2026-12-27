@@ -102,8 +102,10 @@ def searched(con):
             continue
         cut = [r["query"] for r in rows if not r["control"] and not r["complete"]]
         big = max(rows, key=lambda r: r["total"] or r["seen"])
+        control = [r for r in rows if r["control"]]
         yield (f"{name}: {len(rows)} searches, " + (f"{len(cut)} not read to the end ({', '.join(cut[-3:])}{', …' if len(cut) > 3 else ''})" if cut else "all read to the end")
                + f"; the largest, {big['query']}: {big['seen']}" + (f" of {big['total']}" if big["total"] is not None else "")
+               + (f"; of {sum(r['fit'] for r in control)} items on the pages without the site filter that pass ours, it left out {'at most ' if cut else ''}{sum(r['missed'] for r in control)}" if control else "")
                + f" ({rows[0]['started'][:16].replace('T', ' ')})")
 
 

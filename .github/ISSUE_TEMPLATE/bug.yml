@@ -10,5 +10,5 @@ body:
     validations: {required: true}
   - type: input
     id: version
-    attributes: {label: "Output of `deals --version`, your system and your AI agent", placeholder: "0.2.1, macOS 27, Claude Code"}
+    attributes: {label: "Output of `deals --version`, your system and your AI agent", placeholder: "0.3.0, macOS 27, Claude Code"}
     validations: {required: true}
