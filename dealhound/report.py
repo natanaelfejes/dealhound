@@ -101,7 +101,7 @@ def searched(con):
             yield from (x for x in every if x.startswith(f"{name} "))
             continue
         cut = [r["query"] for r in rows if not r["control"] and not r["complete"]]
-        big = max(rows, key=lambda r: r["total"] or r["seen"])
+        big = max((r for r in rows if not r["control"]), key=lambda r: r["total"] or r["seen"])
         control = [r for r in rows if r["control"]]
         yield (f"{name}: {len(rows)} searches, " + (f"{len(cut)} not read to the end ({', '.join(cut[-3:])}{', …' if len(cut) > 3 else ''})" if cut else "all read to the end")
                + f"; the largest, {big['query']}: {big['seen']}" + (f" of {big['total']}" if big["total"] is not None else "")

@@ -190,7 +190,7 @@ def test_control_query_counts_what_the_filter_missed(tmp_path, monkeypatch, caps
 def test_many_searches_on_one_line_still_say_what_the_filter_missed(tmp_path, monkeypatch, capsys):
     site_run(tmp_path, monkeypatch, Site([500] * 8, untagged=(2, 5)), portal_filters=FILTER, queries=["a", "b"])
     out = capsys.readouterr().out
-    assert "4 searches" in out and "it left out 4" in out
+    assert "4 searches" in out and "it left out 4" in out and ": 6 of 6" in out  # 6 with the filter, 8 on the page without
 
 
 def test_no_filter_no_control_query():

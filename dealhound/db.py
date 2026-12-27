@@ -89,7 +89,7 @@ def locked_out(folder):
 
 
 def connect(path):
-    con = sqlite3.connect(path)
+    con = sqlite3.connect(path, timeout=30)  # the agent reads and judges while a run saves
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
     known = {r["name"] for r in con.execute("PRAGMA table_info(listings)")}

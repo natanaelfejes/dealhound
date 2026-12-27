@@ -184,3 +184,48 @@ def test_an_app_judges_and_sees_progress_while_a_search_goes_on(monkeypatch, tmp
         assert "unknown ID x:1" in mcp.deals(["verdict", "bike", "x:1", "rejected"])
     finally:
         mcp.stop()
+
+
+def test_a_first_run_without_an_answer_is_not_the_first_search(call, world):
+    p, run, con, _ = world
+    p.ads, p.block = crowd(61), True
+    run()
+    p.block = False
+    run()
+    assert "NEW (0)" in call("news", "h")
+
+
+def test_real_news_goes_before_what_is_left_of_the_first_search(call, world):
+    p, run, con, _ = world
+    p.ads = crowd(61)
+    run()
+    c = con()
+    c.execute("UPDATE listings SET told_at=NULL, told_state=NULL")  # texts of the first search, read only later
+    c.commit()
+    p.ads["99"] = ("iPhone 16 Pro 256GB kus 99", 749, "EUR")
+    run(unattended=True)
+    assert "bazos_sk:99" in call("news", "h")
+
+
+def test_many_vanished_ads_are_counted_and_the_picked_one_is_named(call, world):
+    p, run, con, _ = world
+    p.ads = crowd(61)
+    run()
+    con_set(con, "bazos_sk:61", verdict="candidate", verdict_by="agent")
+    c = con()
+    c.execute("UPDATE listings SET state='gone'")
+    c.commit()
+    out = call("news", "h").split("DELETED/SOLD (61)")[1]
+    assert "bazos_sk:61" in out and "21 more that nobody picked" in out
+
+
+def test_an_app_loses_no_line_of_a_long_output(monkeypatch, tmp_path):
+    monkeypatch.setenv("DEALS_HOME", str(tmp_path))
+    monkeypatch.setattr(mcp, "CHILD", "import time\nfor i in range(300): print(f'line {i}.', flush=True)\ntime.sleep(60)")
+    monkeypatch.setattr(mcp, "WAIT", 3)
+    monkeypatch.setattr(mcp, "MOST", 2000)
+    try:
+        out = mcp.deals(["run", "bike"]) + mcp.wait()
+        assert all(f"line {i}." in out for i in range(300))
+    finally:
+        mcp.stop()

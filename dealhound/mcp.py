@@ -36,7 +36,7 @@ threading.Thread(target=lambda: (os.read(0, 1), os._exit(1)), daemon=True).start
 from dealhound.cli import main
 main()"""
 previews = {}  # what the user could see before agreeing to a deletion
-BESIDE = ("list", "read", "show", "verdict")  # what the agent does while a search goes on
+BESIDE = ("list", "read", "show", "verdict", "checklist")  # what the agent does while a search goes on
 job = None  # (process, its output so far, the thread that collects it); one long command at a time
 changing = threading.Lock()
 
@@ -96,9 +96,9 @@ def wait() -> str:
         code = mine[0].wait(WAIT)
     except subprocess.TimeoutExpired:
         with changing:
-            new = mine[1][:mine[1].rfind(b"\n") + 1]  # whole lines, each of them once
+            new = mine[1][:mine[1].rfind(b"\n", 0, MOST) + 1]  # whole lines, each of them once; the next wait returns what does not fit
             del mine[1][:len(new)]
-        return cut("still running, call wait again, or stop to end it\n" + new.decode("utf8", "replace"))
+        return "still running, call wait again, or stop to end it\n" + new.decode("utf8", "replace")
     text = finish(mine)
     return cut(text) + (f"\n(ended with code {code})" if code else "")
 
