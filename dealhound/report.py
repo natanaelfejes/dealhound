@@ -85,6 +85,28 @@ def thrown(rejected, hunt):
     return sorted(alone.items(), key=lambda x: -len(x[1]))
 
 
+def vague(r):
+    """Does the ad leave out what the user expects? The cheapest of those are mostly other goods, so they come last."""
+    return any(f.startswith("not stated: ") for f in json.loads(r["flags"]))
+
+
+def searched(con):
+    """One line per site for the screen; the report lists every search."""
+    sites = {}
+    for r in latest(con):
+        sites.setdefault(r["platform"], []).append(r)
+    every = coverage(con)
+    for name, rows in sites.items():
+        if len(rows) <= 3:
+            yield from (x for x in every if x.startswith(f"{name} "))
+            continue
+        cut = [r["query"] for r in rows if not r["control"] and not r["complete"]]
+        big = max(rows, key=lambda r: r["total"] or r["seen"])
+        yield (f"{name}: {len(rows)} searches, " + (f"{len(cut)} not read to the end ({', '.join(cut[-3:])}{', …' if len(cut) > 3 else ''})" if cut else "all read to the end")
+               + f"; the largest, {big['query']}: {big['seen']}" + (f" of {big['total']}" if big["total"] is not None else "")
+               + f" ({rows[0]['started'][:16].replace('T', ' ')})")
+
+
 def coverage(con, names=None):
     """How much of each site its latest run read: '6 z 6' beside the number the site itself reports."""
     def num(n):
@@ -248,7 +270,7 @@ def build(con, hunt, scope=None):
     alive = [r for r in alive if r["price_eur"]]
     # a price list tells neither the warranty nor the delivery: a lead to check, never an offer to rank
     leads = [r for r in alive if r["platform"] in LEADS and lead(r, hunt)]
-    stale = [r for r in alive if r["platform"] in ("shop", "manual") and (not fresh(r) or r["channel"] == "shop" and r["id"] in back)] + together(sorted(leads, key=lambda r: r["price_eur"]))
+    stale = [r for r in alive if r["platform"] in ("shop", "manual") and (not fresh(r) or r["channel"] == "shop" and r["id"] in back)] + together(sorted(leads, key=lambda r: (vague(r), r["price_eur"])))
     judged = [r for r in alive if r["verdict"] in ("candidate", "top") and r["platform"] not in LEADS and r not in stale]
     barred = [r for r in judged + [u for u in unpriced if u["verdict"] != "new"] if not r["seed"] and json.loads(r["reasons"])]
     unpriced = [r for r in unpriced if r not in barred]
@@ -258,7 +280,7 @@ def build(con, hunt, scope=None):
     near = [r for r in reachable(con, hunt)[0] if inside(r)]
     farther = sum(inside(r) for _, r in trips(con, hunt)) - len(near)
     ranked, dominated = value.rank(judged, sellers, hunt, market)
-    todo = sorted(sum(value.rank(pending, sellers, hunt, market), []), key=lambda i: i["value"]["annual"])  # nobody judged them, so none is out
+    todo = sorted(sum(value.rank(pending, sellers, hunt, market), []), key=lambda i: (vague(i["row"]), i["value"]["annual"]))  # nobody judged them, so none is out
     return {"ranked": ranked, "dominated": dominated, "pending": todo, "stale": stale, "barred": barred, "unpriced": unpriced, "market": market,
             "sellers": sellers, "near": near, "farther": farther, "back": back}
 
